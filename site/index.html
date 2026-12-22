@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Darzi: cut, join, convert and record video on Windows</title>
+    <meta
+      name="description"
+      content="Darzi is a Windows app that cuts, joins, converts and records video on your own PC. It works offline, with no account and no tracking."
+    />
+    <meta name="theme-color" content="#3730eb" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/gloock.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="hero">
+      <div class="wrap bar">
+        <svg class="logo" width="44" height="44" viewBox="0 0 96 96" aria-hidden="true">
+          <rect width="96" height="96" rx="21" fill="#17142E" />
+          <g transform="rotate(-55 48 48)">
+            <path d="M12 45A29 29 0 0 1 70 45Z" fill="#F7F7FC" />
+            <path d="M26 51A29 29 0 0 0 84 51Z" fill="#D2F04A" />
+          </g>
+        </svg>
+        <nav aria-label="Sections">
+          <a href="#cut">Cut</a>
+          <a href="#join">Join</a>
+          <a href="#convert">Convert</a>
+          <a href="#record">Record</a>
+        </nav>
+      </div>
+
+      <div class="wrap">
+        <h1 class="wordmark">
+          <span class="hidden">Darzi</span>
+          <span class="half left" aria-hidden="true">Darzi</span>
+          <span class="half right" aria-hidden="true">Darzi</span>
+        </h1>
+        <div class="intro">
+          <p class="lead">
+            Darzi is Urdu for tailor. This one works on video: it cuts, joins, converts and records, all on your own
+            Windows PC.
+          </p>
+          <p>It runs offline. There is no account to make and nothing tracks you.</p>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section id="cut" class="cut" aria-labelledby="cut-title">
+        <div class="wrap">
+          <div class="head">
+            <h2 id="cut-title">Cut</h2>
+            <p>
+              Mark the parts worth keeping and export them, as separate files or as one. There are two ways to cut, and
+              Darzi tells you what each one will do to your marks before you export.
+            </p>
+          </div>
+
+          <figure class="shot">
+            <img
+              src="shots/cut.webp"
+              width="2040"
+              height="1290"
+              alt="The Cut tab: a video preview above a timeline with two kept segments in lime, and a panel for choosing Fast or Precise."
+            />
+            <figcaption><a href="shots/cut.webp">Open the Cut screenshot full size</a></figcaption>
+          </figure>
+
+          <div class="modes">
+            <div>
+              <h3>Fast</h3>
+              <p>
+                Copies the video stream as it is, so there is no quality loss and almost no wait. A copy can only begin
+                on a keyframe, so the start moves back to the one before your mark.
+              </p>
+              <svg
+                class="strip"
+                viewBox="0 0 1000 100"
+                preserveAspectRatio="none"
+                role="img"
+                aria-label="Fast: the kept part begins at the keyframe before your mark and is copied whole."
+              >
+                <rect class="film" width="1000" height="100" />
+                <rect class="copied" x="200" width="700" height="100" />
+                <path class="keyframe" d="M200 0V100M400 0V100M600 0V100M800 0V100" />
+                <path class="mark" d="M300 0V100M900 0V100" />
+              </svg>
+            </div>
+            <div>
+              <h3>Precise</h3>
+              <p>
+                Starts and ends on the exact frame you marked. Where it is reliable, only the short edges are re-encoded
+                and the middle is copied. Where it is not, the whole segment is re-encoded and Darzi says so.
+              </p>
+              <svg
+                class="strip"
+                viewBox="0 0 1000 100"
+                preserveAspectRatio="none"
+                role="img"
+                aria-label="Precise: the kept part begins and ends exactly on your marks, with both edges re-encoded and the middle copied."
+              >
+                <rect class="film" width="1000" height="100" />
+                <rect class="encoded" x="300" width="600" height="100" />
+                <rect class="copied" x="400" width="400" height="100" />
+                <path class="keyframe" d="M200 0V100M400 0V100M600 0V100M800 0V100" />
+                <path class="mark" d="M300 0V100M900 0V100" />
+              </svg>
+            </div>
+            <ul class="legend">
+              <li class="k-copied">Copied</li>
+              <li class="k-encoded">Re-encoded</li>
+              <li class="k-keyframe">Keyframe</li>
+              <li class="k-mark">Your mark</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="join" class="join" aria-labelledby="join-title">
+        <div class="wrap split">
+          <div class="copy">
+            <h2 id="join-title">Join</h2>
+            <p>
+              Drop in clips of any size, frame rate or format and get one file back. Pick the target, put the clips in
+              order, and each one says what will happen to it and why.
+            </p>
+            <dl class="verdicts">
+              <div>
+                <dt><span class="badge">Copy</span></dt>
+                <dd>The clip already matches the target, so its picture is copied without being re-encoded.</dd>
+              </div>
+              <div>
+                <dt><span class="badge outline">Normalize</span></dt>
+                <dd>The clip differs in size, shape, rate or codec. Darzi names the difference and re-encodes it to fit.</dd>
+              </div>
+            </dl>
+            <p>
+              A tall phone clip in a wide video can sit between bars, sit on a blurred copy of itself, or be cropped to
+              fill the frame.
+            </p>
+          </div>
+          <figure class="shot">
+            <img
+              src="shots/join.webp"
+              width="2040"
+              height="1290"
+              loading="lazy"
+              alt="The Join tab: three clips in order, one marked Copy and two marked Normalize, beside the target size, a preview and the plan."
+            />
+            <figcaption><a href="shots/join.webp">Open the Join screenshot full size</a></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="convert" class="convert" aria-labelledby="convert-title">
+        <div class="wrap">
+          <div class="head">
+            <h2 id="convert-title">Convert</h2>
+            <p>
+              Drop a file and Darzi reads what it really is, whatever its name says, then offers only the formats that
+              make sense for it.
+            </p>
+          </div>
+
+          <dl class="formats">
+            <div>
+              <dt>Video</dt>
+              <dd class="types">MP4 MKV MOV AVI WebM</dd>
+              <dd>If the new format can hold the streams as they are, they are moved across untouched.</dd>
+            </div>
+            <div>
+              <dt>Audio</dt>
+              <dd class="types">MP3 WAV FLAC M4A</dd>
+              <dd>Also takes the sound out of a video.</dd>
+            </div>
+            <div>
+              <dt>Images</dt>
+              <dd class="types">PNG JPG WebP BMP TIFF ICO</dd>
+              <dd>One ICO can hold seven sizes, from 16 to 256 pixels.</dd>
+            </div>
+            <div>
+              <dt>Word, Excel, PowerPoint</dt>
+              <dd class="types">PDF</dd>
+              <dd>Uses the Microsoft Office already installed on your PC. Without Office, this part is unavailable.</dd>
+            </div>
+            <div>
+              <dt>PDF</dt>
+              <dd class="types">Merge Split Images</dd>
+              <dd>Put several PDFs into one, take one apart, or turn pages into images and images into a PDF.</dd>
+            </div>
+          </dl>
+
+          <figure class="shot">
+            <img
+              src="shots/convert.webp"
+              width="2040"
+              height="1290"
+              loading="lazy"
+              alt="The Convert tab: a queue with a PNG becoming ICO, an MKV becoming MP4 and a Word file becoming PDF, with icon sizes to choose from."
+            />
+            <figcaption><a href="shots/convert.webp">Open the Convert screenshot full size</a></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="record" class="record" aria-labelledby="record-title">
+        <div class="wrap">
+          <div class="split">
+            <div class="copy">
+              <h2 id="record-title">Record</h2>
+              <p>
+                Capture a display, a single window or a region you draw, with system sound, the microphone, or both.
+              </p>
+              <p>
+                Recordings are written so that one cut short by a crash stays usable, and become MP4 when you stop. From
+                there they go straight to Cut or Join.
+              </p>
+              <h3>No game injection</h3>
+              <p>
+                Darzi records what Windows shows on the screen. It never hooks into a game.
+              </p>
+            </div>
+            <figure class="shot">
+              <img
+                src="shots/record.webp"
+                width="2040"
+                height="1290"
+                loading="lazy"
+                alt="The Record tab during a window recording: the live preview, the stop button, audio switches, instant replay and the hotkeys."
+              />
+              <figcaption><a href="shots/record.webp">Open the Record screenshot full size</a></figcaption>
+            </figure>
+          </div>
+
+          <dl class="keys">
+            <div>
+              <dt><kbd class="rec">F9</kbd> Start or stop</dt>
+              <dd>Works while another app is in front, so you never have to switch back to Darzi.</dd>
+            </div>
+            <div>
+              <dt><kbd>F10</kbd> Save replay</dt>
+              <dd>With instant replay on, Darzi keeps the last 30 seconds. Press the key after the moment to save it.</dd>
+            </div>
+            <div>
+              <dt><kbd>F11</kbd> Drop a marker</dt>
+              <dd>Note a moment as it happens. Markers become chapters in the finished file.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="close" aria-labelledby="close-title">
+        <div class="wrap">
+          <h2 id="close-title">Your originals are never changed.</h2>
+          <div class="notes">
+            <p>
+              Every job writes a new file, checks it, and only then gives it its name. If the name is taken, Darzi adds a
+              number. Cancel a job and its unfinished files are removed.
+            </p>
+            <p>
+              Darzi is a personal project for Windows 10 and 11. The installer is not offered for public download, so
+              there is no button for it here. This page only shows what the app does.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <p>Darzi, a tailor for video.</p>
+        <a href="#top">Back to top</a>
+      </div>
+    </footer>
+  </body>
+</html>
