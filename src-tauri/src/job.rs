@@ -70,6 +70,11 @@ impl Job {
         Self { span: (start + width * from, start + width * to), ..self.clone() }
     }
 
+    /// True when someone is waiting for the result right now: a preview, or a recording that is being saved.
+    pub fn is_urgent(&self) -> bool {
+        is_preview(&self.id) || self.id == "quiet"
+    }
+
     pub fn progress(&self, fraction: f64, message: &str) {
         let (start, end) = self.span;
         (self.report)(start + (end - start) * fraction.clamp(0.0, 1.0), message);
@@ -123,6 +128,15 @@ impl Jobs {
     pub fn is_empty(&self) -> bool {
         self.0.lock().unwrap().is_empty()
     }
+
+    /// True while a job makes something the user asked for. A preview can stop at any time.
+    pub fn has_exports(&self) -> bool {
+        self.0.lock().unwrap().keys().any(|id| !is_preview(id))
+    }
+}
+
+pub fn is_preview(id: &str) -> bool {
+    id.starts_with("preview-")
 }
 
 /// A hidden working folder next to the output, so the final rename stays on one drive.
@@ -179,6 +193,16 @@ fn shorten(stem: &str, limit: usize) -> String {
         .to_string()
 }
 
+/// Makes a typed name safe to use as a Windows file name.
+pub fn safe_name(name: &str) -> String {
+    let text: String = name.chars().map(|c| if c.is_control() || r#"\/:*?"<>|"#.contains(c) { ' ' } else { c }).collect();
+    let text = text.trim().trim_end_matches(['.', ' ']);
+    let base = text.split('.').next().unwrap_or_default().trim().to_uppercase();
+    let numbered = |device: &str| base.strip_prefix(device).is_some_and(|n| n.len() == 1 && n != "0" && n.parse::<u8>().is_ok());
+    let device = ["CON", "PRN", "AUX", "NUL"].contains(&base.as_str()) || numbered("COM") || numbered("LPT");
+    if device { format!("_{text}") } else { text.to_string() }
+}
+
 pub fn free_name(dir: &Path, stem: &str, ext: &str) -> PathBuf {
     let stem = shorten(stem, 235);
     let dot = if ext.is_empty() { "" } else { "." };
@@ -195,9 +219,19 @@ pub fn free_name(dir: &Path, stem: &str, ext: &str) -> PathBuf {
 /// Moves a validated temp file to its final name without ever replacing a file.
 pub fn publish(temp: &Path, dir: &Path, stem: &str, ext: &str) -> Result<PathBuf> {
     fs::create_dir_all(dir)?;
-    let target = free_name(dir, stem, ext);
-    fs::rename(temp, &target)?;
-    Ok(target)
+    loop {
+        let target = free_name(dir, stem, ext);
+        // Taking the name first keeps a file safe that shows up between the check and the rename.
+        match fs::OpenOptions::new().write(true).create_new(true).open(&target) {
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            taken => drop(taken?),
+        }
+        if let Err(e) = fs::rename(temp, &target) {
+            let _ = fs::remove_file(&target);
+            return Err(e.into());
+        }
+        return Ok(target);
+    }
 }
 
 pub fn stem(path: &Path) -> String {
@@ -227,4 +261,35 @@ pub fn need_space(dir: &Path, bytes: u64) -> Result<()> {
 pub fn size_text(bytes: u64) -> String {
     let mb = bytes as f64 / 1_048_576.0;
     if mb >= 1024.0 { format!("{:.1} GB", mb / 1024.0) } else { format!("{:.0} MB", mb.max(1.0)) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn typed_names_are_safe() {
+        assert_eq!(safe_name(r"..\..\Windows: a/b?"), ".. .. Windows  a b");
+        assert_eq!(safe_name("  شادی 2026.. "), "شادی 2026");
+        assert_eq!(safe_name("con"), "_con");
+        assert_eq!(safe_name("COM3.old"), "_COM3.old");
+        assert_eq!(safe_name("Comet"), "Comet");
+        assert_eq!(safe_name("???"), "");
+    }
+
+    #[test]
+    fn publishing_never_replaces_a_file() {
+        let work = Workspace::beside(&std::env::temp_dir()).unwrap();
+        let dir = work.file("out");
+        let makers: Vec<_> = (0..8)
+            .map(|i| {
+                let (temp, dir) = (work.file(&format!("{i}.tmp")), dir.clone());
+                fs::write(&temp, i.to_string()).unwrap();
+                std::thread::spawn(move || publish(&temp, &dir, "same name", "txt").unwrap())
+            })
+            .collect();
+        let mut contents: Vec<_> = makers.into_iter().map(|m| fs::read_to_string(m.join().unwrap()).unwrap()).collect();
+        contents.sort();
+        assert_eq!(contents, ["0", "1", "2", "3", "4", "5", "6", "7"]);
+    }
 }

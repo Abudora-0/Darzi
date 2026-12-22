@@ -42,6 +42,8 @@ pub struct Audio {
     pub channels: u32,
     pub params: String,
     pub start: f64,
+    /// Real length of the sound, which can differ from the file. None when the file does not say.
+    pub length: Option<f64>,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -56,6 +58,8 @@ pub struct Media {
     pub size: u64,
     pub video: Option<Video>,
     pub audio: Option<Audio>,
+    /// Codec names of every sound track, the first one included.
+    pub sounds: Vec<String>,
     /// Codec names of every subtitle stream.
     pub subtitles: Vec<String>,
     /// Chapter starts, which is where a recording keeps its markers.
@@ -98,6 +102,8 @@ pub fn probe(job: &Job, path: &Path) -> Result<Media> {
         channels: number(&s["channels"]) as u32,
         params: text(&s["extradata_hash"]),
         start: number(&s["start_time"]),
+        // Matroska gives the length of the whole file here, and marks its streams with this tag.
+        length: Some(number(&s["duration"])).filter(|d| *d > 0.0 && s["tags"]["DURATION"].is_null()),
     });
     let mut duration = number(&json["format"]["duration"]);
     if duration <= 0.0 {
@@ -115,6 +121,7 @@ pub fn probe(job: &Job, path: &Path) -> Result<Media> {
         size,
         video,
         audio,
+        sounds: of_type("audio").map(|s| text(&s["codec_name"])).collect(),
         subtitles: of_type("subtitle").map(|s| text(&s["codec_name"])).collect(),
         chapters: json["chapters"].as_array().unwrap_or(&empty).iter().map(|c| number(&c["start_time"])).filter(|t| *t > 0.0).collect(),
     })
@@ -146,8 +153,14 @@ fn read_video(s: &Value) -> Video {
     let (average, nominal) = (text(&s["avg_frame_rate"]), text(&s["r_frame_rate"]));
     let (average_fps, nominal_fps) = (ratio(&average), ratio(&nominal));
     let variable_fps = average_fps > 0.0 && (average_fps - nominal_fps).abs() / average_fps > 0.01;
-    let (fps, fps_ratio) =
-        if average_fps > 0.0 && !variable_fps { (average_fps, average) } else { (nominal_fps, nominal) };
+    let (fps, fps_ratio) = if average_fps > 0.0 && !variable_fps {
+        (average_fps, average)
+    } else if average_fps > 0.0 && nominal_fps > 240.0 {
+        // Some phones give their clock rate here, such as 90000.
+        (average_fps.round().max(1.0), format!("{:.0}", average_fps.round().max(1.0)))
+    } else {
+        (nominal_fps, nominal)
+    };
     let transfer = text(&s["color_transfer"]);
     Video {
         index: number(&s["index"]) as u32,

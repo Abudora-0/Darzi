@@ -59,6 +59,21 @@
   font-weight: 500;
   color: var(--paper);
 }
+.stage-tip {
+  position: absolute;
+  right: 16px;
+  top: 14px;
+  max-width: 55%;
+  padding: 7px 12px;
+  border-radius: 7px;
+  background: rgba(16, 16, 24, 0.86);
+  color: var(--paper);
+  font-size: 13px;
+  pointer-events: none;
+}
+.stage-tip:empty {
+  display: none;
+}
 .stage-key {
   right: 16px;
   bottom: 14px;
@@ -372,7 +387,10 @@
     gap: 7px;
   }
   .transport .button {
-    padding: 0 10px;
+    padding: 0 8px;
+  }
+  .snap-text span {
+    display: none;
   }
   .transport .divider {
     display: none;

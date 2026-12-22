@@ -249,6 +249,9 @@ export function Record({ active, setChip }: ScreenProps) {
                 <p key={note}>{note}</p>
               ))}
             </div>
+            <button type="button" className="button small" onClick={() => api.open(saved.file!)}>
+              Open
+            </button>
             <button type="button" className="button small" onClick={() => api.reveal(saved.file!)}>
               Show in folder
             </button>
@@ -289,7 +292,7 @@ export function Record({ active, setChip }: ScreenProps) {
                 Join
               </button>
               <button type="button" className="button small" onClick={() => send("convert", [file.path])}>
-                {file.name.endsWith(".mkv") ? "To MP4" : "Convert"}
+                {file.name.toLowerCase().endsWith(".mkv") ? "To MP4" : "Convert"}
               </button>
             </li>
           ))}
@@ -352,6 +355,10 @@ export function Record({ active, setChip }: ScreenProps) {
                 onChange={(key) => updateSettings({ hotkeys: { ...hotkeys, [name]: key } })}
               />
             ))}
+            <div className="switch-row">
+              <span>Tone when a hotkey works</span>
+              <Toggle label="Play a tone when a hotkey works" on={record.cues} onChange={(cues) => setRecord({ cues })} />
+            </div>
           </div>
           <div className="note">
             <strong>Crash-safe saving</strong>
@@ -374,7 +381,8 @@ function SourceCard({ name, detail, on: chosen, disabled, onPick }: { name: stri
 
 /** A small picture of the source, once a second. */
 function Preview({ source, active }: { source: Source; active: boolean }) {
-  const [url, setUrl] = useState<string | null>(null);
+  /** undefined while the first picture is on its way */
+  const [url, setUrl] = useState<string | null>();
   useEffect(() => {
     if (!active) return;
     let live = true;
@@ -396,9 +404,10 @@ function Preview({ source, active }: { source: Source; active: boolean }) {
       live = false;
       clearTimeout(timer);
       if (shown) URL.revokeObjectURL(shown);
-      setUrl(null);
+      setUrl(undefined);
     };
   }, [source, active]);
+  if (url === undefined) return null;
   return url ? <img src={url} alt="Live preview of the source" draggable={false} /> : <span className="stage-wait">No preview. The window may be minimized.</span>;
 }
 

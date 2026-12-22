@@ -17,5 +17,6 @@ pub mod sound;
 pub mod still;
 pub mod stitch;
 pub mod studio;
+pub mod system;
 
 pub use commands::start;

@@ -198,6 +198,17 @@ impl Source {
         matches!(self, Source::Window { id, .. } if !unsafe { IsWindow(Some(HWND(*id as *mut _))).as_bool() })
     }
 
+    /// Window numbers change when a program is started again, so a lost window is looked up by its title.
+    pub fn found_again(self) -> Self {
+        match &self {
+            Source::Window { title, .. } if self.is_gone() => match windows().into_iter().find(|w| w.title == *title) {
+                Some(window) => Source::Window { id: window.id, title: window.title },
+                None => self,
+            },
+            _ => self,
+        }
+    }
+
     /// Where the source is on the desktop right now, for the small preview.
     fn area(&self) -> Option<RECT> {
         match self {

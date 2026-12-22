@@ -11,6 +11,10 @@ Every job runs through `job.rs`.
 - All child processes belong to a Windows job object, so none survives if Darzi is closed or crashes.
 - Free disk space is checked before big jobs.
 - An error shows one readable sentence and a button that copies the full log.
+- Exports run at a lower priority so other programs stay responsive. Previews do not, because you are waiting for them.
+- The PC does not go to sleep during a job, and the taskbar button shows the progress.
+
+Only one Darzi runs at a time. Starting it again brings the open window forward.
 
 ## Encoders
 
@@ -18,9 +22,9 @@ At start Darzi runs a short real encode with each hardware encoder. The order is
 
 ## Cut
 
-Fast copies packets from the keyframe at or before the mark. Precise encodes the frames before the first keyframe and after the last one, copies the middle, and stitches the parts on an exact frame grid. This is used for H.264 sources, where it is reliable. For other codecs the whole segment is encoded.
+Fast copies packets from the keyframe at or before the mark. Precise encodes the frames before the first keyframe and after the last one, copies the middle, and stitches the parts on an exact frame grid. This is used for H.264 sources with a constant frame rate, where it is reliable. For other codecs, variable frame rates and interlaced video the whole segment is encoded, and the note beside the segments gives the reason.
 
-A file the built-in player cannot show gets a small cached preview. Exports always read the original.
+A file the built-in player cannot show gets a small cached preview. It is copied if the player accepts the codec and encoded if not. Exports always read the original.
 
 ## Join
 
@@ -37,8 +41,13 @@ Darzi starts its own hidden Office process, opens the file read-only, exports th
 - The recording is an MKV that is written to disk about once a second. After you stop, it is copied into an MP4, and the MKV is removed only once the MP4 has been checked. After a crash the MKV stays in the recordings folder and can be cut, joined or converted.
 - Instant replay writes short pieces to disk and deletes the old ones. Saving puts the last pieces together without encoding again.
 
+## PDF
+
+A PDF that is only protected against changes can still be saved as images. Merging and splitting it is refused, as is any PDF locked with a password. JPG files go into a PDF as they are, without a second compression.
+
 ## Known limits
 
+- Precise cuts and joins keep only the first sound track of a video that has more than one. Fast cuts keep them all. After a cut, Darzi says when a sound track or subtitles were left out.
 - PDF to Word is not supported.
 - A game in exclusive full screen may record as black. Borderless windowed works.
 - Windows that draw only when something changes give fewer frames, which are repeated to keep a steady rate.

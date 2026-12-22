@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../lib/api";
 
 const MODIFIERS = ["Control", "Shift", "Alt", "Meta"];
@@ -16,6 +16,7 @@ export function HotkeyField(props: { label: string; value: string; others: strin
   const { label, value, others, taken, onChange } = props;
   const [listening, setListening] = useState(false);
   const [problem, setProblem] = useState("");
+  const button = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!listening) return;
@@ -32,10 +33,15 @@ export function HotkeyField(props: { label: string; value: string; others: strin
       setListening(false);
     };
     const stop = () => setListening(false);
+    const onPointerDown = (event: PointerEvent) => {
+      if (!button.current?.contains(event.target as Node)) stop();
+    };
     window.addEventListener("keydown", onKey, true);
+    window.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("blur", stop);
     return () => {
       window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("blur", stop);
       setProblem("");
       void api.pauseHotkeys(false);
@@ -46,11 +52,11 @@ export function HotkeyField(props: { label: string; value: string; others: strin
     <div className="hotkey">
       <div className="between">
         <span>{label}</span>
-        <button type="button" className="key" aria-label={`${label}, ${value}. Change`} title="Click, then press a key" onClick={() => setListening(!listening)}>
+        <button ref={button} type="button" className="key" aria-label={`${label}, ${value}. Change`} title="Click, then press a key" onClick={() => setListening(!listening)}>
           {listening ? "Press a key" : value}
         </button>
       </div>
-      {(problem || taken) && <span className="hint">{problem || "Another program already uses this key. Pick a different one."}</span>}
+      {(problem || taken) && <span className="hint">{problem || "This key is taken by another program or cannot be used. Pick a different one."}</span>}
     </div>
   );
 }

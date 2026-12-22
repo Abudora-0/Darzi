@@ -7,7 +7,7 @@ import { FailureCard, JobProgress, JobResult, useJob } from "../components/job";
 import { Timeline, type Mark } from "../components/Timeline";
 import { api, asFailure, startJob, type CutMode, type CutPlan, type Failure, type Media } from "../lib/api";
 import { about, clock, codec, fps, mark as markText, parseTime, short } from "../lib/format";
-import { belongsToControl, useShared, type ScreenProps } from "../lib/shared";
+import { belongsToControl, useRemembered, useShared, type ScreenProps } from "../lib/shared";
 
 const VIDEO_TYPES = ["mp4", "mkv", "mov", "avi", "webm", "m4v", "ts", "mts", "m2ts", "flv", "wmv", "mpg", "mpeg", "3gp"];
 
@@ -19,6 +19,44 @@ const FORMATS = [
 
 let nextId = 1;
 
+/** Marks with undo. Changes in the same group that follow each other quickly are one step, so a drag is undone at once. */
+function useMarks() {
+  const [marks, show] = useState<Mark[]>([]);
+  const past = useRef<Mark[][]>([]);
+  const future = useRef<Mark[][]>([]);
+  const current = useRef(marks);
+  const last = useRef({ group: "", at: 0 });
+
+  const put = (next: Mark[]) => {
+    current.current = next;
+    show(next);
+  };
+  const change = useCallback((make: (old: Mark[]) => Mark[], group = "") => {
+    const next = make(current.current);
+    if (next === current.current) return;
+    const now = performance.now();
+    if (!group || group !== last.current.group || now - last.current.at > 800) past.current.push(current.current);
+    last.current = { group, at: now };
+    future.current = [];
+    put(next);
+  }, []);
+  const travel = useCallback((from: typeof past, to: typeof past) => {
+    const next = from.current.pop();
+    if (!next) return;
+    to.current.push(current.current);
+    last.current.group = "";
+    put(next);
+  }, []);
+  const undo = useCallback(() => travel(past, future), [travel]);
+  const redo = useCallback(() => travel(future, past), [travel]);
+  const reset = useCallback(() => {
+    past.current = [];
+    future.current = [];
+    put([]);
+  }, []);
+  return { marks, change, undo, redo, reset };
+}
+
 export function Cut({ active, incoming, setChip }: ScreenProps) {
   const { settings, send } = useShared();
   const [media, setMedia] = useState<Media | null>(null);
@@ -28,15 +66,20 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
   const [preview, setPreview] = useState<{ url: string } | { value: number } | { failed: Failure } | null>(null);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [marks, setMarks] = useState<Mark[]>([]);
+  const [encode, setEncode] = useState(false);
+  const { marks, change: setMarks, undo, redo, reset: resetMarks } = useMarks();
   const [selected, setSelected] = useState<number | null>(null);
   const [pendingIn, setPendingIn] = useState<number | null>(null);
-  const [snap, setSnap] = useState(true);
-  const [mode, setMode] = useState<CutMode>("fast");
-  const [format, setFormat] = useState("mp4");
+  const [tip, setTip] = useState("");
+  const [snap, setSnap] = useRemembered("cut.snap", true);
+  const [mode, setMode] = useRemembered<CutMode>("cut.mode", "fast");
+  const [format, setFormat] = useRemembered("cut.format", "mp4");
   const [joined, setJoined] = useState(false);
   const [plans, setPlans] = useState<CutPlan[]>([]);
   const video = useRef<HTMLVideoElement>(null);
+  /** True while playback skips everything that is not kept. */
+  const onlyKept = useRef(false);
+  const opened = useRef(0);
   const job = useJob();
   const clearJob = job.clear;
 
@@ -46,30 +89,41 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
 
   const load = useCallback(
     async (path: string) => {
+      const turn = ++opened.current;
       setOpening(true);
       setOpenFailure(null);
       clearJob();
       try {
         const clip = await api.openClip(path);
+        // A video dropped in the meantime wins.
+        if (turn !== opened.current) return;
         setMedia(clip.media);
         setKeys(clip.keys);
-        setMarks([]);
+        setEncode(false);
+        resetMarks();
         setSelected(null);
         setPendingIn(null);
         setTime(0);
         setPlaying(false);
       } catch (error) {
-        setOpenFailure(asFailure(error));
+        if (turn === opened.current) setOpenFailure(asFailure(error));
       } finally {
-        setOpening(false);
+        if (turn === opened.current) setOpening(false);
       }
     },
-    [clearJob],
+    [clearJob, resetMarks],
   );
 
   useEffect(() => {
-    if (incoming?.paths[0]) void load(incoming.paths[0]);
+    if (!incoming?.paths[0]) return;
+    void load(incoming.paths[0]);
+    if (incoming.paths.length > 1) setTip("Cut opens one video at a time. Join takes them all.");
   }, [incoming, load]);
+  useEffect(() => {
+    if (!tip) return;
+    const timer = setTimeout(() => setTip(""), 5000);
+    return () => clearTimeout(timer);
+  }, [tip]);
   useEffect(() => setChip(media?.name ?? "No video open"), [media, setChip]);
 
   // The preview may need a remux or a small copy. Exports always read the original.
@@ -77,7 +131,7 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
     if (!media) return;
     setPreview({ value: 0 });
     let live = true;
-    const run = startJob({ kind: "preview", path: media.path }, (value) => live && setPreview({ value }));
+    const run = startJob({ kind: "preview", path: media.path, encode }, (value) => live && setPreview({ value }));
     run.done.then(
       (output) => live && setPreview({ url: convertFileSrc(output.files[0]) }),
       (error) => live && setPreview({ failed: asFailure(error) }),
@@ -86,7 +140,7 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
       live = false;
       void run.cancel();
     };
-  }, [media]);
+  }, [media, encode]);
 
   useEffect(() => {
     if (!active) video.current?.pause();
@@ -96,12 +150,21 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
     if (!playing) return;
     let request = 0;
     const tick = () => {
-      if (video.current) setTime(video.current.currentTime);
+      const player = video.current;
+      if (player && onlyKept.current) {
+        const at = player.currentTime;
+        if (!marks.some((m) => at >= m.start - frame && at < m.end - frame / 2)) {
+          const next = marks.find((m) => m.start > at);
+          if (next) player.currentTime = next.start + frame * 0.3;
+          else player.pause();
+        }
+      }
+      if (player) setTime(player.currentTime);
       request = requestAnimationFrame(tick);
     };
     request = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(request);
-  }, [playing]);
+  }, [playing, marks, frame]);
 
   const seek = useCallback(
     (to: number) => {
@@ -130,9 +193,20 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
   const togglePlay = useCallback(() => {
     const player = video.current;
     if (!player) return;
+    onlyKept.current = false;
     if (player.paused) void player.play();
     else player.pause();
   }, []);
+  const playKept = useCallback(() => {
+    const player = video.current;
+    if (!player) return;
+    if (!marks.length) return setTip("Mark a part to keep first.");
+    if (onlyKept.current && !player.paused) return player.pause();
+    onlyKept.current = true;
+    const at = player.currentTime;
+    if (!marks.some((m) => m.end - frame > at)) player.currentTime = marks[0].start + frame * 0.3;
+    void player.play();
+  }, [marks, frame]);
 
   const toKey = useCallback(
     (at: number) => {
@@ -143,23 +217,21 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
   );
   const setEdge = useCallback(
     (id: number, edge: "start" | "end", at: number) =>
-      setMarks((old) =>
-        old
-          .map((m) => {
-            if (m.id !== id) return m;
-            if (edge === "start") return { ...m, start: Math.max(0, Math.min(at, m.end - frame)) };
-            return { ...m, end: Math.min(duration, Math.max(at, m.start + frame)) };
-          })
-          .sort((a, b) => a.start - b.start),
-      ),
-    [duration, frame],
+      setMarks((old) => {
+        const mark = old.find((m) => m.id === id);
+        if (!mark) return old;
+        const to = edge === "start" ? Math.max(0, Math.min(at, mark.end - frame)) : Math.min(duration, Math.max(at, mark.start + frame));
+        if (to === mark[edge]) return old;
+        return old.map((m) => (m === mark ? { ...m, [edge]: to } : m)).sort((a, b) => a.start - b.start);
+      }, `${id} ${edge}`),
+    [duration, frame, setMarks],
   );
   const add = useCallback((start: number, end: number) => {
     const id = nextId++;
     setMarks((old) => [...old, { id, start, end }].sort((a, b) => a.start - b.start));
     setSelected(id);
     setPendingIn(null);
-  }, []);
+  }, [setMarks]);
 
   const setIn = useCallback(() => {
     const at = toKey(time);
@@ -173,6 +245,7 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
     if (pendingIn !== null && time > pendingIn) add(pendingIn, time);
     else if (current && time > current.start) setEdge(current.id, "end", time);
     else if (!marks.length && time > 0) add(0, time);
+    else setTip(pendingIn === null ? "Press I where the next part starts, then O where it ends." : "Move past the start first, then press O.");
   }, [marks, selected, pendingIn, time, add, setEdge]);
 
   const split = useCallback(() => {
@@ -183,23 +256,32 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
       setMarks((old) => old.flatMap((m) => (m.id === inside.id ? [{ ...m, end: at }, { id, start: at, end: m.end }] : [m])));
       setSelected(id);
     } else if (!marks.length && at > 0 && at < duration) {
-      setMarks([
+      setMarks(() => [
         { id, start: 0, end: at },
         { id: nextId++, start: at, end: duration },
       ]);
+    } else {
+      setTip(snap && at !== time ? "The nearest keyframe is not inside a kept part. Turn snapping off to split right here." : "Move the playhead into a kept part to split it.");
     }
-  }, [toKey, time, marks, duration]);
+  }, [toKey, time, marks, duration, snap, setMarks]);
 
-  const remove = (id: number) => setMarks((old) => old.filter((m) => m.id !== id));
+  const remove = useCallback((id: number) => setMarks((old) => (old.some((m) => m.id === id) ? old.filter((m) => m.id !== id) : old)), [setMarks]);
 
   useEffect(() => {
     if (!active || !media) return;
     const onKey = (event: KeyboardEvent) => {
-      if (belongsToControl(event) || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (belongsToControl(event) || event.altKey || event.metaKey) return;
+      if (event.ctrlKey) {
+        const key = event.key.toLowerCase();
+        if (key !== "z" && key !== "y") return;
+        event.preventDefault();
+        return key === "y" || event.shiftKey ? redo() : undo();
+      }
       const actions: Record<string, () => void> = {
         i: setIn,
         o: setOut,
         s: split,
+        p: playKept,
         " ": togglePlay,
         arrowleft: () => (event.shiftKey ? jumpKey(-1) : step(-1)),
         arrowright: () => (event.shiftKey ? jumpKey(1) : step(1)),
@@ -214,7 +296,7 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [active, media, setIn, setOut, split, togglePlay, jumpKey, step, seek, duration, selected]);
+  }, [active, media, setIn, setOut, split, togglePlay, playKept, jumpKey, step, seek, duration, selected, remove, undo, redo]);
 
   // Ask the engine what each cut will really do, so the numbers match the export.
   useEffect(() => {
@@ -277,10 +359,13 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
               src={preview.url}
               preload="auto"
               onPlay={() => setPlaying(true)}
-              onPause={() => setPlaying(false)}
+              onPause={() => {
+                onlyKept.current = false;
+                setPlaying(false);
+              }}
               onLoadedData={(event) => (event.currentTarget.currentTime = time)}
               onClick={togglePlay}
-              onError={() => setPreview({ failed: { message: "The preview cannot play this video. Cutting still works.", log: "", cancelled: false } })}
+              onError={() => (encode ? setPreview({ failed: { message: "The preview cannot play this video. Cutting still works.", log: "", cancelled: false } }) : setEncode(true))}
             />
           ) : preview && "failed" in preview ? (
             <FailureCard failure={preview.failed} />
@@ -292,6 +377,9 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
           <span className="mono stage-spec">
             {details.width}x{details.height} · {fps(details.fps)} fps · {codec(details.codec)}
             {media.audio ? ` · ${codec(media.audio.codec)}` : " · no sound"}
+          </span>
+          <span className="stage-tip" role="status">
+            {tip || (pendingIn !== null && `In at ${markText(pendingIn)}. Move on and press O.`)}
           </span>
           <div className="stage-time">
             <span className="mono now">{clock(time)}</span>
@@ -331,8 +419,13 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
           <button type="button" className="button" onClick={split}>
             Split here <span className="key">S</span>
           </button>
-          <span className="grow hint clip-text">{pendingIn !== null && `In at ${markText(pendingIn)}. Move on and press O.`}</span>
-          <span className="hint snap-text">Snap to keyframes</span>
+          <button type="button" className="button" title="Plays the kept parts one after another" onClick={playKept}>
+            Play kept <span className="key">P</span>
+          </button>
+          <span className="grow" />
+          <span className="hint snap-text">
+            Snap <span>to keyframes</span>
+          </span>
           <Toggle label="Snap to keyframes" on={snap} onChange={setSnap} />
         </div>
 
@@ -410,7 +503,7 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
           {plans.length > 0 && (
             <div className="note">
               <strong>What this does to your marks</strong>
-              <ShiftNote mode={mode} plans={plans} encoder={details.codec} />
+              <ShiftNote mode={mode} plans={plans} />
             </div>
           )}
         </div>
@@ -487,14 +580,14 @@ function SegmentRow(props: {
   );
 }
 
-function ShiftNote({ mode, plans, encoder }: { mode: CutMode; plans: CutPlan[]; encoder: string }) {
+function ShiftNote({ mode, plans }: { mode: CutMode; plans: CutPlan[] }) {
   if (mode === "precise") {
     const encoded = plans.reduce((sum, p) => sum + p.encoded, 0);
-    const whole = plans.some((p) => p.whole);
+    const reason = plans.find((p) => p.whole)?.reason;
     return (
       <span>
         Every cut lands exactly on your marks. {encoded.toFixed(1)} s of video is re-encoded
-        {whole ? `, because ${encoder === "h264" ? "a segment has no copyable middle" : `${codec(encoder)} cannot be cut at the edges only`}.` : ", the rest is copied."}
+        {reason ? `, because ${reason}.` : ", the rest is copied."}
       </span>
     );
   }

@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import type { Settings, SystemInfo } from "./api";
 
 export type Tab = "cut" | "join" | "convert" | "record";
@@ -26,10 +26,23 @@ export interface ScreenProps {
   setChip: (text: string) => void;
 }
 
+/** State that is still there the next time Darzi starts. */
+export function useRemembered<T>(key: string, initial: T) {
+  const [value, setValue] = useState<T>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(key) ?? "") as T;
+    } catch {
+      return initial;
+    }
+  });
+  useEffect(() => localStorage.setItem(key, JSON.stringify(value)), [key, value]);
+  return [value, setValue] as const;
+}
+
 /** True when a key press belongs to the focused control, so screen shortcuts must leave it alone. */
 export function belongsToControl(event: KeyboardEvent) {
   const target = event.target as HTMLElement;
-  if (target.closest("input, textarea, [role=combobox], dialog")) return true;
+  if (target.closest("input, textarea, [role=combobox]") || document.querySelector("dialog[open]")) return true;
   const moves = event.key === " " || event.key === "Enter" || event.key.startsWith("Arrow");
   return moves && target.closest("button, [role=slider]") !== null;
 }

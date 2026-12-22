@@ -32,6 +32,8 @@ pub struct RecordSettings {
     pub quality: String,
     pub system_sound: bool,
     pub microphone: bool,
+    /// Short tones that tell someone inside a game that a hotkey worked.
+    pub cues: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -51,6 +53,7 @@ impl Default for RecordSettings {
             quality: "light".into(),
             system_sound: true,
             microphone: false,
+            cues: true,
         }
     }
 }

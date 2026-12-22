@@ -52,6 +52,8 @@ pub struct Plan {
     /// Seconds of video that get re-encoded.
     pub encoded: f64,
     pub whole: bool,
+    /// Why the whole segment is re-encoded.
+    pub reason: Option<String>,
 }
 
 /// A segment on exact frame times: `end` is the time of the first frame that is left out.
@@ -98,16 +100,18 @@ pub fn plan(media: &Media, frames: &Frames, segments: &[Segment], mode: Mode) ->
             let exact = on_frames(frames, wanted, frame).unwrap_or(wanted);
             if mode == Mode::Fast {
                 let start = frames.key_at_or_before(exact.start);
-                return Plan { start, end: exact.end, shift: exact.start - start, encoded: 0.0, whole: false };
+                return Plan { start, end: exact.end, shift: exact.start - start, encoded: 0.0, whole: false, reason: None };
             }
             let length = exact.end - exact.start;
-            let middle = whole_reason(media).is_none().then(|| copyable(frames, exact)).flatten();
+            let reason = whole_reason(media);
+            let middle = reason.is_none().then(|| copyable(frames, exact)).flatten();
             Plan {
                 start: exact.start,
                 end: exact.end,
                 shift: 0.0,
                 encoded: middle.map_or(length, |m| length - (m.end - m.start)),
                 whole: middle.is_none(),
+                reason: reason.or_else(|| middle.is_none().then(|| "a segment is too short to hold two keyframes".into())),
             }
         })
         .collect()
@@ -136,6 +140,7 @@ pub fn run(job: &Job, request: &CutRequest) -> Result<Output> {
     let work = Workspace::beside(&dir)?;
     let mut cut = Cut { media, frames, work, output: Output::default(), format: request.format.clone() };
 
+    cut.note_losses(request.mode);
     let name = stem(&request.path);
     let joined = request.joined && segments.len() > 1;
     let groups: Vec<Vec<Segment>> =
@@ -179,6 +184,16 @@ impl Cut {
         }
     }
 
+    /// Says what will be missing, because nobody checks for a second sound track until it is needed.
+    fn note_losses(&mut self, mode: Mode) {
+        if mode == Mode::Precise && self.media.sounds.len() > 1 {
+            self.note(format!("Precise mode keeps the first of {} sound tracks. Fast mode keeps all of them.", self.media.sounds.len()));
+        }
+        if !self.media.subtitles.is_empty() && (mode == Mode::Precise || self.format != "mkv") {
+            self.note("Subtitles were left out. Fast mode with MKV keeps them.".into());
+        }
+    }
+
     fn fps(&self) -> String {
         self.media.video.as_ref().unwrap().fps_ratio.clone()
     }
@@ -200,7 +215,7 @@ impl Cut {
         }
         list.extend(args!["-c", "copy"]);
         if ext != "mkv" {
-            if self.media.audio.as_ref().is_some_and(|a| !MP4_AUDIO.contains(&a.codec.as_str())) {
+            if self.media.sounds.iter().any(|codec| !MP4_AUDIO.contains(&codec.as_str())) {
                 list.extend(args!["-c:a", "aac", "-b:a", "192k"]);
             }
             if self.media.video.as_ref().unwrap().codec == "hevc" {

@@ -1,6 +1,6 @@
 use std::ffi::OsString;
 use std::fs::{self, File};
-use std::io::Read;
+use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -53,6 +53,7 @@ fn choice(id: &str, engine: impl Into<String>) -> Choice {
         "webp" => "WebP".into(),
         "images" => "Images".into(),
         "split" => "Split".into(),
+        "small" => "Small MP4".into(),
         other => other.to_uppercase(),
     };
     Choice { id: id.into(), label, engine: engine.into(), warning: None }
@@ -124,6 +125,7 @@ pub fn detect(job: &Job, path: &Path) -> Result<FileInfo> {
             let plan = VideoPlan::new(&media, id);
             info.choices.push(Choice { warning: plan.warning(), ..choice(id, plan.engine()) });
         }
+        info.choices.push(Choice { warning: VideoPlan::new(&media, "small").warning(), ..choice("small", "FFmpeg · H.264, up to 1080p") });
         if media.audio.is_some() {
             info.choices.extend(SOUNDS.iter().map(|id| choice(id, "FFmpeg · sound only")));
         }
@@ -160,20 +162,52 @@ fn office_kind(head: &[u8], path: &Path, ext: &str) -> Option<(Kind, &'static st
     };
     if zip {
         // The main part name says what the document really is.
-        let data = fs::read(path).ok()?;
-        let has = |name: &[u8]| data.windows(name.len()).any(|w| w == name);
-        if has(b"word/document") {
-            return Some((Kind::Word, "Word"));
-        }
-        if has(b"xl/workbook") {
-            return Some((Kind::Excel, "Excel"));
-        }
-        if has(b"ppt/presentation") {
-            return Some((Kind::Powerpoint, "PowerPoint"));
-        }
-        return None;
+        let names = zip_names(path)?;
+        let has = |start: &str| names.iter().any(|name| name.starts_with(start));
+        return if has("word/document") {
+            Some((Kind::Word, "Word"))
+        } else if has("xl/workbook") {
+            Some((Kind::Excel, "Excel"))
+        } else if has("ppt/presentation") {
+            Some((Kind::Powerpoint, "PowerPoint"))
+        } else {
+            None
+        };
     }
     by_ext.filter(|_| old || head.starts_with(b"{\\rtf"))
+}
+
+/// File names inside a ZIP, from the directory at its end. The contents are never read, so size does not matter.
+fn zip_names(path: &Path) -> Option<Vec<String>> {
+    const END: usize = 22;
+    const ENTRY: usize = 46;
+    let mut file = File::open(path).ok()?;
+    let size = file.metadata().ok()?.len();
+    let mut read = |from: u64, length: u64| -> Option<Vec<u8>> {
+        let mut data = vec![0; length as usize];
+        file.seek(SeekFrom::Start(from)).ok()?;
+        file.read_exact(&mut data).ok()?;
+        Some(data)
+    };
+    // A comment of up to 64 KB can follow the end record.
+    let tail_size = size.min(65_536 + END as u64);
+    let tail = read(size - tail_size, tail_size)?;
+    let end = tail.windows(END).rposition(|w| w.starts_with(b"PK\x05\x06"))?;
+    let long = |data: &[u8], at: usize| u32::from_le_bytes(data[at..at + 4].try_into().unwrap());
+    let short = |data: &[u8], at: usize| usize::from(u16::from_le_bytes([data[at], data[at + 1]]));
+    let (length, start) = (u64::from(long(&tail, end + 12)), u64::from(long(&tail, end + 16)));
+    if start + length > size || length > 16 << 20 {
+        return None;
+    }
+    let list = read(start, length)?;
+    let mut rest = list.as_slice();
+    let mut names = Vec::new();
+    while rest.len() >= ENTRY && rest.starts_with(b"PK\x01\x02") {
+        let name = short(rest, 28);
+        names.push(String::from_utf8_lossy(rest.get(ENTRY..ENTRY + name)?).into_owned());
+        rest = rest.get(ENTRY + name + short(rest, 30) + short(rest, 32)..)?;
+    }
+    Some(names)
 }
 
 fn container_id(names: &str, ext: &str) -> &'static str {
@@ -201,11 +235,11 @@ struct VideoPlan {
 impl VideoPlan {
     fn new(media: &Media, target: &str) -> Self {
         let video = media.video.as_ref().map(|v| v.codec.as_str()).unwrap_or_default();
-        let audio = media.audio.as_ref().map(|a| a.codec.as_str()).unwrap_or_default();
         let (videos, sounds): (&[&str], &[&str]) = match target {
             "mkv" => (&[], &[]),
             "webm" => (&["vp8", "vp9", "av1"], &["opus", "vorbis"]),
             "avi" => (&["mpeg4", "mjpeg"], &["mp3", "ac3", "pcm_s16le"]),
+            "small" => (&[], &[]),
             _ => (&["h264", "hevc", "av1", "mpeg4", "vp9"], &["aac", "mp3", "ac3", "eac3", "alac"]),
         };
         let mkv = target == "mkv";
@@ -215,13 +249,13 @@ impl VideoPlan {
         let (subtitles, lost) = match target {
             "mkv" if media.subtitles.iter().any(|c| c == "mov_text") => (Some("srt"), bitmaps),
             "mkv" => (Some("copy"), 0),
-            "mp4" | "mov" => (Some("mov_text"), bitmaps),
+            "mp4" | "mov" | "small" => (Some("mov_text"), bitmaps),
             "webm" => (Some("webvtt"), bitmaps),
             _ => (None, media.subtitles.len()),
         };
         Self {
             copy_video: mkv || videos.contains(&video),
-            copy_audio: media.audio.is_none() || mkv || sounds.contains(&audio),
+            copy_audio: mkv || media.sounds.iter().all(|codec| sounds.contains(&codec.as_str())),
             subtitles: subtitles.filter(|_| media.subtitles.len() > lost),
             lost_subtitles: lost,
         }
@@ -277,10 +311,15 @@ pub fn run(job: &Job, request: &ConvertRequest) -> Result<Output> {
         .find(|c| c.id == to)
         .ok_or_else(|| Failure::new(format!("{} cannot become {}.", info.name, to.to_uppercase())))?;
     let dir = output_dir(&request.path, request.output_dir.as_deref());
-    let name = stem(&request.path);
+    let mut name = stem(&request.path);
+    let mut ext = to;
+    if to == "small" {
+        name.push_str(" small");
+        ext = "mp4";
+    }
     let work = Workspace::beside(&dir)?;
     let mut notes: Vec<String> = picked.warning.iter().cloned().collect();
-    let file = work.file(&format!("result.{to}"));
+    let file = work.file(&format!("result.{ext}"));
 
     match info.kind {
         Kind::Pdf => {
@@ -308,7 +347,7 @@ pub fn run(job: &Job, request: &ConvertRequest) -> Result<Output> {
         Kind::Unknown => return Err(Failure::new("Darzi does not know this kind of file.")),
     }
     job.check()?;
-    let path = publish(&file, &dir, &name, to)?;
+    let path = publish(&file, &dir, &name, ext)?;
     Ok(Output { files: vec![path.to_string_lossy().into_owned()], notes })
 }
 
@@ -318,11 +357,17 @@ fn media(job: &Job, request: &ConvertRequest, dir: &Path, file: &Path, notes: &m
     need_space(dir, if to == "wav" { (media.duration * 192_000.0) as u64 } else { media.size })?;
     if SOUNDS.contains(&to) {
         sound(job, &media, to, file)?;
-        return check_length(job, &media, file, media.audio.as_ref().map_or(0.0, |a| a.start));
+        return check_sound(job, &media, file);
     }
     let mut plan = VideoPlan::new(&media, to);
-    let first = video(job, &media, to, &plan, ffmpeg::best_encoder(), file).and_then(|()| check_length(job, &media, file, 0.0));
-    let Err(failure) = first else { return Ok(()) };
+    let first = video(job, &media, to, &plan, ffmpeg::best_encoder(), file).and_then(|()| check_length(job, &media, file));
+    let Err(failure) = first else {
+        let made = fs::metadata(file)?.len();
+        if to == "small" && made >= media.size {
+            notes.push(format!("This video was already well packed. The new file is {}, the source is {}.", size_text(made), size_text(media.size)));
+        }
+        return Ok(());
+    };
     if failure.cancelled {
         return Err(failure);
     }
@@ -334,18 +379,35 @@ fn media(job: &Job, request: &ConvertRequest, dir: &Path, file: &Path, notes: &m
         notes.push("The streams could not be copied as they are, so the video was re-encoded.".into());
     }
     video(job, &media, to, &plan, Encoder::Cpu, file)?;
-    check_length(job, &media, file, 0.0)
+    check_length(job, &media, file)
 }
 
-fn check_length(job: &Job, source: &Media, file: &Path, skipped: f64) -> Result<()> {
-    let made = probe(job, file)?;
-    if (made.duration - (source.duration - skipped)).abs() > 1.0 + source.duration * 0.01 {
-        return Err(Failure::with_log(
-            "The new file has a wrong length.",
-            format!("source {:.2} s, result {:.2} s", source.duration, made.duration),
-        ));
-    }
-    Ok(())
+fn wrong_length(expected: f64, found: f64) -> Failure {
+    Failure::with_log("The new file has a wrong length.", format!("expected {expected:.2} s, result {found:.2} s"))
+}
+
+fn check_length(job: &Job, source: &Media, file: &Path) -> Result<()> {
+    let found = probe(job, file)?.duration;
+    let allowed = 1.0 + source.duration * 0.01;
+    if (found - source.duration).abs() > allowed { Err(wrong_length(source.duration, found)) } else { Ok(()) }
+}
+
+/// The sound of a video can start late or end early, so the length of the file says little.
+fn check_sound(job: &Job, source: &Media, file: &Path) -> Result<()> {
+    let found = probe(job, file)?.duration;
+    let allowed = 1.0 + source.duration * 0.01;
+    let right = match source.audio.as_ref().and_then(|a| a.length) {
+        Some(length) => (found - length).abs() <= allowed,
+        None => found > 0.0 && found <= source.duration + allowed,
+    };
+    if right { Ok(()) } else { Err(wrong_length(source.audio.as_ref().and_then(|a| a.length).unwrap_or(source.duration), found)) }
+}
+
+/// Even size with the short side at 1080 or less.
+fn small_size(width: u32, height: u32) -> (u32, u32) {
+    let scale = (1080.0 / f64::from(width.min(height).max(1))).min(1.0);
+    let even = |side: u32| ((f64::from(side) * scale / 2.0).round() as u32 * 2).max(2);
+    (even(width), even(height))
 }
 
 fn sound(job: &Job, media: &Media, to: &str, file: &Path) -> Result<()> {
@@ -386,7 +448,12 @@ fn video(job: &Job, media: &Media, to: &str, plan: &VideoPlan, encoder: Encoder,
         }
     } else {
         let mut filters = picture::clean(source);
-        filters.push("scale=trunc(iw*sar/2)*2:trunc(ih/2)*2,setsar=1".into());
+        if to == "small" {
+            let (width, height) = small_size(source.width, source.height);
+            filters.push(format!("scale={width}:{height},setsar=1"));
+        } else {
+            filters.push("scale=trunc(iw*sar/2)*2:trunc(ih/2)*2,setsar=1".into());
+        }
         list.extend(args!["-vf", filters.join(",")]);
         let gop = (source.fps * 2.0).max(10.0) as u32;
         match to {
@@ -400,7 +467,7 @@ fn video(job: &Job, media: &Media, to: &str, plan: &VideoPlan, encoder: Encoder,
                 list.extend(args!["-bf", "0", "-fps_mode", "cfr", "-r", source.fps_ratio.clone()]);
             }
             _ => {
-                list.extend(encoder.h264(21, gop));
+                list.extend(encoder.h264(if to == "small" { 28 } else { 21 }, gop));
                 if source.variable_fps {
                     // Quick Sync writes broken decode times for B-frames when the rate varies.
                     list.extend(args!["-fps_mode", "vfr", "-bf", "0"]);
@@ -414,10 +481,11 @@ fn video(job: &Job, media: &Media, to: &str, plan: &VideoPlan, encoder: Encoder,
         list.extend(match to {
             "webm" => args!["-c:a", "libopus", "-b:a", "128k", "-ac", "2"],
             "avi" => args!["-c:a", "libmp3lame", "-b:a", "192k", "-ac", "2"],
+            "small" => args!["-c:a", "aac", "-b:a", "128k", "-ac", "2"],
             _ => args!["-c:a", "aac", "-b:a", "192k"],
         });
     }
-    if matches!(to, "mp4" | "mov") {
+    if matches!(to, "mp4" | "mov" | "small") {
         list.extend(args!["-movflags", "+faststart"]);
     }
     list.push(file.into());

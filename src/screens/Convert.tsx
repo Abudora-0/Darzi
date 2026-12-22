@@ -34,7 +34,7 @@ const GROUPS: { name: string; types: string; text: string; kinds: Kind[]; extens
 
 /** The most likely wish for each kind of file. */
 function firstChoice(info: FileInfo) {
-  const wishes = info.kind === "video" ? ["mp4", "mkv"] : info.kind === "audio" ? ["mp3"] : info.kind === "image" ? [info.transparent ? "ico" : "jpg", "png"] : [];
+  const wishes = info.kind === "video" ? ["mp4", "small"] : info.kind === "audio" ? ["mp3"] : info.kind === "image" ? [info.transparent ? "ico" : "jpg", "png"] : [];
   return wishes.find((id) => info.choices.some((c) => c.id === id)) ?? info.choices[0]?.id ?? "";
 }
 
@@ -46,6 +46,7 @@ export function Convert({ incoming, setChip }: ScreenProps) {
   const [selected, setSelected] = useState<number | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const [combining, setCombining] = useState<number | null>(null);
+  const [combined, setCombined] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const running = useRef<{ id: string; cancel: () => Promise<void> } | null>(null);
   const stopping = useRef(false);
@@ -126,12 +127,13 @@ export function Convert({ incoming, setChip }: ScreenProps) {
   const combine = async () => {
     setBusy(true);
     setFailure(null);
+    setCombined(null);
     setCombining(0);
     const job = startJob({ kind: "combine", paths: combinable.map((i) => i.info.path), background: current!.options.background, outputDir: settings.outputDir }, (value) => setCombining(value));
     running.current = job;
     try {
       const output = await job.done;
-      void api.reveal(output.files[0]);
+      setCombined(output.files[0]);
     } catch (error) {
       const failed = asFailure(error);
       if (!failed.cancelled) setFailure(failed);
@@ -176,6 +178,22 @@ export function Convert({ incoming, setChip }: ScreenProps) {
           <span>Darzi looks at each file and offers only the formats that make sense</span>
         </button>
         {failure && <FailureCard failure={failure} onClose={() => setFailure(null)} />}
+        {combined && (
+          <div className="result saved" role="status">
+            <div>
+              <strong>Saved {combined.split("\\").pop()}</strong>
+            </div>
+            <button type="button" className="button small" onClick={() => api.open(combined)}>
+              Open
+            </button>
+            <button type="button" className="button small" onClick={() => api.reveal(combined)}>
+              Show in folder
+            </button>
+            <button type="button" className="button small" onClick={() => setCombined(null)}>
+              Close
+            </button>
+          </div>
+        )}
         <div className="between">
           <span className="label">Queue</span>
           <span className="hint" aria-live="polite">
@@ -362,10 +380,13 @@ function Details(props: {
         )}
         {item.state === "done" && (
           <div className="row">
+            <button type="button" className="button" onClick={() => api.open(item.files[0])}>
+              Open
+            </button>
             <button type="button" className="button grow" onClick={() => api.reveal(item.files[0])}>
               Show in folder
             </button>
-            {["mp4", "mkv", "mov", "avi", "webm"].includes(to) && (
+            {["mp4", "small", "mkv", "mov", "avi", "webm"].includes(to) && (
               <>
                 <button type="button" className="button" onClick={() => onSend("cut")}>
                   Cut

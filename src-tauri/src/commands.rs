@@ -4,22 +4,26 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
+use tauri::window::{ProgressBarState, ProgressBarStatus};
 use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::convert::{self, CombineRequest, ConvertRequest, FileInfo};
 use crate::cut::{self, CutRequest, Mode, Output, Plan, Segment};
 use crate::ffmpeg;
-use crate::job::{Failure, Job, Jobs, Result};
+use crate::job::{Failure, Job, Jobs, Result, is_preview};
 use crate::join::{self, JoinRequest, Target, Verdict};
 use crate::preview::{self, Waveform};
 use crate::probe::{probe, Frames, Media};
 use crate::settings::Settings;
 use crate::studio;
+use crate::system;
 
 #[derive(Default)]
 struct App {
     jobs: Jobs,
     clips: Mutex<HashMap<PathBuf, Arc<(Media, Frames)>>>,
+    /// Details of files already read. Join asks for them again on every change of the target.
+    probed: Mutex<HashMap<PathBuf, Media>>,
     settings: Mutex<Settings>,
     /// Two at a time, so opening a long timeline does not choke a small laptop.
     slots: Slots,
@@ -115,6 +119,21 @@ fn load_clip(app: &AppHandle, path: &Path) -> Result<Arc<(Media, Frames)>> {
     Ok(clip)
 }
 
+fn details(app: &AppHandle, path: &Path) -> Result<Media> {
+    let state = app.state::<App>();
+    let size = std::fs::metadata(path).map(|m| m.len()).unwrap_or_default();
+    if let Some(media) = state.probed.lock().unwrap().get(path).filter(|m| m.size == size) {
+        return Ok(media.clone());
+    }
+    let media = probe(&Job::quiet(), path)?;
+    let mut probed = state.probed.lock().unwrap();
+    if probed.len() > 200 {
+        probed.clear();
+    }
+    probed.insert(path.into(), media.clone());
+    Ok(media)
+}
+
 #[tauri::command]
 async fn open_clip(app: AppHandle, path: PathBuf) -> Result<OpenClip> {
     blocking(move || {
@@ -125,8 +144,8 @@ async fn open_clip(app: AppHandle, path: PathBuf) -> Result<OpenClip> {
 }
 
 #[tauri::command]
-async fn probe_media(path: PathBuf) -> Result<Media> {
-    blocking(move || probe(&Job::quiet(), &path)).await
+async fn probe_media(app: AppHandle, path: PathBuf) -> Result<Media> {
+    blocking(move || details(&app, &path)).await
 }
 
 #[tauri::command]
@@ -139,8 +158,8 @@ async fn cut_plan(app: AppHandle, path: PathBuf, segments: Vec<Segment>, mode: M
 }
 
 #[tauri::command]
-async fn join_verdicts(paths: Vec<PathBuf>, target: Target) -> Result<Vec<Verdict>> {
-    blocking(move || paths.iter().map(|p| probe(&Job::quiet(), p).map(|m| join::judge(&m, &target))).collect()).await
+async fn join_verdicts(app: AppHandle, paths: Vec<PathBuf>, target: Target) -> Result<Vec<Verdict>> {
+    blocking(move || paths.iter().map(|p| details(&app, p).map(|m| join::judge(&m, &target))).collect()).await
 }
 
 #[tauri::command]
@@ -161,7 +180,7 @@ async fn still_frame(app: AppHandle, path: PathBuf, time: f64) -> Result<PathBuf
 #[tauri::command]
 async fn waveform(app: AppHandle, path: PathBuf) -> Result<Waveform> {
     blocking(move || {
-        let media = probe(&Job::quiet(), &path)?;
+        let media = details(&app, &path)?;
         app.state::<App>().slots.hold(|| preview::waveform(&Job::quiet(), &media))
     })
     .await
@@ -174,7 +193,8 @@ enum Work {
     Join(JoinRequest),
     Convert(ConvertRequest),
     Combine(CombineRequest),
-    Preview { path: PathBuf },
+    /// `encode` asks for a small copy, for a file the webview could not play.
+    Preview { path: PathBuf, encode: bool },
 }
 
 #[derive(Clone, Serialize)]
@@ -193,8 +213,26 @@ fn tracked_job(app: &AppHandle, id: String) -> Job {
         if last.0.elapsed() > Duration::from_millis(100) || last.1 != message || value >= 1.0 {
             *last = (Instant::now(), message.to_string());
             let _ = handle.emit("progress", Progress { id: &name, value, message });
+            if !is_preview(&name) {
+                show_on_taskbar(&handle, Some(value));
+            }
         }
     })
+}
+
+fn show_on_taskbar(app: &AppHandle, value: Option<f64>) {
+    let Some(window) = app.get_webview_window("main") else { return };
+    let status = if value.is_some() { ProgressBarStatus::Normal } else { ProgressBarStatus::None };
+    let _ = window.set_progress_bar(ProgressBarState { status: Some(status), progress: value.map(|v| (v * 100.0) as u64) });
+}
+
+/// Clears the taskbar, and blinks there when the user is busy in another program.
+fn finish_on_taskbar(app: &AppHandle, cancelled: bool) {
+    show_on_taskbar(app, None);
+    let Some(window) = app.get_webview_window("main") else { return };
+    if !cancelled && !window.is_focused().unwrap_or(true) {
+        let _ = window.request_user_attention(Some(tauri::UserAttentionType::Informational));
+    }
 }
 
 #[tauri::command]
@@ -203,14 +241,15 @@ async fn run_job(app: AppHandle, id: String, work: Work) -> Result<Output> {
     app.state::<App>().jobs.add(job.clone());
     let handle = app.clone();
     let result = blocking(move || {
+        let _awake = system::Awake::system();
         let result = match work {
             Work::Cut(request) => cut::run(&job, &request),
             Work::Join(request) => join::run(&job, &request),
             Work::Convert(request) => convert::run(&job, &request),
             Work::Combine(request) => convert::combine(&job, &request),
-            Work::Preview { path } => {
+            Work::Preview { path, encode } => {
                 let media = probe(&job, &path)?;
-                preview::playable(&job, &cache_dir(&handle), &media)
+                preview::playable(&job, &cache_dir(&handle), &media, encode)
                     .map(|file| Output { files: vec![file.to_string_lossy().into_owned()], notes: Vec::new() })
             }
         };
@@ -224,6 +263,9 @@ async fn run_job(app: AppHandle, id: String, work: Work) -> Result<Output> {
     })
     .await;
     app.state::<App>().jobs.remove(&id);
+    if !is_preview(&id) {
+        finish_on_taskbar(&app, result.as_ref().is_err_and(|e| e.cancelled));
+    }
     result
 }
 
@@ -234,7 +276,7 @@ fn cancel_job(state: State<App>, id: String) {
 
 #[tauri::command]
 fn has_jobs(app: AppHandle) -> bool {
-    !app.state::<App>().jobs.is_empty() || studio::is_busy(&app)
+    app.state::<App>().jobs.has_exports() || studio::is_busy(&app)
 }
 
 #[tauri::command]
@@ -258,9 +300,13 @@ pub fn change_settings(app: &AppHandle, change: impl FnOnce(&mut Settings)) {
 #[tauri::command]
 async fn save_settings(app: AppHandle, settings: Settings) -> Result<()> {
     blocking(move || {
-        settings.save(&settings_file(&app))?;
-        let state = app.state::<App>();
-        let old = std::mem::replace(&mut *state.settings.lock().unwrap(), settings.clone());
+        let old = {
+            let state = app.state::<App>();
+            let mut current = state.settings.lock().unwrap();
+            let old = std::mem::replace(&mut *current, settings.clone());
+            settings.save(&settings_file(&app))?;
+            old
+        };
         if old.hotkeys != settings.hotkeys {
             studio::set_hotkeys(&app);
         }
@@ -274,6 +320,11 @@ fn reveal(path: PathBuf) {
     use std::os::windows::process::CommandExt;
     // Explorer wants the path quoted right after the comma, which normal quoting would break.
     let _ = std::process::Command::new("explorer.exe").raw_arg(format!("/select,\"{}\"", path.display())).spawn();
+}
+
+#[tauri::command]
+fn open_file(path: PathBuf) {
+    system::open(&path);
 }
 
 #[tauri::command]
@@ -296,6 +347,9 @@ fn fit_to_screen(app: &AppHandle) {
 }
 
 pub fn start() {
+    if !system::is_first() {
+        return;
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().with_handler(studio::on_hotkey).build())
@@ -306,11 +360,15 @@ pub fn start() {
             *app.state::<App>().settings.lock().unwrap() = Settings::load(&settings_file(handle));
             studio::setup(handle);
             fit_to_screen(handle);
+            let app = handle.clone();
+            system::on_second_start(move || studio::show_main(&app));
+            let cache = cache_dir(handle);
+            std::thread::spawn(move || preview::trim_cache(&cache));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             system_info, open_clip, probe_media, cut_plan, join_verdicts, detect_file, thumbnail, still_frame, waveform,
-            run_job, cancel_job, has_jobs, get_settings, save_settings, reveal, free_space,
+            run_job, cancel_job, has_jobs, get_settings, save_settings, reveal, open_file, free_space,
             studio::record_sources, studio::source_preview, studio::record_toggle, studio::set_replay, studio::save_replay,
             studio::add_marker, studio::record_status, studio::record_shelf, studio::test_capture, studio::watch_levels,
             studio::pause_hotkeys, studio::pick_region, studio::region_picked

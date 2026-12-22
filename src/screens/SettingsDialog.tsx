@@ -58,8 +58,12 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               ["Space", "Play or pause"],
               ["I, O", "Set in, set out"],
               ["S", "Split at the playhead"],
+              ["P", "Play only the kept parts"],
               ["Left, Right", "One frame"],
               ["Shift + Left, Right", "One keyframe"],
+              ["Home, End", "First and last frame"],
+              ["Delete", "Remove the chosen segment"],
+              ["Ctrl + Z, Ctrl + Y", "Undo, redo"],
               ["Ctrl + 1 to 4", "Change tab"],
             ].map(([key, text]) => (
               <div key={key}>

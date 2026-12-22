@@ -184,12 +184,12 @@ export function Timeline({ path, duration, fps, keys, chapters, time, marks, sel
     const box = area.current!.getBoundingClientRect();
     return Math.max(0, Math.min(duration, view.from + ((clientX - box.left) / box.width) * span));
   };
-  const drag = (event: PointerEvent, move: (time: number) => void) => {
+  const drag = (event: PointerEvent, move: (time: number) => void, atOnce = true) => {
     if (event.button !== 0) return;
     event.stopPropagation();
     const target = event.currentTarget as HTMLElement;
     target.setPointerCapture(event.pointerId);
-    move(timeAt(event.clientX));
+    if (atOnce) move(timeAt(event.clientX));
     const onMove = (e: globalThis.PointerEvent) => move(timeAt(e.clientX));
     const stop = () => {
       target.removeEventListener("pointermove", onMove);
@@ -275,7 +275,9 @@ export function Timeline({ path, duration, fps, keys, chapters, time, marks, sel
                     onKeyDown={(event) => nudge(event, mark, edge)}
                     onPointerDown={(event) => {
                       onSelect(mark.id);
-                      drag(event, (t) => onEdge(mark.id, edge, t));
+                      // A click beside the exact edge must not move it, only a drag may.
+                      const offset = mark[edge] - timeAt(event.clientX);
+                      drag(event, (t) => onEdge(mark.id, edge, t + offset), false);
                     }}
                   />
                 ))}

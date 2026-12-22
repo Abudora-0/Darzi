@@ -14,10 +14,11 @@ use serde::Serialize;
 
 use crate::capture::{self, Grab, Source};
 use crate::ffmpeg::{self, Encoder, best_encoder, hidden, tie_to_app, tool};
-use crate::job::{Failure, Job, Result, Workspace, free_name, free_space, size_text};
+use crate::job::{Failure, Job, Result, Workspace, free_name, free_space, need_space, publish, size_text};
 use crate::probe::probe;
 use crate::settings::RecordSettings;
 use crate::sound::{Clock, Feed, Levels, Sound};
+use crate::system::Awake;
 
 const REPLAY_SECONDS: usize = 30;
 const PART_SECONDS: usize = 2;
@@ -240,9 +241,14 @@ impl Recorder {
 
     fn adopt(self: &Arc<Self>, control: &mut Control, session: Session) {
         control.round += 1;
+        let recording = session.file.is_some();
         control.session = Some(session);
         let (recorder, round) = (self.clone(), control.round);
-        thread::spawn(move || recorder.watch(round));
+        thread::spawn(move || {
+            // A screen that turns itself off would end the recording.
+            let _awake = recording.then(Awake::screen);
+            recorder.watch(round);
+        });
     }
 
     fn watch(self: Arc<Self>, round: u64) {
@@ -256,7 +262,7 @@ impl Recorder {
             let Some(session) = control.session.as_mut() else { return };
             session.drop_old_parts();
             session.full_screen |= capture::exclusive_full_screen();
-            if session.warm.is_none() && session.started.elapsed() > Duration::from_secs(2) {
+            if session.warm.is_none() && session.is_flowing() && session.started.elapsed() > Duration::from_secs(2) {
                 session.warm = Some((session.clock.pictures(), Instant::now()));
             }
             let gone = session.setup.source.is_gone();
@@ -381,7 +387,12 @@ impl Session {
             ));
         }
         let output = args!["-f", "tee", targets.join("|")];
-        let mut session = Self::launch(setup, output)?;
+        let mut session = Self::launch(setup, output).inspect_err(|_| {
+            // FFmpeg may have made the file before it gave up. The name was free, so it is ours.
+            if let Some(file) = &file {
+                let _ = fs::remove_file(file);
+            }
+        })?;
         session.file = file;
         session.buffer = buffer;
         Ok(session)
@@ -493,6 +504,11 @@ impl Session {
         self.quit(Duration::from_secs(1));
     }
 
+    /// The encoder opens after the first picture. On a busy PC that can take seconds, and nothing comes through until then.
+    fn is_flowing(&self) -> bool {
+        self.clock.pictures() >= 10
+    }
+
     /// Share of pictures the PC had no time for. Only steady sources can tell.
     fn lost(&self) -> f64 {
         let Some((pictures, since)) = self.warm else { return 0.0 };
@@ -549,6 +565,7 @@ fn to_mp4(raw: &Path, markers: &[f64]) -> Result<PathBuf> {
     let job = Job::quiet();
     let media = probe(&job, raw)?;
     let dir = raw.parent().unwrap_or(Path::new("."));
+    need_space(dir, media.size)?;
     let work = Workspace::beside(dir)?;
     let output = work.file("recording.mp4");
     let mut list = args!["-i", raw];
@@ -564,9 +581,9 @@ fn to_mp4(raw: &Path, markers: &[f64]) -> Result<PathBuf> {
         return Err(Failure::new("the new file is not complete."));
     }
     let name = raw.file_stem().unwrap_or_default().to_string_lossy();
-    let file = free_name(dir, &name, "mp4");
-    fs::rename(&output, &file)?;
-    fs::remove_file(raw)?;
+    let file = publish(&output, dir, &name, "mp4")?;
+    // The MP4 is complete. An MKV that a virus scanner still holds is no reason to report a failure.
+    let _ = fs::remove_file(raw);
     Ok(file)
 }
 
@@ -622,9 +639,7 @@ fn save_replay(dir: &Path, data: &[u8]) -> Result<PathBuf> {
     if probe(&job, &output)?.duration < 0.2 {
         return Err(Failure::new("The replay buffer is still empty. Try again in a few seconds."));
     }
-    let file = free_name(dir, &format!("{} replay", timestamp()), "mp4");
-    fs::rename(&output, &file)?;
-    Ok(file)
+    publish(&output, dir, &format!("{} replay", timestamp()), "mp4")
 }
 
 fn timestamp() -> String {
@@ -659,8 +674,10 @@ pub fn test_speed(mut setup: Setup) -> Result<Tested> {
     setup.settings.microphone = false;
     fs::create_dir_all(&setup.dir)?;
     let session = Session::launch(setup, args!["-f", "null", "-"])?;
-    // The first moments go to starting the encoder.
-    thread::sleep(Duration::from_millis(1000));
+    while !session.is_flowing() && session.started.elapsed() < Duration::from_secs(10) {
+        thread::sleep(Duration::from_millis(20));
+    }
+    thread::sleep(Duration::from_millis(500));
     let (from, started) = (session.clock.pictures(), Instant::now());
     thread::sleep(Duration::from_secs(3));
     let fps = f64::from(session.clock.pictures() - from) / started.elapsed().as_secs_f64();

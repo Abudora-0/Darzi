@@ -127,6 +127,11 @@ export function JobResult({ job }: { job: JobState }) {
         <p key={note}>{note}</p>
       ))}
       <div className="row">
+        {files.length === 1 && (
+          <button type="button" className="button small" onClick={() => api.open(files[0])}>
+            Open
+          </button>
+        )}
         <button type="button" className="button small" onClick={() => api.reveal(files[0])}>
           Show in folder
         </button>

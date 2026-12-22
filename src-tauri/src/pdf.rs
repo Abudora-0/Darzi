@@ -16,14 +16,24 @@ fn bad(message: &str) -> impl FnOnce(lopdf::Error) -> Failure + '_ {
 fn load(path: &Path) -> Result<Document> {
     let name = path.file_name().unwrap_or_default().to_string_lossy();
     let document = Document::load(path).map_err(|e| Failure::with_log(format!("{name} could not be read as a PDF."), e.to_string()))?;
+    // Opening worked without a password, so only changes are locked.
+    if document.was_encrypted() {
+        return Err(Failure::new(format!("{name} is protected against changes. Its pages can still be saved as images.")));
+    }
     if document.is_encrypted() {
-        return Err(Failure::new(format!("{name} is locked with a password. Unlock it first.")));
+        return Err(locked(&name));
     }
     Ok(document)
 }
 
+fn locked(name: &str) -> Failure {
+    Failure::new(format!("{name} is locked with a password. Unlock it first."))
+}
+
 pub fn page_count(path: &Path) -> Result<usize> {
-    Ok(load(path)?.get_pages().len())
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    let document = Document::load(path).map_err(|e| Failure::with_log(format!("{name} could not be read as a PDF."), e.to_string()))?;
+    if document.is_encrypted() && !document.was_encrypted() { Err(locked(&name)) } else { Ok(document.get_pages().len()) }
 }
 
 /// Page settings can live on a parent node. Copy them down before pages change parents.
@@ -139,16 +149,21 @@ pub fn from_images(job: &Job, sources: &[PathBuf], background: &str, output: &Pa
     for (i, source) in sources.iter().enumerate() {
         job.check()?;
         job.progress(i as f64 / sources.len() as f64, "Adding images");
-        let picture = still::flatten(&still::open(source)?, still::color(background));
-        let (width, height) = picture.dimensions();
-        let mut data = Vec::new();
-        image::codecs::jpeg::JpegEncoder::new_with_quality(&mut data, 92)
-            .encode_image(&picture)
-            .map_err(|e| Failure::with_log("An image could not be added.", e.to_string()))?;
+        let (data, (width, height), colors) = match still::plain_jpeg(source)? {
+            Some(jpeg) => jpeg,
+            None => {
+                let picture = still::flatten(&still::open(source)?, still::color(background));
+                let mut data = Vec::new();
+                image::codecs::jpeg::JpegEncoder::new_with_quality(&mut data, 92)
+                    .encode_image(&picture)
+                    .map_err(|e| Failure::with_log("An image could not be added.", e.to_string()))?;
+                (data, picture.dimensions(), 3)
+            }
+        };
         let image = document.add_object(Stream::new(
             dictionary! {
                 "Type" => "XObject", "Subtype" => "Image", "Width" => i64::from(width), "Height" => i64::from(height),
-                "ColorSpace" => "DeviceRGB", "BitsPerComponent" => 8, "Filter" => "DCTDecode"
+                "ColorSpace" => if colors == 1 { "DeviceGray" } else { "DeviceRGB" }, "BitsPerComponent" => 8, "Filter" => "DCTDecode"
             },
             data,
         ));

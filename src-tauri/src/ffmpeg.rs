@@ -117,8 +117,10 @@ pub fn run(job: &Job, args: &[OsString], seconds: f64, message: &str) -> Result<
     job.progress(0.0, message);
     let shown: Vec<_> = args.iter().map(|a| a.to_string_lossy()).collect();
     job.note(&format!("ffmpeg {}", shown.join(" | ")));
+    // Long exports leave room for other programs. On a busy PC that can make them many times slower.
+    let priority = if job.is_urgent() { 0 } else { BELOW_NORMAL_PRIORITY };
     let mut child = hidden(tool("ffmpeg"))
-        .creation_flags(CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY)
+        .creation_flags(CREATE_NO_WINDOW | priority)
         .args(["-hide_banner", "-nostdin", "-loglevel", "warning", "-progress", "pipe:1", "-stats_period", "0.25"])
         .args(args)
         .stdin(Stdio::null())

@@ -25,6 +25,37 @@ pub fn open(path: &Path) -> Result<DynamicImage> {
     Ok(image)
 }
 
+/// The bytes, size and number of color channels of a JPG that a PDF can hold as it is.
+/// None for other formats, and for a JPG that has to be turned or has print colors.
+pub fn plain_jpeg(path: &Path) -> Result<Option<(Vec<u8>, (u32, u32), u8)>> {
+    let data = std::fs::read(path)?;
+    if !data.starts_with(&[0xFF, 0xD8]) {
+        return Ok(None);
+    }
+    let damaged = "This image is damaged or not supported.";
+    let mut decoder = image::codecs::jpeg::JpegDecoder::new(std::io::Cursor::new(&data)).map_err(bad(damaged))?;
+    let upright = decoder.orientation().map_err(bad(damaged))? == image::metadata::Orientation::NoTransforms;
+    let size = decoder.dimensions();
+    // Decoding once finds a damaged file before it ends up in the PDF.
+    DynamicImage::from_decoder(decoder).map_err(bad(damaged))?;
+    let channels = jpeg_channels(&data).filter(|n| upright && matches!(n, 1 | 3));
+    Ok(channels.map(|n| (data, size, n)))
+}
+
+/// Reads the frame header, the only place that tells print colors from screen colors.
+fn jpeg_channels(data: &[u8]) -> Option<u8> {
+    let mut at = 2;
+    loop {
+        let header = data.get(at..at + 10)?;
+        match header[1] {
+            0xFF => at += 1,
+            0xC4 | 0xC8 | 0xCC => at += 2 + usize::from(u16::from_be_bytes([header[2], header[3]])),
+            0xC0..=0xCF => return (header[4] == 8).then_some(header[9]),
+            _ => at += 2 + usize::from(u16::from_be_bytes([header[2], header[3]])),
+        }
+    }
+}
+
 pub fn has_transparency(image: &DynamicImage) -> bool {
     image.color().has_alpha() && image.to_rgba8().pixels().any(|p| p[3] < 255)
 }

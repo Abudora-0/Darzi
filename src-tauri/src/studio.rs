@@ -15,6 +15,7 @@ use crate::commands::{blocking, change_settings, settings};
 use crate::job::{Result, free_space};
 use crate::record::{self, Event, Phase, Recorder, Recording, Setup, Status, Tested};
 use crate::sound::{Levels, Sound};
+use crate::system::{Cue, play};
 
 #[derive(Clone, Copy, PartialEq)]
 enum Action {
@@ -31,6 +32,8 @@ pub struct Studio {
     meters: AtomicU32,
     /// Recording and replay state the hotkeys were last set for.
     known: Mutex<(bool, bool)>,
+    /// True while a hotkey is being carried out. Only then does the result make a sound.
+    by_hotkey: AtomicBool,
 }
 
 pub fn setup(app: &AppHandle) {
@@ -49,6 +52,10 @@ pub fn setup(app: &AppHandle) {
             }
         }
         Event::Saved(saved) => {
+            if handle.try_state::<Studio>().is_some_and(|s| s.by_hotkey.swap(false, Ordering::SeqCst)) {
+                let cue = if saved.failure.is_some() { Cue::Failed } else { Cue::Saved };
+                thread::spawn(move || play(cue));
+            }
             let _ = handle.emit("record-saved", saved);
         }
     });
@@ -58,6 +65,7 @@ pub fn setup(app: &AppHandle) {
         hotkeys_paused: AtomicBool::new(false),
         meters: AtomicU32::new(0),
         known: Mutex::default(),
+        by_hotkey: AtomicBool::new(false),
     });
     let app = app.clone();
     thread::spawn(move || {
@@ -80,7 +88,7 @@ fn folder(app: &AppHandle) -> PathBuf {
 
 fn current(app: &AppHandle) -> Setup {
     let settings = settings(app);
-    let source = settings.record_source.unwrap_or(Source::Display { id: String::new() });
+    let source = settings.record_source.map_or(Source::Display { id: String::new() }, Source::found_again);
     Setup { source, settings: settings.record, dir: folder(app) }
 }
 
@@ -102,7 +110,13 @@ pub fn set_hotkeys(app: &AppHandle) {
             (keys.marker, Action::Marker, status.phase == Phase::Recording),
         ];
         for (name, action, useful) in wanted {
-            let Some(shortcut) = name.parse::<Shortcut>().ok().filter(|_| useful) else { continue };
+            let Ok(shortcut) = name.parse::<Shortcut>() else {
+                taken.push(name);
+                continue;
+            };
+            if !useful {
+                continue;
+            }
             match shortcuts.register(shortcut) {
                 Ok(()) => active.push((shortcut, action)),
                 Err(_) => taken.push(name),
@@ -121,12 +135,22 @@ pub fn on_hotkey(app: &AppHandle, shortcut: &Shortcut, event: ShortcutEvent) {
     thread::spawn(move || {
         let studio = app.state::<Studio>();
         let action = studio.hotkeys.lock().unwrap().iter().find(|(s, _)| *s == shortcut).map(|(_, a)| *a);
+        let setup = current(&app);
+        let cues = setup.settings.cues && action != Some(Action::Marker);
+        studio.by_hotkey.store(cues, Ordering::SeqCst);
         match action {
-            Some(Action::Toggle) => studio.recorder.toggle(current(&app)),
+            Some(Action::Toggle) => {
+                // Before the start, so the tone is not in the recording.
+                if cues && !studio.recorder.is_busy() {
+                    play(Cue::Started);
+                }
+                studio.recorder.toggle(setup);
+            }
             Some(Action::Replay) => studio.recorder.save_replay(),
             Some(Action::Marker) => studio.recorder.mark(),
             None => {}
         }
+        studio.by_hotkey.store(false, Ordering::SeqCst);
     });
 }
 
@@ -288,6 +312,13 @@ pub async fn pick_region(app: AppHandle, display: String) -> Result<()> {
         .build();
     match made {
         Ok(window) => {
+            // Alt+F4 closes the picker without an answer. Darzi has to come back then too.
+            let main = app.clone();
+            window.on_window_event(move |event| {
+                if let tauri::WindowEvent::Destroyed = event {
+                    show_main(&main);
+                }
+            });
             let _ = window.set_position(PhysicalPosition::new(display.x, display.y));
             let _ = window.set_size(PhysicalSize::new(display.width as u32, display.height as u32));
             let _ = window.show();
@@ -326,7 +357,7 @@ pub async fn region_picked(app: AppHandle, area: Option<Area>) -> Result<()> {
     Ok(())
 }
 
-fn show_main(app: &AppHandle) {
+pub fn show_main(app: &AppHandle) {
     if let Some(main) = app.get_webview_window("main") {
         let _ = main.unminimize();
         let _ = main.set_focus();

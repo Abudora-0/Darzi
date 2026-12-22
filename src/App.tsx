@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ask } from "@tauri-apps/plugin-dialog";
@@ -38,12 +38,15 @@ export function App() {
     setTab(target);
   }, []);
 
+  const latest = useRef(settings);
+  latest.current = settings;
+  const saving = useRef(Promise.resolve());
   const updateSettings = useCallback((change: Partial<Settings>) => {
-    setSettings((old) => {
-      const next = { ...old!, ...change };
-      void api.saveSettings(next);
-      return next;
-    });
+    const next = { ...latest.current!, ...change };
+    latest.current = next;
+    setSettings(next);
+    // One after another, so an older save never lands last.
+    saving.current = saving.current.then(() => api.saveSettings(next)).catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -71,7 +74,7 @@ export function App() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const index = "1234".indexOf(event.key);
-      if (event.ctrlKey && index >= 0 && event.key) {
+      if (event.ctrlKey && index >= 0 && event.key && !document.querySelector("dialog[open]")) {
         event.preventDefault();
         setTab(TABS[index]);
       }

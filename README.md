@@ -6,7 +6,7 @@ Darzi (Urdu for tailor) is a Windows desktop app that cuts, joins, converts and 
 
 ## What it does
 
-**Cut.** Mark one or more parts and export them as separate files or joined. Fast copies the stream, so each start moves back to the previous keyframe, and the real shift is shown before you export. Precise is frame-exact and re-encodes only the edges where that is reliable. Where it is not, the whole segment is re-encoded and the app says so.
+**Cut.** Mark one or more parts and export them as separate files or joined. Fast copies the stream, so each start moves back to the previous keyframe, and the real shift is shown before you export. Precise is frame-exact and re-encodes only the edges where that is reliable. Where it is not, the whole segment is re-encoded and the app says why. P plays only the kept parts before you export, and Ctrl+Z takes back any change to the marks.
 
 **Join.** Drop clips of any size, rate or format. Each one is marked Copy or Normalize with the reason. Shapes that do not match get bars, a blurred fill or a crop, with a live preview. Missing sound becomes silence, sideways phone clips are turned upright, HDR becomes SDR. Every joined file is checked, and if copying gave a bad result Darzi normalizes all clips and tries again.
 
@@ -15,6 +15,7 @@ Darzi (Urdu for tailor) is a Windows desktop app that cuts, joins, converts and 
 | Kind | Formats |
 | --- | --- |
 | Video | MKV, MP4, MOV, AVI, WebM, remuxed without re-encoding when possible |
+| Small MP4 | H.264 up to 1080p, for sending a large video |
 | Audio | MP3, WAV, FLAC, M4A, also pulled out of video |
 | Images | PNG, JPG, WebP, BMP, TIFF, ICO with several sizes in one file |
 | Office | Word, Excel and PowerPoint to PDF, through the Office you have installed |
@@ -27,6 +28,8 @@ Darzi (Urdu for tailor) is a Windows desktop app that cuts, joins, converts and 
 | F9 | Start or stop recording |
 | F10 | Save the last 30 seconds, while instant replay is on |
 | F11 | Drop a marker, while recording |
+
+A short tone tells you a hotkey worked while a game or another program is in front. It can be turned off.
 
 No game injection: recording uses the Windows display capture only. If a game records as black, set it to borderless windowed.
 

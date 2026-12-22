@@ -36,6 +36,7 @@ export interface CutPlan {
   shift: number;
   encoded: number;
   whole: boolean;
+  reason: string | null;
 }
 
 export type CutMode = "fast" | "precise";
@@ -89,6 +90,7 @@ export interface RecordSettings {
   quality: "light" | "balanced" | "high";
   systemSound: boolean;
   microphone: boolean;
+  cues: boolean;
 }
 
 export type Source =
@@ -170,7 +172,7 @@ export type Work =
   | { kind: "join"; paths: string[]; target: Target; format: string; name: string; outputDir: string | null }
   | { kind: "convert"; path: string; to: string; options: ConvertOptions; outputDir: string | null }
   | { kind: "combine"; paths: string[]; background: string; outputDir: string | null }
-  | { kind: "preview"; path: string };
+  | { kind: "preview"; path: string; encode: boolean };
 
 export const api = {
   systemInfo: () => invoke<SystemInfo>("system_info"),
@@ -187,6 +189,7 @@ export const api = {
   settings: () => invoke<Settings>("get_settings"),
   saveSettings: (settings: Settings) => invoke<void>("save_settings", { settings }),
   reveal: (path: string) => invoke<void>("reveal", { path }),
+  open: (path: string) => invoke<void>("open_file", { path }),
   recordSources: () => invoke<{ displays: Display[]; windows: { id: number; title: string; width: number; height: number }[] }>("record_sources"),
   sourcePreview: (source: Source) => invoke<ArrayBuffer>("source_preview", { source }),
   recordToggle: () => invoke<void>("record_toggle"),

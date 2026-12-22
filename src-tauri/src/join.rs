@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::cut::Output;
 use crate::ffmpeg::{self, Encoder};
-use crate::job::{need_space, publish, Failure, Job, Result, Workspace};
+use crate::job::{need_space, publish, safe_name, Failure, Job, Result, Workspace};
 use crate::picture::{self, Fit};
 use crate::probe::{probe, ratio, Frames, Media};
 use crate::stitch::{self, Piece};
@@ -140,8 +140,8 @@ pub fn run(job: &Job, request: &JoinRequest) -> Result<Output> {
         other => other?,
     }
     job.check()?;
-    let name = if request.name.trim().is_empty() { "Joined video" } else { request.name.trim() };
-    let path = publish(&output, &dir, name, &request.format)?;
+    let name = Some(safe_name(&request.name)).filter(|n| !n.is_empty()).unwrap_or_else(|| "Joined video".into());
+    let path = publish(&output, &dir, &name, &request.format)?;
     notes.dedup();
     Ok(Output { files: vec![path.to_string_lossy().into_owned()], notes })
 }

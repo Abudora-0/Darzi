@@ -5,7 +5,7 @@ import { Alert, Cross, Grip } from "../components/icons";
 import { FailureCard, JobProgress, JobResult, useJob } from "../components/job";
 import { api, asFailure, type Failure, type Fit, type Media, type Target, type Verdict } from "../lib/api";
 import { about, codec, fps as fpsText, short } from "../lib/format";
-import { useShared, type ScreenProps } from "../lib/shared";
+import { useRemembered, useShared, type ScreenProps } from "../lib/shared";
 
 interface Clip {
   id: number;
@@ -46,11 +46,11 @@ export function Join({ incoming, setChip }: ScreenProps) {
   const { settings, system } = useShared();
   const [clips, setClips] = useState<Clip[]>([]);
   const [verdicts, setVerdicts] = useState<Record<string, Verdict>>({});
-  const [size, setSize] = useState("1920x1080");
-  const [custom, setCustom] = useState({ width: 1920, height: 1080 });
-  const [rate, setRate] = useState("30");
-  const [fit, setFit] = useState<Fit>("blur");
-  const [format, setFormat] = useState("mp4");
+  const [size, setSize] = useRemembered("join.size", "1920x1080");
+  const [custom, setCustom] = useRemembered("join.custom", { width: 1920, height: 1080 });
+  const [rate, setRate] = useRemembered("join.rate", "30");
+  const [fit, setFit] = useRemembered<Fit>("join.fit", "blur");
+  const [format, setFormat] = useRemembered("join.format", "mp4");
   const [name, setName] = useState("Joined video");
   const [focus, setFocus] = useState<number | null>(null);
   const [reading, setReading] = useState(0);
@@ -271,13 +271,16 @@ function ClipList(props: { clips: Judged[]; disabled: boolean; focus?: number; o
       dy = Math.max(-index * pitch, Math.min((clips.length - 1 - index) * pitch, e.clientY - start));
       setDrag({ index, dy });
     };
-    const stop = () => {
+    const stop = (e: globalThis.PointerEvent) => {
       handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", stop);
+      handle.removeEventListener("pointercancel", stop);
       setDrag(null);
-      onMove(index, index + Math.round(dy / pitch));
+      if (e.type === "pointerup") onMove(index, index + Math.round(dy / pitch));
     };
     handle.addEventListener("pointermove", move);
-    handle.addEventListener("pointerup", stop, { once: true });
+    handle.addEventListener("pointerup", stop);
+    handle.addEventListener("pointercancel", stop);
   };
   const onKey = (event: KeyboardEvent, index: number) => {
     const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
@@ -378,8 +381,8 @@ export function NumberField(props: { label: string; value: number; min: number; 
         value={String(value)}
         className="mono"
         onCommit={(text) => {
-          const next = Number(text);
-          if (Number.isFinite(next)) set(Math.round(next));
+          const next = text.trim() ? Number(text) : NaN;
+          if (Number.isFinite(next)) set(Math.round(next / step) * step);
           return Number.isFinite(next);
         }}
       />
