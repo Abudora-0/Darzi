@@ -1,6 +1,6 @@
 # Progress
 
-Version 1.2.0, 23 December 2026. Installer: `src-tauri/target/release/bundle/nsis/Darzi_1.2.0_x64-setup.exe`.
+Version 1.2.0, 23 December 2026. Installer: `src-tauri/target/release/bundle/nsis/Darzi_1.2.0_x64-setup.exe` (179 MB).
 
 ## New in 1.2.0
 
@@ -29,7 +29,17 @@ Version 1.2.0, 23 December 2026. Installer: `src-tauri/target/release/bundle/nsi
 | Record, replay and its length, speed test, missing source | 5 of 5 pass |
 | Sound buffer, safe names, never replacing a file, silence levels, picture sizes | 9 of 9 pass |
 
-## Checked in the installed 1.1.0
+## Checked in the installed 1.2.0
+
+| Check | Result |
+| --- | --- |
+| Silent upgrade from 1.1.0, start | Works, settings are kept |
+| Skip silent parts on a clip with an Urdu name, then MP4 and GIF | 24.9 of 40 s kept, both decode without errors, the source is unchanged |
+| Save frame, undo, redo, segments after a restart | Work |
+| Fit size at 5 MB, Adjust at twice the speed | 4.7 MB, 20.0 s, both decode without errors |
+| Instant replay set to 1 minute | Saved 61.8 s with sound, decodes without errors |
+
+## Checked in the installed 1.1.0, not repeated
 
 | Check | Result |
 | --- | --- |
@@ -58,7 +68,8 @@ Killing the app during a recording and closing a recorded window were checked in
 ## Not tested
 
 - Skip silent parts on a real talk with room noise, only on generated clips.
-- Saving a replay of 1 or 2 minutes. A 10 s one is tested.
+- Saving a replay of 2 minutes.
+- Uninstalling 1.2.0. The uninstaller was checked in 1.1.0.
 - Microphone recording. The code path is the same as for system sound, but no microphone was recorded.
 - Recording a real game, two displays, other graphics cards, and a PC without Office.
 - Recordings longer than about half a minute.
