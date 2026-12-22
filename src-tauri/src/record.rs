@@ -259,12 +259,19 @@ impl Recorder {
             if session.warm.is_none() && session.started.elapsed() > Duration::from_secs(2) {
                 session.warm = Some((session.clock.pictures(), Instant::now()));
             }
-            let ended = session.child.try_wait().ok().flatten().is_some();
+            let gone = session.setup.source.is_gone();
+            let ended = gone || session.child.try_wait().ok().flatten().is_some();
             let full = free_space(&session.setup.dir).is_some_and(|free| free < 300 * MEGABYTE);
             if session.file.is_some() {
                 if ended || full {
                     let session = control.session.take().unwrap();
-                    let reason = if full { "The disk is almost full, so the recording was stopped." } else { "The recording stopped by itself. The window may have closed or the screen mode changed." };
+                    let reason = if full {
+                        "The disk is almost full, so the recording was stopped."
+                    } else if gone {
+                        "The window was closed, so the recording was stopped."
+                    } else {
+                        "The recording stopped by itself. The screen mode may have changed."
+                    };
                     self.finish(&mut control, session, Some(reason.into()));
                     return;
                 }
@@ -365,7 +372,8 @@ impl Session {
         // FFmpeg runs inside the output folder, so its special characters in paths never matter.
         let mut targets = Vec::new();
         if let Some(name) = file.as_ref().and_then(|f| f.file_name()) {
-            targets.push(format!("[f=matroska]{}", name.to_string_lossy()));
+            // Short clusters that go to disk at once, so a crash costs a second at most.
+            targets.push(format!("[f=matroska:flush_packets=1:cluster_time_limit=1000]{}", name.to_string_lossy()));
         }
         if let Some(name) = buffer.as_ref().map(Workspace::name) {
             targets.push(format!(
@@ -518,7 +526,8 @@ impl Session {
 
     fn save(mut self, reason: Option<String>) -> Saved {
         let mut notes: Vec<_> = reason.into_iter().chain(self.warning()).collect();
-        self.quit(Duration::from_secs(10));
+        // The capture of a closed window never ends by itself.
+        self.quit(Duration::from_secs(if self.setup.source.is_gone() { 2 } else { 10 }));
         let Some(raw) = self.file.take() else { return Saved::default() };
         match to_mp4(&raw, &self.markers) {
             Ok(file) => Saved { file: Some(file), notes, ..Default::default() },

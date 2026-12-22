@@ -17,6 +17,7 @@ interface Props {
   duration: number;
   fps: number;
   keys: number[];
+  chapters: number[];
   time: number;
   marks: Mark[];
   selected: number | null;
@@ -121,7 +122,7 @@ const Wave = memo(function Wave({ path, view, width, keys }: { path: string; vie
   );
 });
 
-export function Timeline({ path, duration, fps, keys, time, marks, selected, onSeek, onSelect, onEdge }: Props) {
+export function Timeline({ path, duration, fps, keys, chapters, time, marks, selected, onSeek, onSelect, onEdge }: Props) {
   const area = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [view, setView] = useState<View>({ from: 0, to: duration });
@@ -243,6 +244,11 @@ export function Timeline({ path, duration, fps, keys, time, marks, selected, onS
               {step < 1 ? `${short(Math.floor(t + 1e-6))}.${Math.round((t % 1) * 10) % 10}` : short(t)}
             </span>
           ))}
+          {chapters.map((at, i) =>
+            at < view.from || at > view.to ? null : (
+              <button key={at} type="button" className="flag" style={{ left: place(at) }} aria-label={`Go to marker ${i + 1} at ${short(at)}`} title={`Marker ${i + 1}`} onPointerDown={(event) => event.stopPropagation()} onClick={() => onSeek(at)} />
+            ),
+          )}
         </div>
         <div className="tracks">
           <Thumbs path={path} view={view} width={width} duration={duration} />

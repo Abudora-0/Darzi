@@ -58,6 +58,8 @@ pub struct Media {
     pub audio: Option<Audio>,
     /// Codec names of every subtitle stream.
     pub subtitles: Vec<String>,
+    /// Chapter starts, which is where a recording keeps its markers.
+    pub chapters: Vec<f64>,
 }
 
 fn number(value: &Value) -> f64 {
@@ -80,7 +82,7 @@ pub fn ratio(value: &str) -> f64 {
 pub fn probe(job: &Job, path: &Path) -> Result<Media> {
     let size = std::fs::metadata(path).map_err(|_| Failure::new("This file is missing or cannot be read."))?.len();
     let list = args![
-        "-v", "error", "-show_format", "-show_streams", "-show_data_hash", "md5", "-of", "json", path
+        "-v", "error", "-show_format", "-show_streams", "-show_chapters", "-show_data_hash", "md5", "-of", "json", path
     ];
     let json: Value = serde_json::from_slice(&ffmpeg::capture(job, "ffprobe", &list)?)
         .map_err(|e| Failure::with_log("The file details could not be read.", e.to_string()))?;
@@ -101,6 +103,9 @@ pub fn probe(job: &Job, path: &Path) -> Result<Media> {
     if duration <= 0.0 {
         duration = streams.iter().map(|s| number(&s["duration"])).fold(0.0, f64::max);
     }
+    if duration <= 0.0 && (video.is_some() || audio.is_some()) {
+        duration = measure(job, path)? - number(&json["format"]["start_time"]);
+    }
     Ok(Media {
         path: path.to_string_lossy().into_owned(),
         name: path.file_name().unwrap_or_default().to_string_lossy().into_owned(),
@@ -111,7 +116,15 @@ pub fn probe(job: &Job, path: &Path) -> Result<Media> {
         video,
         audio,
         subtitles: of_type("subtitle").map(|s| text(&s["codec_name"])).collect(),
+        chapters: json["chapters"].as_array().unwrap_or(&empty).iter().map(|c| number(&c["start_time"])).filter(|t| *t > 0.0).collect(),
     })
+}
+
+/// Reads the whole file for its last time stamp. A recording that was cut off by a crash has no length written down.
+fn measure(job: &Job, path: &Path) -> Result<f64> {
+    let list = args!["-v", "quiet", "-show_entries", "packet=pts_time", "-of", "csv=p=0", path];
+    let text = ffmpeg::capture(job, "ffprobe", &list)?;
+    Ok(String::from_utf8_lossy(&text).lines().filter_map(|l| l.trim_end_matches(',').parse().ok()).fold(0.0, f64::max))
 }
 
 fn read_video(s: &Value) -> Video {

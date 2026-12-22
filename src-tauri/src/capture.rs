@@ -193,6 +193,11 @@ impl Source {
         }
     }
 
+    /// True once the recorded window has been closed.
+    pub fn is_gone(&self) -> bool {
+        matches!(self, Source::Window { id, .. } if !unsafe { IsWindow(Some(HWND(*id as *mut _))).as_bool() })
+    }
+
     /// Where the source is on the desktop right now, for the small preview.
     fn area(&self) -> Option<RECT> {
         match self {

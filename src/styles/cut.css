@@ -157,6 +157,21 @@
   padding-left: 5px;
   border-left: 1px solid #4a4860;
 }
+.ruler .flag {
+  position: absolute;
+  bottom: 0;
+  width: 16px;
+  height: 18px;
+  margin-left: -1px;
+  padding: 0;
+  border: 0;
+  border-left: 2px solid var(--lilac);
+  background: linear-gradient(var(--lilac), var(--lilac)) 0 0 / 10px 9px no-repeat;
+}
+.ruler .flag:hover {
+  border-color: var(--paper);
+  background-image: linear-gradient(var(--paper), var(--paper));
+}
 .tracks {
   flex: 1;
   min-height: 0;
@@ -350,4 +365,16 @@
 .segment .length {
   font-size: 12px;
   color: var(--muted);
+}
+
+@media (max-width: 1240px) {
+  .transport {
+    gap: 7px;
+  }
+  .transport .button {
+    padding: 0 10px;
+  }
+  .transport .divider {
+    display: none;
+  }
 }

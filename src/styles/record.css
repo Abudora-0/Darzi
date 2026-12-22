@@ -119,6 +119,7 @@
 }
 .monitor .bottom {
   bottom: 14px;
+  max-width: calc(100% - 32px);
 }
 .monitor .rec {
   position: absolute;

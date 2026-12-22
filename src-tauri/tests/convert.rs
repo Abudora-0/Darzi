@@ -157,3 +157,20 @@ fn office_files_become_pdfs() {
     println!("damaged file: {} | {}", failure.message, failure.log);
     assert_eq!(names(&dir).len(), 4, "leftovers in {:?}", names(&dir));
 }
+
+#[test]
+fn a_recording_cut_off_by_a_crash_can_still_be_used() {
+    let dir = out("crash");
+    let broken = dir.join("cut off.mkv");
+    // Written to a pipe, so the length in the header is never filled in, and the end is missing.
+    let whole = dir.join("whole.bin");
+    ffmpeg(&["-v", "error", "-i", clip("1080p30_h264.mp4").to_str().unwrap(), "-c", "copy", "-live", "1", "-f", "matroska", whole.to_str().unwrap()]);
+    let data = std::fs::read(&whole).unwrap();
+    std::fs::write(&broken, &data[..data.len() * 2 / 3]).unwrap();
+    let media = probe(&Job::quiet(), &broken).unwrap();
+    println!("cut off at {:.2} s of 12", media.duration);
+    assert!(media.duration > 5.0 && media.duration < 11.0);
+    let (file, _) = convert(&broken, "mp4", &dir, Options::default()).unwrap();
+    let made = probe(&Job::quiet(), &file).unwrap();
+    assert!((made.duration - media.duration).abs() < 0.2, "{} {}", made.duration, media.duration);
+}

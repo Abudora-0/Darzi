@@ -281,3 +281,6 @@
 .swatch-button[aria-pressed="true"] {
   box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ultramarine);
 }
+.save-bar > .hint {
+  flex: none;
+}

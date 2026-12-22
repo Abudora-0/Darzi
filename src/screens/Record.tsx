@@ -59,7 +59,12 @@ export function Record({ active, setChip }: ScreenProps) {
   useEffect(() => {
     void api.recordStatus().then(setStatus);
     const stops = [
-      on<RecordStatus>("record-status", setStatus),
+      on<RecordStatus>("record-status", (next) => {
+        setStatus(next);
+        if (next.phase !== "starting") return;
+        setSaved(null);
+        setFailure(null);
+      }),
       on<string[]>("hotkeys-taken", setTaken),
       on<Saved>("record-saved", (result) => {
         setSaved(result.file ? result : null);
@@ -131,11 +136,6 @@ export function Record({ active, setChip }: ScreenProps) {
     void test();
   }, [active, settings.captureTested, system, test]);
 
-  const toggle = () => {
-    setSaved(null);
-    setFailure(null);
-    void api.recordToggle();
-  };
   const pick = (next: Source) => updateSettings({ recordSource: next });
   const changeKind = (next: Kind) => {
     setKind(next);
@@ -203,7 +203,7 @@ export function Record({ active, setChip }: ScreenProps) {
               <span className="mono">REC {time(status.seconds)}</span>
             </span>
           )}
-          <span className="mono tag bottom">
+          <span className="mono tag bottom clip-text">
             {sourceSize ? `${sourceSize.width}x${sourceSize.height} · ` : ""}
             {record.fps} fps · {encoder?.id === "cpu" ? "CPU" : "hardware"} encode
             {shelf?.free ? ` · ${bytes(shelf.free)} free` : ""}
@@ -211,7 +211,7 @@ export function Record({ active, setChip }: ScreenProps) {
         </div>
 
         <div className="panel recorder">
-          <button type="button" className={recording ? "record-button on" : "record-button"} aria-label={recording ? "Stop recording" : "Start recording"} disabled={testing || status.phase === "starting" || status.phase === "saving"} onClick={toggle}>
+          <button type="button" className={recording ? "record-button on" : "record-button"} aria-label={recording ? "Stop recording" : "Start recording"} disabled={testing || status.phase === "starting" || status.phase === "saving"} onClick={() => api.recordToggle()}>
             <i />
           </button>
           <div className="record-state">

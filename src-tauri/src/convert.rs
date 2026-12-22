@@ -119,7 +119,7 @@ pub fn detect(job: &Job, path: &Path) -> Result<FileInfo> {
         info.kind = Kind::Video;
         let own = container_id(&media.container, &ext);
         info.real_type = if own.is_empty() { ext.to_uppercase() } else { own.to_uppercase() };
-        info.detail = format!("{}x{} · {} · {size}", video.width, video.height, video.codec.to_uppercase());
+        info.detail = format!("{}x{} · {} · {size}", video.width, video.height, codec_name(&video.codec));
         for id in VIDEOS.iter().filter(|id| **id != own) {
             let plan = VideoPlan::new(&media, id);
             info.choices.push(Choice { warning: plan.warning(), ..choice(id, plan.engine()) });
@@ -130,7 +130,7 @@ pub fn detect(job: &Job, path: &Path) -> Result<FileInfo> {
     } else if let Some(audio) = &media.audio {
         info.kind = Kind::Audio;
         let own = SOUNDS.iter().find(|id| ext == **id).copied().unwrap_or_default();
-        info.detail = format!("{} · {} Hz · {size}", audio.codec.to_uppercase(), audio.sample_rate);
+        info.detail = format!("{} · {} Hz · {size}", codec_name(&audio.codec), audio.sample_rate);
         info.choices = SOUNDS.iter().filter(|id| **id != own).map(|id| choice(id, "FFmpeg")).collect();
     }
     Ok(info)
@@ -452,4 +452,13 @@ pub fn combine(job: &Job, request: &CombineRequest) -> Result<Output> {
     job.check()?;
     let path = publish(&file, &dir, &format!("{} {name}", stem(first)), "pdf")?;
     Ok(Output { files: vec![path.to_string_lossy().into_owned()], notes: Vec::new() })
+}
+
+fn codec_name(codec: &str) -> String {
+    match codec {
+        "h264" => "H.264".into(),
+        "mpeg4" => "MPEG-4".into(),
+        "opus" => "Opus".into(),
+        other => other.to_uppercase(),
+    }
 }

@@ -22,6 +22,7 @@ export interface Media {
   video: Video | null;
   audio: { codec: string; sampleRate: number; channels: number } | null;
   subtitles: string[];
+  chapters: number[];
 }
 
 export interface Segment {

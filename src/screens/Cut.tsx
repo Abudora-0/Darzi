@@ -341,6 +341,7 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
           duration={duration}
           fps={rate}
           keys={keys}
+          chapters={media.chapters}
           time={time}
           marks={marks}
           selected={selected}
