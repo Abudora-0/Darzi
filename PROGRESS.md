@@ -1,6 +1,14 @@
 # Progress
 
-Version 1.0.0, 22 December 2026. All parts of the brief are built. Installer: `src-tauri/target/release/bundle/nsis/Darzi_1.0.0_x64-setup.exe` (179 MB).
+Version 1.1.0, 23 December 2026. Installer: `src-tauri/target/release/bundle/nsis/Darzi_1.1.0_x64-setup.exe` (179 MB).
+
+## New in 1.1.0
+
+- Cut: undo and redo, P plays only the kept parts, hints when a key can do nothing, the true reason when a whole segment is re-encoded, a second try for videos the player rejects.
+- Convert: Small MP4 up to 1080p. PDFs protected only against changes can be saved as images. JPGs go into a PDF without a second compression.
+- Record: a tone when a hotkey works, a window is found again by its title, the screen stays on while recording.
+- App: only one Darzi at a time, progress on the taskbar, no sleep during jobs, Open buttons on results, choices in Cut and Join are remembered.
+- Fixed: a click on a segment edge moved it, two hotkey fields could listen at once, a running preview caused a false warning on close, chosen buttons turned unreadable on hover, previews were slow on a busy PC, the speed test could measure the encoder starting instead of the recording.
 
 ## Automatic tests
 
@@ -9,10 +17,22 @@ Version 1.0.0, 22 December 2026. All parts of the brief are built. Installer: `s
 | Cut | 7 of 7 pass |
 | Join | 3 of 3 pass |
 | Convert, images, PDF, Office, cut-off recordings | 8 of 8 pass |
+| Odd files: false frame rates, late sound, protected PDFs, VP8, Small MP4 | 9 of 9 pass |
 | Record, replay, speed test, missing source | 4 of 4 pass |
-| Sound buffer | 1 of 1 passes |
+| Sound buffer, safe names, never replacing a file | 3 of 3 pass |
 
-## Checked in the installed app
+## Checked in the installed 1.1.0
+
+| Check | Result |
+| --- | --- |
+| Silent upgrade from 1.0.0, start, silent uninstall | Works, leaves no program files or registry entry |
+| Precise cut, join of a wide and an upright clip, Small MP4 | Saved and decode without errors, the source is unchanged |
+| Undo, play kept parts, chosen button on hover | Work |
+| Start and stop a recording with F9 | Saved as MP4 with sound, decodes without errors |
+| Start Darzi a second time | The second one leaves, the first comes forward |
+| Idle | About 1% of one CPU core, 231 MB of memory, with the PC busy |
+
+## Checked in the installed 1.0.0, not repeated
 
 | Check | Result |
 | --- | --- |
