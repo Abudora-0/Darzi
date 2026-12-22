@@ -4,6 +4,6 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   clearScreen: false,
-  server: { port: 1420, strictPort: true, watch: { ignored: ["**/src-tauri/**", "**/testdata/**"] } },
+  server: { port: 1437, strictPort: true, watch: { ignored: ["**/src-tauri/**", "**/testdata/**"] } },
   build: { target: "chrome120" },
 });

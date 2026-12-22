@@ -3,14 +3,17 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::capture::Source;
 use crate::job::Result;
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
     /// Where finished files go. None means next to the source.
     pub output_dir: Option<PathBuf>,
     pub record_dir: Option<PathBuf>,
+    /// The last picked source. None means the main display.
+    pub record_source: Option<Source>,
     pub record: RecordSettings,
     pub hotkeys: Hotkeys,
     /// Set once the short capture test has picked defaults for this machine.
@@ -37,18 +40,6 @@ pub struct Hotkeys {
     pub toggle: String,
     pub replay: String,
     pub marker: String,
-}
-
-impl Default for Settings {
-    fn default() -> Self {
-        Self {
-            output_dir: None,
-            record_dir: None,
-            record: RecordSettings::default(),
-            hotkeys: Hotkeys::default(),
-            capture_tested: false,
-        }
-    }
 }
 
 impl Default for RecordSettings {

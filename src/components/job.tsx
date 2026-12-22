@@ -90,16 +90,18 @@ export function FailureCard({ failure, onClose }: { failure: Failure; onClose?: 
   const [copied, setCopied] = useState(false);
   useEffect(() => setCopied(false), [failure]);
   const copy = async () => {
-    await navigator.clipboard.writeText(failure.log || failure.message);
+    await navigator.clipboard.writeText(failure.log);
     setCopied(true);
   };
   return (
     <div className="result failed" role="alert">
       <p>{failure.message}</p>
       <div className="row">
-        <button type="button" className="button small" onClick={copy}>
-          {copied ? "Copied" : "Copy log"}
-        </button>
+        {failure.log && (
+          <button type="button" className="button small" onClick={copy}>
+            {copied ? "Copied" : "Copy log"}
+          </button>
+        )}
         {onClose && (
           <button type="button" className="button small" onClick={onClose}>
             Close

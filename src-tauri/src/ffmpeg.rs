@@ -246,6 +246,21 @@ impl Encoder {
         list
     }
 
+    /// Arguments for live capture, where keeping up matters more than file size.
+    pub fn live(self, kbps: u32, gop: u32) -> Vec<OsString> {
+        let mut list = match self {
+            Encoder::Qsv => args!["-c:v", "h264_qsv", "-preset", "veryfast", "-look_ahead", "0"],
+            Encoder::Nvenc => args!["-c:v", "h264_nvenc", "-preset", "p3", "-rc", "vbr"],
+            Encoder::Amf => args!["-c:v", "h264_amf", "-quality", "speed", "-rc", "vbr_peak"],
+            Encoder::MediaFoundation => args!["-c:v", "h264_mf", "-hw_encoding", "1"],
+            Encoder::Cpu => args!["-c:v", "libx264", "-preset", "superfast"],
+        };
+        let rate = |factor: f64| format!("{:.0}k", f64::from(kbps) * factor);
+        list.extend(args!["-b:v", rate(1.0), "-maxrate", rate(1.5), "-bufsize", rate(2.0)]);
+        list.extend(args!["-pix_fmt", self.pixel_format(), "-bf", "0", "-g", gop.to_string()]);
+        list
+    }
+
     fn works(self) -> bool {
         let mut list = args!["-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc2=s=1280x720:r=30:d=1"];
         list.extend(self.h264(23, 60));

@@ -90,12 +90,61 @@ export interface RecordSettings {
   microphone: boolean;
 }
 
+export type Source =
+  | { kind: "display"; id: string }
+  | { kind: "window"; id: number; title: string }
+  | { kind: "region"; display: string; x: number; y: number; width: number; height: number };
+
 export interface Settings {
   outputDir: string | null;
   recordDir: string | null;
+  recordSource: Source | null;
   record: RecordSettings;
   hotkeys: { toggle: string; replay: string; marker: string };
   captureTested: boolean;
+}
+
+export interface Display {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+  main: boolean;
+}
+
+export interface RecordStatus {
+  phase: "idle" | "starting" | "recording" | "saving";
+  replay: boolean;
+  seconds: number;
+  bytes: number;
+  markers: number;
+  warning: string | null;
+}
+
+export interface Recording {
+  name: string;
+  path: string;
+  size: number;
+  seconds: number;
+}
+
+export interface Shelf {
+  folder: string;
+  free: number | null;
+  recent: Recording[];
+  megabytesPerMinute: number | null;
+}
+
+export interface Saved {
+  replay: boolean;
+  file: string | null;
+  notes: string[];
+  failure: Failure | null;
+}
+
+export interface Levels {
+  system: number | null;
+  microphone: number | null;
 }
 
 export interface SystemInfo {
@@ -137,8 +186,27 @@ export const api = {
   settings: () => invoke<Settings>("get_settings"),
   saveSettings: (settings: Settings) => invoke<void>("save_settings", { settings }),
   reveal: (path: string) => invoke<void>("reveal", { path }),
+  recordSources: () => invoke<{ displays: Display[]; windows: { id: number; title: string; width: number; height: number }[] }>("record_sources"),
+  sourcePreview: (source: Source) => invoke<ArrayBuffer>("source_preview", { source }),
+  recordToggle: () => invoke<void>("record_toggle"),
+  recordStatus: () => invoke<RecordStatus>("record_status"),
+  recordShelf: () => invoke<Shelf>("record_shelf"),
+  setReplay: (on: boolean) => invoke<void>("set_replay", { on }),
+  saveReplay: () => invoke<void>("save_replay"),
+  addMarker: () => invoke<void>("add_marker"),
+  testCapture: () => invoke<{ smooth: boolean; fps: number }>("test_capture"),
+  watchLevels: (on: boolean) => invoke<void>("watch_levels", { on }),
+  pauseHotkeys: (paused: boolean) => invoke<void>("pause_hotkeys", { paused }),
+  pickRegion: (display: string) => invoke<void>("pick_region", { display }),
+  regionPicked: (area: { x: number; y: number; width: number; height: number } | null) => invoke<void>("region_picked", { area }),
   freeSpace: (path: string) => invoke<number | null>("free_space", { path }),
 };
+
+/** Subscribes to an app event and returns the function that stops it. */
+export function on<T>(event: string, handle: (payload: T) => void) {
+  const stop = listen<T>(event, ({ payload }) => handle(payload));
+  return () => void stop.then((off) => off());
+}
 
 let count = 0;
 

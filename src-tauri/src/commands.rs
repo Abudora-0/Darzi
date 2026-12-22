@@ -14,6 +14,7 @@ use crate::join::{self, JoinRequest, Target, Verdict};
 use crate::preview::{self, Waveform};
 use crate::probe::{probe, Frames, Media};
 use crate::settings::Settings;
+use crate::studio;
 
 #[derive(Default)]
 struct App {
@@ -48,7 +49,7 @@ impl Slots {
 }
 
 /// Runs blocking work off the UI thread.
-async fn blocking<T: Send + 'static>(work: impl FnOnce() -> Result<T> + Send + 'static) -> Result<T> {
+pub async fn blocking<T: Send + 'static>(work: impl FnOnce() -> Result<T> + Send + 'static) -> Result<T> {
     tauri::async_runtime::spawn_blocking(work)
         .await
         .unwrap_or_else(|e| Err(Failure::with_log("Something went wrong inside Darzi.", e.to_string())))
@@ -232,8 +233,8 @@ fn cancel_job(state: State<App>, id: String) {
 }
 
 #[tauri::command]
-fn has_jobs(state: State<App>) -> bool {
-    !state.jobs.is_empty()
+fn has_jobs(app: AppHandle) -> bool {
+    !app.state::<App>().jobs.is_empty() || studio::is_busy(&app)
 }
 
 #[tauri::command]
@@ -241,11 +242,31 @@ fn get_settings(state: State<App>) -> Settings {
     state.settings.lock().unwrap().clone()
 }
 
+pub fn settings(app: &AppHandle) -> Settings {
+    app.state::<App>().settings.lock().unwrap().clone()
+}
+
+/// Changes settings from the Rust side and tells the window about it.
+pub fn change_settings(app: &AppHandle, change: impl FnOnce(&mut Settings)) {
+    let state = app.state::<App>();
+    let mut settings = state.settings.lock().unwrap();
+    change(&mut settings);
+    let _ = settings.save(&settings_file(app));
+    let _ = app.emit("settings", settings.clone());
+}
+
 #[tauri::command]
-fn save_settings(app: AppHandle, state: State<App>, settings: Settings) -> Result<()> {
-    settings.save(&settings_file(&app))?;
-    *state.settings.lock().unwrap() = settings;
-    Ok(())
+async fn save_settings(app: AppHandle, settings: Settings) -> Result<()> {
+    blocking(move || {
+        settings.save(&settings_file(&app))?;
+        let state = app.state::<App>();
+        let old = std::mem::replace(&mut *state.settings.lock().unwrap(), settings.clone());
+        if old.hotkeys != settings.hotkeys {
+            studio::set_hotkeys(&app);
+        }
+        Ok(())
+    })
+    .await
 }
 
 #[tauri::command]
@@ -260,18 +281,39 @@ fn free_space(path: PathBuf) -> Option<u64> {
     crate::job::free_space(path.ancestors().find(|p| p.exists())?)
 }
 
+/// The window is drawn for 1360x860. Small or scaled screens have less room above the taskbar.
+fn fit_to_screen(app: &AppHandle) {
+    let Some(window) = app.get_webview_window("main") else { return };
+    let (Ok(Some(monitor)), Ok(size)) = (window.current_monitor(), window.inner_size()) else { return };
+    let area = monitor.work_area();
+    let (width, height) = (size.width.min(area.size.width), size.height.min(area.size.height));
+    if (width, height) != (size.width, size.height) {
+        let _ = window.set_size(tauri::PhysicalSize::new(width, height));
+        let x = area.position.x + (area.size.width - width) as i32 / 2;
+        let y = area.position.y + (area.size.height - height) as i32 / 2;
+        let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
+    }
+}
+
 pub fn start() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_global_shortcut::Builder::new().with_handler(studio::on_hotkey).build())
         .manage(App::default())
+        .manage(studio::RegionDisplay::default())
         .setup(|app| {
             let handle = app.handle();
             *app.state::<App>().settings.lock().unwrap() = Settings::load(&settings_file(handle));
+            studio::setup(handle);
+            fit_to_screen(handle);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             system_info, open_clip, probe_media, cut_plan, join_verdicts, detect_file, thumbnail, still_frame, waveform,
-            run_job, cancel_job, has_jobs, get_settings, save_settings, reveal, free_space
+            run_job, cancel_job, has_jobs, get_settings, save_settings, reveal, free_space,
+            studio::record_sources, studio::source_preview, studio::record_toggle, studio::set_replay, studio::save_replay,
+            studio::add_marker, studio::record_status, studio::record_shelf, studio::test_capture, studio::watch_levels,
+            studio::pause_hotkeys, studio::pick_region, studio::region_picked
         ])
         .build(tauri::generate_context!())
         .expect("Darzi could not start")
@@ -280,6 +322,7 @@ pub fn start() {
                 // Give running jobs a moment to kill FFmpeg and remove their temp files.
                 let state = app.state::<App>();
                 state.jobs.cancel_all();
+                studio::shut_down(app);
                 let started = Instant::now();
                 while !state.jobs.is_empty() && started.elapsed() < Duration::from_secs(4) {
                     std::thread::sleep(Duration::from_millis(50));

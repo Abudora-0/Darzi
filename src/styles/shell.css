@@ -128,3 +128,10 @@
 .screen[hidden] {
   display: none;
 }
+.tabs .live {
+  width: 8px;
+  height: 8px;
+  align-self: center;
+  border-radius: 50%;
+  background: var(--record);
+}

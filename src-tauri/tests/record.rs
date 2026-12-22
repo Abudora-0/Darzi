@@ -1,0 +1,117 @@
+//! These record the real screen for a few seconds. Run them with `cargo test --test record -- --test-threads=1`.
+mod common;
+
+use std::sync::{Arc, Mutex, mpsc};
+use std::thread::sleep;
+use std::time::Duration;
+
+use common::*;
+use darzi_lib::capture::Source;
+use darzi_lib::job::Job;
+use darzi_lib::probe::probe;
+use darzi_lib::record::{Event, Phase, Recorder, Saved, Setup, test_speed};
+use darzi_lib::settings::RecordSettings;
+
+/// Test programs are not DPI aware by default, and would see a smaller screen than the app does.
+fn real_pixels() {
+    use windows::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetProcessDpiAwarenessContext};
+    let _ = unsafe { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
+}
+
+fn setup(name: &str, source: Source, change: impl FnOnce(&mut RecordSettings)) -> Setup {
+    real_pixels();
+    let mut settings = RecordSettings::default();
+    change(&mut settings);
+    Setup { source, settings, dir: out(name) }
+}
+
+fn main_display() -> Source {
+    Source::Display { id: String::new() }
+}
+
+fn recorder() -> (Arc<Recorder>, mpsc::Receiver<Saved>) {
+    let (send, saved) = mpsc::channel();
+    let send = Mutex::new(send);
+    let recorder = Recorder::new(move |event| {
+        if let Event::Saved(result) = event {
+            let _ = send.lock().unwrap().send(result);
+        }
+    });
+    (recorder, saved)
+}
+
+fn finished(saved: &mpsc::Receiver<Saved>) -> Saved {
+    let result = saved.recv_timeout(Duration::from_secs(20)).expect("no result");
+    if let Some(failure) = &result.failure {
+        panic!("{}\n{}", failure.message, failure.log);
+    }
+    println!("notes: {:?}", result.notes);
+    result
+}
+
+#[test]
+fn records_the_screen_with_sound_and_markers() {
+    let (recorder, saved) = recorder();
+    let setup = setup("record", main_display(), |_| {});
+    recorder.start(setup.clone());
+    assert_eq!(recorder.status().phase, Phase::Recording);
+    sleep(Duration::from_secs(2));
+    recorder.mark();
+    sleep(Duration::from_secs(3));
+    recorder.stop();
+    let file = finished(&saved).file.unwrap();
+    let media = probe(&Job::quiet(), &file).unwrap();
+    let video = media.video.unwrap();
+    println!("{:.2} s, {}x{} at {} fps, sound {:?}", media.duration, video.width, video.height, video.fps, media.audio);
+    assert!((media.duration - 5.0).abs() < 0.6, "{}", media.duration);
+    assert_eq!((video.fps.round(), video.codec.as_str()), (30.0, "h264"));
+    assert!(media.audio.is_some());
+    let (_, chapters) = ffmpeg(&["-i", file.to_str().unwrap()]);
+    assert!(chapters.contains("Marker 1"), "{chapters}");
+    assert_eq!(names(&setup.dir).len(), 1, "{:?}", names(&setup.dir));
+}
+
+#[test]
+fn replay_keeps_only_the_last_moments_and_survives_a_recording() {
+    let (recorder, saved) = recorder();
+    let region = Source::Region { display: String::new(), x: 100, y: 50, width: 641, height: 361 };
+    let setup = setup("replay", region, |s| s.system_sound = false);
+    recorder.set_replay(true, setup.clone());
+    sleep(Duration::from_secs(5));
+    recorder.save_replay();
+    let first = probe(&Job::quiet(), &finished(&saved).file.unwrap()).unwrap();
+    let video = first.video.unwrap();
+    println!("replay {:.2} s, {}x{}", first.duration, video.width, video.height);
+    assert!(first.duration > 3.8 && first.duration < 5.6, "{}", first.duration);
+    assert_eq!((video.width, video.height), (640, 360));
+
+    recorder.start(setup.clone());
+    sleep(Duration::from_secs(3));
+    recorder.save_replay();
+    let during = probe(&Job::quiet(), &finished(&saved).file.unwrap()).unwrap();
+    recorder.stop();
+    let recording = probe(&Job::quiet(), &finished(&saved).file.unwrap()).unwrap();
+    println!("replay while recording {:.2} s, recording {:.2} s", during.duration, recording.duration);
+    assert!(during.duration > 1.8 && recording.duration >= during.duration);
+    assert!(recorder.status().replay, "replay goes on after a recording");
+    recorder.shut_down();
+    let left = names(&setup.dir);
+    assert!(left.len() == 3 && left.iter().all(|n| n.ends_with(".mp4")), "{left:?}");
+}
+
+#[test]
+fn wrong_sources_give_a_clear_message() {
+    let (recorder, saved) = recorder();
+    let gone = Source::Window { id: 1, title: "Old game".into() };
+    recorder.start(setup("record-gone", gone, |_| {}));
+    let failure = saved.recv_timeout(Duration::from_secs(5)).unwrap().failure.unwrap();
+    assert!(failure.message.contains("Old game"), "{}", failure.message);
+    assert_eq!(recorder.status().phase, Phase::Idle);
+}
+
+#[test]
+fn speed_test_measures_this_pc() {
+    let tested = test_speed(setup("record-speed", main_display(), |_| {})).unwrap();
+    println!("60 fps test: {:.1} fps, smooth {}", tested.fps, tested.smooth);
+    assert!(tested.fps > 10.0 && tested.fps < 66.0);
+}

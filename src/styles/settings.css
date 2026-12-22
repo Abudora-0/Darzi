@@ -1,0 +1,76 @@
+.settings {
+  width: 560px;
+  max-width: calc(100vw - 48px);
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.settings[open] {
+  display: flex;
+}
+.settings::backdrop {
+  background: rgba(14, 12, 32, 0.45);
+}
+.settings-body {
+  flex: 1;
+  min-width: 0;
+  padding: 22px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.settings h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+.folder-path {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--mist);
+  user-select: text;
+}
+.encoders {
+  margin: 0;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: none;
+  border-radius: 12px;
+  background: var(--mist);
+}
+.encoders .mono {
+  color: var(--ultramarine);
+}
+.shortcuts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 20px;
+  font-size: 13px;
+}
+.shortcuts div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.shortcuts dt {
+  flex: none;
+}
+.shortcuts dd {
+  margin: 0;
+}
+.settings footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

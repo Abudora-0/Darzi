@@ -3,7 +3,7 @@ import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ask } from "@tauri-apps/plugin-dialog";
 import { TitleBar } from "./components/TitleBar";
-import { api, type Settings, type SystemInfo } from "./lib/api";
+import { api, on, type RecordStatus, type Settings, type SystemInfo } from "./lib/api";
 import { SharedContext, type ScreenProps, type Tab } from "./lib/shared";
 import { Convert } from "./screens/Convert";
 import { Cut } from "./screens/Cut";
@@ -24,11 +24,14 @@ export function App() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [dropping, setDropping] = useState(false);
+  const [recording, setRecording] = useState(false);
 
   useEffect(() => {
     void api.settings().then(setSettings).finally(() => getCurrentWindow().show());
     void api.systemInfo().then(setSystem);
   }, []);
+  useEffect(() => on<Settings>("settings", setSettings), []);
+  useEffect(() => on<RecordStatus>("record-status", (status) => setRecording(status.phase === "recording")), []);
 
   const send = useCallback((target: Tab, paths: string[]) => {
     setIncoming((old) => ({ ...old, [target]: { paths, at: Date.now() } }));
@@ -54,7 +57,7 @@ export function App() {
   useEffect(() => {
     const stop = getCurrentWindow().onCloseRequested(async (event) => {
       if (!(await api.hasJobs())) return;
-      const leave = await ask("A job is still running. Closing Darzi stops it and removes its unfinished files.", {
+      const leave = await ask(recording ? "A recording is running. Closing Darzi stops and saves it." : "A job is still running. Closing Darzi stops it and removes its unfinished files.", {
         title: "Close Darzi?",
         kind: "warning",
         okLabel: "Stop and close",
@@ -63,7 +66,7 @@ export function App() {
       if (!leave) event.preventDefault();
     });
     return () => void stop.then((off) => off());
-  }, []);
+  }, [recording]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -103,7 +106,7 @@ export function App() {
   return (
     <SharedContext value={shared}>
       <div className={dropping ? "app dropping" : "app"}>
-        <TitleBar tab={tab} onTab={setTab} chip={chips[tab]} system={system} onSettings={() => setShowSettings(true)} />
+        <TitleBar tab={tab} onTab={setTab} chip={chips[tab]} system={system} recording={recording} onSettings={() => setShowSettings(true)} />
         {TABS.map((name) => {
           const Screen = SCREENS[name];
           return (

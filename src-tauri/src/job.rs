@@ -148,6 +148,10 @@ impl Workspace {
     pub fn file(&self, name: &str) -> PathBuf {
         self.0.join(name)
     }
+
+    pub fn name(&self) -> String {
+        self.0.file_name().unwrap_or_default().to_string_lossy().into_owned()
+    }
 }
 
 impl Drop for Workspace {

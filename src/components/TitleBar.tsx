@@ -18,8 +18,8 @@ function engineText(system: SystemInfo | null) {
   return best.id === "cpu" ? "CPU encoding" : `${best.label.replace("Intel ", "")} ready`;
 }
 
-export function TitleBar(props: { tab: Tab; onTab: (tab: Tab) => void; chip?: string; system: SystemInfo | null; onSettings: () => void }) {
-  const { tab, onTab, chip, system, onSettings } = props;
+export function TitleBar(props: { tab: Tab; onTab: (tab: Tab) => void; chip?: string; system: SystemInfo | null; recording: boolean; onSettings: () => void }) {
+  const { tab, onTab, chip, system, recording, onSettings } = props;
   const appWindow = getCurrentWindow();
   const move = (event: KeyboardEvent) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
@@ -55,6 +55,7 @@ export function TitleBar(props: { tab: Tab; onTab: (tab: Tab) => void; chip?: st
           >
             <span className="mono">0{i + 1}</span>
             {name}
+            {id === "record" && recording && <i className="live" aria-label="recording" />}
           </button>
         ))}
       </div>
