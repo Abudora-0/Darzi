@@ -58,6 +58,8 @@ impl Ring {
         let drift = at - self.end();
         let mut skip = 0;
         if self.frames.is_empty() {
+            // A late packet loses the part whose time has already been written.
+            skip = (self.start - at).max(0) as usize;
             self.start = self.start.max(at);
         } else if drift > RATE / 50 {
             // Nothing was playing for a while.
