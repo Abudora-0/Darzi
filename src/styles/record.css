@@ -43,7 +43,7 @@
 .source .mono {
   color: var(--muted);
 }
-.source:hover:not(:disabled) {
+.source:hover:not(:disabled, [aria-pressed="true"]) {
   border-color: var(--dash);
 }
 .source[aria-pressed="true"] {

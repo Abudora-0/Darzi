@@ -165,7 +165,7 @@
   font-size: 13px;
   white-space: nowrap;
 }
-.segmented button:hover:not(:disabled) {
+.segmented button:hover:not(:disabled, [aria-checked="true"]) {
   background: var(--mist-hover);
 }
 .segmented button[aria-checked="true"] {

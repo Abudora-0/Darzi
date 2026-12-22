@@ -230,7 +230,7 @@
   background: transparent;
   font-size: 13px;
 }
-.choices button:hover:not(:disabled) {
+.choices button:hover:not(:disabled, [aria-checked="true"]) {
   background: var(--mist-hover);
 }
 .choices button[aria-checked="true"] {
