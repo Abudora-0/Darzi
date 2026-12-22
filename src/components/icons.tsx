@@ -1,0 +1,48 @@
+import type { ReactNode } from "react";
+
+const icon = (size: number, children: ReactNode) => (
+  <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+    {children}
+  </svg>
+);
+
+export const Logo = ({ size = 26 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 96 96" aria-hidden="true">
+    <rect width="96" height="96" rx="21" fill="#3730EB" />
+    <g transform="rotate(-55 48 48)">
+      <path d="M12 45A29 29 0 0 1 70 45Z" fill="#F7F7FC" />
+      <path d="M26 51A29 29 0 0 0 84 51Z" fill="#D2F04A" />
+    </g>
+  </svg>
+);
+
+export const PreviousKey = () => icon(16, <path d="M4 3v10M13 3L6 8l7 5z" />);
+export const NextKey = () => icon(16, <path d="M12 3v10M3 3l7 5-7 5z" />);
+export const Back = () => icon(16, <path d="M10 3L5 8l5 5" />);
+export const Forward = () => icon(16, <path d="M6 3l5 5-5 5" />);
+export const Play = () => icon(16, <path d="M4 2.5l10 5.5-10 5.5z" fill="#F7F7FC" stroke="none" />);
+export const Pause = () => icon(16, <path d="M4 3h3v10H4zM9 3h3v10H9z" fill="#F7F7FC" stroke="none" />);
+export const Cross = () => icon(12, <path d="M2 2l8 8M10 2l-8 8" />);
+export const Plus = () => icon(12, <path d="M6 1v10M1 6h10" />);
+export const Minus = () => icon(12, <path d="M1 6h10" />);
+export const Square = () => icon(12, <rect x="1.5" y="1.5" width="9" height="9" />);
+export const Chevron = () => icon(12, <path d="M2 4l4 4 4-4" />);
+export const Gear = () =>
+  icon(16, <path d="M2 4.5h7M12 4.5h2M2 11.5h2M7 11.5h7M10.5 2.8v3.4M5.5 9.8v3.4" />);
+export const Arrow = () => (
+  <svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+    <path d="M1 6h15M11 1l5 5-5 5" />
+  </svg>
+);
+export const Grip = () => (
+  <svg width="12" height="20" viewBox="0 0 12 20" fill="#85829F" aria-hidden="true">
+    {[4, 10, 16].flatMap((y) => [3, 9].map((x) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.5" />))}
+  </svg>
+);
+export const Alert = () =>
+  icon(18, <path d="M9 2l8 14H1zM9 7v4M9 13v1" strokeLinejoin="round" />);
+export const Replay = () => (
+  <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#D2F04A" strokeWidth="1.6" aria-hidden="true">
+    <path d="M3 11a8 8 0 1 0 3-6.2M3 3v4h4" />
+  </svg>
+);

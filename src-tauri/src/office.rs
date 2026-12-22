@@ -76,9 +76,7 @@ pub fn to_pdf(job: &Job, app: &str, source: &Path, work: &Workspace) -> Result<P
     if let Some(failure) = stopped {
         let _ = child.kill();
         let _ = child.wait();
-        for pid in lines.lock().unwrap().iter().filter_map(|l| l.strip_prefix("PID ")) {
-            let _ = hidden("taskkill").args(["/F", "/PID", pid]).output();
-        }
+        stop_office(&lines.lock().unwrap());
         return Err(failure);
     }
     let _ = reader.join();
@@ -90,4 +88,12 @@ pub fn to_pdf(job: &Job, app: &str, source: &Path, work: &Workspace) -> Result<P
     }
     job.progress(1.0, "Done");
     Ok(target)
+}
+
+/// Stops the hidden instance that the script started. An instance with a window on screen is in use, so it stays.
+fn stop_office(lines: &[String]) {
+    for pid in lines.iter().filter_map(|l| l.strip_prefix("PID ")?.trim().parse::<u32>().ok()) {
+        let command = format!("Get-Process -Id {pid} | Where-Object MainWindowHandle -eq 0 | Stop-Process -Force");
+        let _ = hidden("powershell.exe").args(["-NoProfile", "-NonInteractive", "-Command", &command]).output();
+    }
 }

@@ -1,0 +1,511 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { convertFileSrc } from "@tauri-apps/api/core";
+import { open } from "@tauri-apps/plugin-dialog";
+import { CommitField, Select, Toggle } from "../components/controls";
+import { Back, Cross, Forward, NextKey, Pause, Play, PreviousKey } from "../components/icons";
+import { FailureCard, JobProgress, JobResult, useJob } from "../components/job";
+import { Timeline, type Mark } from "../components/Timeline";
+import { api, asFailure, startJob, type CutMode, type CutPlan, type Failure, type Media } from "../lib/api";
+import { about, clock, codec, fps, mark as markText, parseTime, short } from "../lib/format";
+import { belongsToControl, useShared, type ScreenProps } from "../lib/shared";
+
+const VIDEO_TYPES = ["mp4", "mkv", "mov", "avi", "webm", "m4v", "ts", "mts", "m2ts", "flv", "wmv", "mpg", "mpeg", "3gp"];
+
+const FORMATS = [
+  { value: "mp4", label: "MP4 (same codec as source)" },
+  { value: "mkv", label: "MKV" },
+  { value: "mov", label: "MOV" },
+];
+
+let nextId = 1;
+
+export function Cut({ active, incoming, setChip }: ScreenProps) {
+  const { settings, send } = useShared();
+  const [media, setMedia] = useState<Media | null>(null);
+  const [keys, setKeys] = useState<number[]>([]);
+  const [opening, setOpening] = useState(false);
+  const [openFailure, setOpenFailure] = useState<Failure | null>(null);
+  const [preview, setPreview] = useState<{ url: string } | { value: number } | { failed: Failure } | null>(null);
+  const [time, setTime] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [marks, setMarks] = useState<Mark[]>([]);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [pendingIn, setPendingIn] = useState<number | null>(null);
+  const [snap, setSnap] = useState(true);
+  const [mode, setMode] = useState<CutMode>("fast");
+  const [format, setFormat] = useState("mp4");
+  const [joined, setJoined] = useState(false);
+  const [plans, setPlans] = useState<CutPlan[]>([]);
+  const video = useRef<HTMLVideoElement>(null);
+  const job = useJob();
+  const clearJob = job.clear;
+
+  const duration = media?.duration ?? 0;
+  const rate = media?.video?.fps || 30;
+  const frame = 1 / rate;
+
+  const load = useCallback(
+    async (path: string) => {
+      setOpening(true);
+      setOpenFailure(null);
+      clearJob();
+      try {
+        const clip = await api.openClip(path);
+        setMedia(clip.media);
+        setKeys(clip.keys);
+        setMarks([]);
+        setSelected(null);
+        setPendingIn(null);
+        setTime(0);
+        setPlaying(false);
+      } catch (error) {
+        setOpenFailure(asFailure(error));
+      } finally {
+        setOpening(false);
+      }
+    },
+    [clearJob],
+  );
+
+  useEffect(() => {
+    if (incoming?.paths[0]) void load(incoming.paths[0]);
+  }, [incoming, load]);
+  useEffect(() => setChip(media?.name ?? "No video open"), [media, setChip]);
+
+  // The preview may need a remux or a small copy. Exports always read the original.
+  useEffect(() => {
+    if (!media) return;
+    setPreview({ value: 0 });
+    let live = true;
+    const run = startJob({ kind: "preview", path: media.path }, (value) => live && setPreview({ value }));
+    run.done.then(
+      (output) => live && setPreview({ url: convertFileSrc(output.files[0]) }),
+      (error) => live && setPreview({ failed: asFailure(error) }),
+    );
+    return () => {
+      live = false;
+      void run.cancel();
+    };
+  }, [media]);
+
+  useEffect(() => {
+    if (!active) video.current?.pause();
+  }, [active]);
+
+  useEffect(() => {
+    if (!playing) return;
+    let request = 0;
+    const tick = () => {
+      if (video.current) setTime(video.current.currentTime);
+      request = requestAnimationFrame(tick);
+    };
+    request = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(request);
+  }, [playing]);
+
+  const seek = useCallback(
+    (to: number) => {
+      const next = Math.max(0, Math.min(Math.max(0, duration - frame), to));
+      setTime(next);
+      // Aim inside the frame: its exact start can show the one before it.
+      if (video.current) video.current.currentTime = next + frame * 0.3;
+    },
+    [duration, frame],
+  );
+  const step = useCallback(
+    (frames: number) => {
+      video.current?.pause();
+      seek((Math.round(time * rate) + frames) / rate);
+    },
+    [seek, time, rate],
+  );
+  const previousKey = useMemo(() => keys.findLast((k) => k <= time + frame / 2) ?? 0, [keys, time, frame]);
+  const jumpKey = useCallback(
+    (direction: 1 | -1) => {
+      const target = direction > 0 ? keys.find((k) => k > time + frame / 2) : keys.findLast((k) => k < time - frame / 2);
+      if (target !== undefined) seek(target);
+    },
+    [keys, seek, time, frame],
+  );
+  const togglePlay = useCallback(() => {
+    const player = video.current;
+    if (!player) return;
+    if (player.paused) void player.play();
+    else player.pause();
+  }, []);
+
+  const toKey = useCallback(
+    (at: number) => {
+      if (!snap || !keys.length) return at;
+      return keys.reduce((best, key) => (Math.abs(key - at) < Math.abs(best - at) ? key : best), keys[0]);
+    },
+    [snap, keys],
+  );
+  const setEdge = useCallback(
+    (id: number, edge: "start" | "end", at: number) =>
+      setMarks((old) =>
+        old
+          .map((m) => {
+            if (m.id !== id) return m;
+            if (edge === "start") return { ...m, start: Math.max(0, Math.min(at, m.end - frame)) };
+            return { ...m, end: Math.min(duration, Math.max(at, m.start + frame)) };
+          })
+          .sort((a, b) => a.start - b.start),
+      ),
+    [duration, frame],
+  );
+  const add = useCallback((start: number, end: number) => {
+    const id = nextId++;
+    setMarks((old) => [...old, { id, start, end }].sort((a, b) => a.start - b.start));
+    setSelected(id);
+    setPendingIn(null);
+  }, []);
+
+  const setIn = useCallback(() => {
+    const at = toKey(time);
+    const current = marks.find((m) => m.id === selected);
+    if (current && at > current.start - frame && at < current.end) setEdge(current.id, "start", at);
+    else setPendingIn(at);
+  }, [toKey, time, marks, selected, setEdge, frame]);
+
+  const setOut = useCallback(() => {
+    const current = marks.find((m) => m.id === selected);
+    if (pendingIn !== null && time > pendingIn) add(pendingIn, time);
+    else if (current && time > current.start) setEdge(current.id, "end", time);
+    else if (!marks.length && time > 0) add(0, time);
+  }, [marks, selected, pendingIn, time, add, setEdge]);
+
+  const split = useCallback(() => {
+    const at = toKey(time);
+    const inside = marks.find((m) => at > m.start && at < m.end);
+    const id = nextId++;
+    if (inside) {
+      setMarks((old) => old.flatMap((m) => (m.id === inside.id ? [{ ...m, end: at }, { id, start: at, end: m.end }] : [m])));
+      setSelected(id);
+    } else if (!marks.length && at > 0 && at < duration) {
+      setMarks([
+        { id, start: 0, end: at },
+        { id: nextId++, start: at, end: duration },
+      ]);
+    }
+  }, [toKey, time, marks, duration]);
+
+  const remove = (id: number) => setMarks((old) => old.filter((m) => m.id !== id));
+
+  useEffect(() => {
+    if (!active || !media) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (belongsToControl(event) || event.ctrlKey || event.altKey || event.metaKey) return;
+      const actions: Record<string, () => void> = {
+        i: setIn,
+        o: setOut,
+        s: split,
+        " ": togglePlay,
+        arrowleft: () => (event.shiftKey ? jumpKey(-1) : step(-1)),
+        arrowright: () => (event.shiftKey ? jumpKey(1) : step(1)),
+        home: () => seek(0),
+        end: () => seek(duration),
+        delete: () => selected !== null && remove(selected),
+      };
+      const action = actions[event.key.toLowerCase()];
+      if (!action) return;
+      event.preventDefault();
+      action();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active, media, setIn, setOut, split, togglePlay, jumpKey, step, seek, duration, selected]);
+
+  // Ask the engine what each cut will really do, so the numbers match the export.
+  useEffect(() => {
+    if (!media || !marks.length) return setPlans([]);
+    let live = true;
+    const timer = setTimeout(() => {
+      api.cutPlan(media.path, marks.map(({ start, end }) => ({ start, end })), mode).then((p) => live && setPlans(p), () => undefined);
+    }, 120);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [media, marks, mode]);
+
+  const browse = async () => {
+    const path = await open({ filters: [{ name: "Video", extensions: VIDEO_TYPES }] });
+    if (path) void load(path);
+  };
+  const run = (asOne: boolean) =>
+    job.start({
+      kind: "cut",
+      path: media!.path,
+      segments: marks.map(({ start, end }) => ({ start, end })),
+      mode,
+      format,
+      joined: asOne,
+      outputDir: settings.outputDir,
+    });
+  const sendToJoin = async () => {
+    const output = await run(false);
+    if (output) send("join", output.files);
+  };
+
+  if (!media) {
+    return (
+      <div className="drop grow">
+        <span className="display">{opening ? "Reading the video" : "Drop a video to cut"}</span>
+        <span>MKV, MP4, MOV, AVI, WebM and more</span>
+        <button type="button" className="button" onClick={browse} disabled={opening}>
+          Open a video
+        </button>
+        {openFailure && <FailureCard failure={openFailure} onClose={() => setOpenFailure(null)} />}
+      </div>
+    );
+  }
+
+  const details = media.video!;
+  const total = marks.reduce((sum, m) => sum + m.end - m.start, 0);
+  const encoded = plans.reduce((sum, p) => sum + p.encoded, 0);
+  const estimate = mode === "fast" ? 1 + (media.size * (total / duration)) / 150e6 : 2 + encoded * ((details.width * details.height * rate) / 1.2e8) + marks.length;
+  const busy = job.running !== null;
+
+  return (
+    <>
+      <div className="cut-main">
+        <div className="stage on-dark">
+          {preview && "url" in preview ? (
+            <video
+              ref={video}
+              src={preview.url}
+              preload="auto"
+              onPlay={() => setPlaying(true)}
+              onPause={() => setPlaying(false)}
+              onLoadedData={(event) => (event.currentTarget.currentTime = time)}
+              onClick={togglePlay}
+              onError={() => setPreview({ failed: { message: "The preview cannot play this video. Cutting still works.", log: "", cancelled: false } })}
+            />
+          ) : preview && "failed" in preview ? (
+            <FailureCard failure={preview.failed} />
+          ) : (
+            <span className="stage-wait">
+              Preparing a preview {preview && "value" in preview && preview.value > 0 && <span className="mono">{Math.round(preview.value * 100)}%</span>}
+            </span>
+          )}
+          <span className="mono stage-spec">
+            {details.width}x{details.height} · {fps(details.fps)} fps · {codec(details.codec)}
+            {media.audio ? ` · ${codec(media.audio.codec)}` : " · no sound"}
+          </span>
+          <div className="stage-time">
+            <span className="mono now">{clock(time)}</span>
+            <span className="mono">of {clock(duration).slice(0, 8)}</span>
+          </div>
+          <div className="stage-key mono">
+            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+              <path d="M5 0l5 5-5 5-5-5z" fill="currentColor" />
+            </svg>
+            keyframe {clock(previousKey)}
+          </div>
+        </div>
+
+        <div className="transport">
+          <button type="button" className="button round" aria-label="Previous keyframe" title="Previous keyframe (Shift + Left)" onClick={() => jumpKey(-1)}>
+            <PreviousKey />
+          </button>
+          <button type="button" className="button round" aria-label="Previous frame" title="Previous frame (Left)" onClick={() => step(-1)}>
+            <Back />
+          </button>
+          <button type="button" className="button round main" aria-label={playing ? "Pause" : "Play"} title="Play or pause (Space)" onClick={togglePlay}>
+            {playing ? <Pause /> : <Play />}
+          </button>
+          <button type="button" className="button round" aria-label="Next frame" title="Next frame (Right)" onClick={() => step(1)}>
+            <Forward />
+          </button>
+          <button type="button" className="button round" aria-label="Next keyframe" title="Next keyframe (Shift + Right)" onClick={() => jumpKey(1)}>
+            <NextKey />
+          </button>
+          <span className="divider" />
+          <button type="button" className="button" onClick={setIn}>
+            Set in <span className="key">I</span>
+          </button>
+          <button type="button" className="button" onClick={setOut}>
+            Set out <span className="key">O</span>
+          </button>
+          <button type="button" className="button" onClick={split}>
+            Split here <span className="key">S</span>
+          </button>
+          <span className="grow hint clip-text">{pendingIn !== null && `In at ${markText(pendingIn)}. Move on and press O.`}</span>
+          <span className="hint snap-text">Snap to keyframes</span>
+          <Toggle label="Snap to keyframes" on={snap} onChange={setSnap} />
+        </div>
+
+        <Timeline
+          path={media.path}
+          duration={duration}
+          fps={rate}
+          keys={keys}
+          time={time}
+          marks={marks}
+          selected={selected}
+          onSeek={seek}
+          onSelect={setSelected}
+          onEdge={(id, edge, at) => setEdge(id, edge, edge === "start" ? toKey(at) : at)}
+        />
+      </div>
+
+      <aside className="panel side">
+        <div className="side-body">
+          <div className="stack" role="radiogroup" aria-label="Cut mode">
+            <span className="label">Cut mode</span>
+            <ModeCard
+              on={mode === "fast"}
+              onPick={() => setMode("fast")}
+              name="Fast"
+              tag="INSTANT"
+              text="Copies the stream. Each start moves back to the previous keyframe, no quality loss."
+              disabled={busy}
+            />
+            <ModeCard
+              on={mode === "precise"}
+              onPick={() => setMode("precise")}
+              name="Precise"
+              tag="FRAME-EXACT"
+              text="Re-encodes only the few frames at each edge. The rest is copied."
+              disabled={busy}
+            />
+          </div>
+
+          <div className="stack">
+            <div className="between">
+              <span className="label">Segments</span>
+              <span className="hint">total {short(total)}</span>
+            </div>
+            {marks.map((m, i) => (
+              <SegmentRow
+                key={m.id}
+                index={i}
+                mark={m}
+                selected={m.id === selected}
+                disabled={busy}
+                onSelect={() => {
+                  setSelected(m.id);
+                  seek(m.start);
+                }}
+                onEdge={(edge, at) => setEdge(m.id, edge, at)}
+                onRemove={() => remove(m.id)}
+              />
+            ))}
+            <button type="button" className="button dashed" disabled={busy} onClick={() => add(toKey(time), Math.min(duration, toKey(time) + 5))}>
+              + Add segment at playhead
+            </button>
+          </div>
+
+          <div className="stack">
+            <span className="label">Output</span>
+            <Select label="Container" value={format} options={FORMATS} onChange={setFormat} disabled={busy} />
+            <label className="check">
+              <input type="checkbox" checked={joined} disabled={busy || marks.length < 2} onChange={(event) => setJoined(event.target.checked)} />
+              Join kept segments into one file
+            </label>
+          </div>
+
+          {plans.length > 0 && (
+            <div className="note">
+              <strong>What this does to your marks</strong>
+              <ShiftNote mode={mode} plans={plans} encoder={details.codec} />
+            </div>
+          )}
+        </div>
+        <div className="side-foot">
+          <JobResult job={job} />
+          {job.running ? (
+            <JobProgress running={job.running} cancel={job.cancel} />
+          ) : (
+            <>
+              <span className="hint">
+                {marks.length ? `Estimated time: ${about(estimate)}` : "Mark a part to keep with I and O, or split with S."}
+              </span>
+              <button type="button" className="button primary" disabled={!marks.length} onClick={() => run(joined)}>
+                Export {marks.length || ""} {marks.length === 1 ? "segment" : "segments"}
+              </button>
+              <div className="row">
+                <button type="button" className="button large grow" disabled={!marks.length} onClick={sendToJoin} title="Exports the segments, then opens them in Join">
+                  Send to Join
+                </button>
+                <button type="button" className="button large" onClick={browse}>
+                  Open
+                </button>
+              </div>
+            </>
+          )}
+          {openFailure && <FailureCard failure={openFailure} onClose={() => setOpenFailure(null)} />}
+        </div>
+      </aside>
+    </>
+  );
+}
+
+function ModeCard(props: { on: boolean; onPick: () => void; name: string; tag: string; text: string; disabled: boolean }) {
+  return (
+    <button type="button" role="radio" aria-checked={props.on} className="mode" onClick={props.onPick} disabled={props.disabled}>
+      <span className="between">
+        <strong>{props.name}</strong>
+        <span className="mono">{props.tag}</span>
+      </span>
+      <span>{props.text}</span>
+    </button>
+  );
+}
+
+function SegmentRow(props: {
+  index: number;
+  mark: Mark;
+  selected: boolean;
+  disabled: boolean;
+  onSelect: () => void;
+  onEdge: (edge: "start" | "end", at: number) => void;
+  onRemove: () => void;
+}) {
+  const { index, mark, selected, disabled, onSelect, onEdge, onRemove } = props;
+  const commit = (edge: "start" | "end") => (text: string) => {
+    const at = parseTime(text);
+    if (at !== null) onEdge(edge, at);
+    return at !== null;
+  };
+  const number = String(index + 1).padStart(2, "0");
+  return (
+    <div className={selected ? "segment selected" : "segment"}>
+      <button type="button" className="number mono" onClick={onSelect} aria-label={`Go to segment ${number}`}>
+        {number}
+      </button>
+      <CommitField className="time" label={`Start of segment ${number}`} value={markText(mark.start)} onCommit={commit("start")} disabled={disabled} />
+      <span aria-hidden="true">-</span>
+      <CommitField className="time" label={`End of segment ${number}`} value={markText(mark.end)} onCommit={commit("end")} disabled={disabled} />
+      <span className="mono length">{(mark.end - mark.start).toFixed(1)}s</span>
+      <button type="button" className="icon-button" aria-label={`Remove segment ${number}`} onClick={onRemove} disabled={disabled}>
+        <Cross />
+      </button>
+    </div>
+  );
+}
+
+function ShiftNote({ mode, plans, encoder }: { mode: CutMode; plans: CutPlan[]; encoder: string }) {
+  if (mode === "precise") {
+    const encoded = plans.reduce((sum, p) => sum + p.encoded, 0);
+    const whole = plans.some((p) => p.whole);
+    return (
+      <span>
+        Every cut lands exactly on your marks. {encoded.toFixed(1)} s of video is re-encoded
+        {whole ? `, because ${encoder === "h264" ? "a segment has no copyable middle" : `${codec(encoder)} cannot be cut at the edges only`}.` : ", the rest is copied."}
+      </span>
+    );
+  }
+  const moved = plans.map((plan, i) => ({ plan, i })).filter(({ plan }) => plan.shift > 0.001);
+  if (!moved.length) return <span>Every start is already on a keyframe. Nothing moves.</span>;
+  return (
+    <>
+      {moved.map(({ plan, i }) => (
+        <span key={i}>
+          Segment {String(i + 1).padStart(2, "0")} starts at the keyframe at {markText(plan.start)}, {plan.shift.toFixed(2)} s before your mark.
+        </span>
+      ))}
+    </>
+  );
+}

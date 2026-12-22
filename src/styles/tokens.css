@@ -1,0 +1,53 @@
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("/fonts/familjen-grotesk.woff2") format("woff2");
+  font-weight: 400 700;
+}
+@font-face {
+  font-family: "Gloock";
+  src: url("/fonts/gloock.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Martian Mono";
+  src: url("/fonts/martian-mono.woff2") format("woff2");
+  font-weight: 100 800;
+}
+@font-face {
+  font-family: "Martian Mono";
+  src: url("/fonts/martian-mono-ext.woff2") format("woff2");
+  font-weight: 100 800;
+  unicode-range: U+0100-02BA, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  color-scheme: light;
+  accent-color: var(--ultramarine);
+
+  --ink: #17142e;
+  --ink-soft: #37344f;
+  --ink-deep: #0e0c20;
+  --muted: #56536e;
+  --ultramarine: #3730eb;
+  --ultramarine-dark: #2a24c4;
+  --lime: #d2f04a;
+  --lilac: #a5a1f2;
+  --wave: #8f8bea;
+  --mist: #e4e4ef;
+  --mist-dark: #d4d3e6;
+  --mist-hover: #dcdbea;
+  --paper: #f7f7fc;
+  --white: #ffffff;
+  --record: #d8344b;
+  --border: #c9c8db;
+  --border-soft: #d3d2e3;
+  --border-strong: #b4b2cc;
+  --dash: #9c99b8;
+  --on-dark-muted: #a9a6b8;
+  --warn-back: #f3dce3;
+  --warn-line: #8e1e48;
+  --warn-text: #5a1230;
+
+  --sans: "Familjen Grotesk", "Segoe UI", system-ui, sans-serif;
+  --mono: "Martian Mono", ui-monospace, Consolas, monospace;
+  --display: "Gloock", Georgia, serif;
+}

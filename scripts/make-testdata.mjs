@@ -1,7 +1,8 @@
 // Test clips. Each has a white flash and a 1 kHz beep in the first 0.1 s of every second, so A/V sync can be measured.
 import { execFile } from "node:child_process";
-import { mkdirSync, existsSync } from "node:fs";
+import { mkdirSync, existsSync, writeFileSync } from "node:fs";
 import { promisify } from "node:util";
+import { docx, pptx, xlsx } from "./office-files.mjs";
 
 const run = promisify(execFile);
 mkdirSync("testdata", { recursive: true });
@@ -36,3 +37,7 @@ await Promise.all([0, 1].map(async () => {
   for (let next = queue.shift(); next; next = queue.shift()) await ffmpeg(...next);
 }));
 await ffmpeg("rotated_phone.mp4", ["-display_rotation", "90", "-i", "testdata/1080p30_h264.mp4", "-t", "5", "-c", "copy"]);
+
+writeFileSync("testdata/report.docx", docx());
+writeFileSync("testdata/sheet.xlsx", xlsx());
+writeFileSync("testdata/slides.pptx", pptx());

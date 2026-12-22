@@ -5,6 +5,7 @@ $ErrorActionPreference = 'Stop'
 $exe = @{ word = 'WINWORD.EXE'; excel = 'EXCEL.EXE'; powerpoint = 'POWERPNT.EXE' }[$App]
 $running = @(Get-CimInstance Win32_Process -Filter "Name='$exe'" | ForEach-Object ProcessId)
 $office = $null
+$file = $null
 try {
     $office = New-Object -ComObject "$App.Application"
     # Only an instance started here for automation may ever be stopped by Darzi.
@@ -20,23 +21,17 @@ try {
             $office.DisplayAlerts = 0
             $file = $office.Documents.Open($Source, $false, $true, $false, $nopass)
             $file.ExportAsFixedFormat($Target, 17)
-            $file.Close(0)
-            if ($office.Documents.Count -eq 0) { $office.Quit(0) }
         }
         'excel' {
             $office.Visible = $false
             $office.DisplayAlerts = $false
             $file = $office.Workbooks.Open($Source, 0, $true, 5, $nopass)
             $file.ExportAsFixedFormat(0, $Target)
-            $file.Close($false)
-            if ($office.Workbooks.Count -eq 0) { $office.Quit() }
         }
         'powerpoint' {
             # PowerPoint has a single instance, so this may be the one already in use.
             $file = $office.Presentations.Open("$Source::$nopass", -1, 0, 0)
             $file.SaveAs($Target, 32)
-            $file.Close()
-            if ($running.Count -eq 0 -and $office.Presentations.Count -eq 0) { $office.Quit() }
         }
     }
     Write-Output 'DONE'
@@ -44,5 +39,22 @@ try {
     Write-Output "ERROR $($_.Exception.Message)"
     exit 1
 } finally {
-    if ($office) { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($office) }
+    # Quit only when nothing else is open in this instance.
+    switch ($App) {
+        'word' {
+            if ($file) { $file.Close([ref]0) }
+            if ($office -and $office.Documents.Count -eq 0) { $office.Quit([ref]0) }
+        }
+        'excel' {
+            if ($file) { $file.Close($false) }
+            if ($office -and $office.Workbooks.Count -eq 0) { $office.Quit() }
+        }
+        'powerpoint' {
+            if ($file) { $file.Close() }
+            if ($office -and $running.Count -eq 0 -and $office.Presentations.Count -eq 0) { $office.Quit() }
+        }
+    }
+    foreach ($item in $file, $office) {
+        if ($item) { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($item) }
+    }
 }
