@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Darzi Cut</title>
+<script src="1f7cad65-afc2-45fa-99e0-4bda77e750f5"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>/* vietnamese */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/familjengrotesk/v11/Qw3GZR9ZHiDnImG6-NEMQ41wby8WbHUEj6M7.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/familjengrotesk/v11/Qw3GZR9ZHiDnImG6-NEMQ41wby8WbHQEj6M7.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("bd139ae6-bf07-43a0-a761-c24963e0270c") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/familjengrotesk/v11/Qw3GZR9ZHiDnImG6-NEMQ41wby8WbHUEj6M7.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/familjengrotesk/v11/Qw3GZR9ZHiDnImG6-NEMQ41wby8WbHQEj6M7.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("bd139ae6-bf07-43a0-a761-c24963e0270c") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/familjengrotesk/v11/Qw3GZR9ZHiDnImG6-NEMQ41wby8WbHUEj6M7.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/familjengrotesk/v11/Qw3GZR9ZHiDnImG6-NEMQ41wby8WbHQEj6M7.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("bd139ae6-bf07-43a0-a761-c24963e0270c") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Gloock';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/gloock/v8/Iurb6YFw84WUY4NJhRakNrc.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Gloock';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/gloock/v8/Iurb6YFw84WUY4NJhhakNrc.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Gloock';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("1a34e98b-d11d-4ca1-b3bf-d5d973f09874") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("9873663e-3adf-43ca-a214-e2589c20f573") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("2080b51d-4523-4465-9c3d-b8f87a5099d1") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("5c9147fb-f7ef-48d1-8f32-781e7079b056") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("e87e74ee-2fcf-4200-af3f-c2908c60c365") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("9873663e-3adf-43ca-a214-e2589c20f573") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("2080b51d-4523-4465-9c3d-b8f87a5099d1") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("5c9147fb-f7ef-48d1-8f32-781e7079b056") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("e87e74ee-2fcf-4200-af3f-c2908c60c365") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.u{font-family:'Familjen Grotesk',system-ui,sans-serif}
+.m{font-family:'Martian Mono',ui-monospace,monospace}
+.d{font-family:'Gloock',Georgia,serif}
+.tab:hover{background:#C6C5DC}
+.ghost:hover{background:#DCDBEA}
+</style>
+</helmet>
+<div class="u" style="width:1360px;height:860px;box-sizing:border-box;background:#E4E4EF;color:#17142E;display:flex;flex-direction:column;overflow:hidden">
+
+<div style="height:44px;flex:none;display:flex;align-items:center;gap:18px;padding-left:18px;border-bottom:1px solid #C9C8DB">
+<div style="display:flex;align-items:center;gap:10px">
+<svg width="26" height="26" sc-camel-view-box="0 0 96 96" aria-hidden="true" style="display:block;flex:none"><rect width="96" height="96" rx="21" fill="#3730EB"></rect><g transform="rotate(-55 48 48)"><path d="M12 45A29 29 0 0 1 70 45Z" fill="#F7F7FC"></path><path d="M26 51A29 29 0 0 0 84 51Z" fill="#D2F04A"></path></g></svg>
+<span class="d" style="font-size:24px;line-height:1">Darzi</span>
+</div>
+<span class="m" style="font-size:12px;color:#56536E;background:#D4D3E6;padding:5px 10px;border-radius:8px">match_clip_03.mkv</span>
+<div style="flex:1;display:flex;justify-content:center">
+<nav style="display:flex;gap:2px;background:#D4D3E6;padding:3px;border-radius:12px">
+<div style="display:flex;align-items:baseline;gap:8px;padding:6px 16px;border-radius:9px;background:#17142E;color:#F7F7FC"><span class="m" style="font-size:11px;color:#D2F04A">01</span><span style="font-size:14px;font-weight:600">Cut</span></div>
+<a class="tab" href="Join.dc.html" style="display:flex;align-items:baseline;gap:8px;padding:6px 16px;border-radius:9px"><span class="m" style="font-size:11px;color:#56536E">02</span><span style="font-size:14px;font-weight:500">Join</span></a>
+<a class="tab" href="Convert.dc.html" style="display:flex;align-items:baseline;gap:8px;padding:6px 16px;border-radius:9px"><span class="m" style="font-size:11px;color:#56536E">03</span><span style="font-size:14px;font-weight:500">Convert</span></a>
+<a class="tab" href="Record.dc.html" style="display:flex;align-items:baseline;gap:8px;padding:6px 16px;border-radius:9px"><span class="m" style="font-size:11px;color:#56536E">04</span><span style="font-size:14px;font-weight:500">Record</span></a>
+</nav>
+</div>
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#37344F"><span style="width:8px;height:8px;border-radius:4px;background:#3730EB"></span>Quick Sync ready</div>
+<div style="display:flex;margin-left:6px">
+<button aria-label="Minimize" style="width:46px;height:44px;border:0;background:transparent"><svg width="12" height="12" sc-camel-view-box="0 0 12 12" aria-hidden="true"><path d="M1 6h10" stroke="#17142E" stroke-width="1.2"></path></svg></button>
+<button aria-label="Maximize" style="width:46px;height:44px;border:0;background:transparent"><svg width="12" height="12" sc-camel-view-box="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#17142E" stroke-width="1.2"></rect></svg></button>
+<button aria-label="Close" style="width:46px;height:44px;border:0;background:transparent"><svg width="12" height="12" sc-camel-view-box="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="#17142E" stroke-width="1.2"></path></svg></button>
+</div>
+</div>
+
+<div style="flex:1;min-height:0;display:flex;gap:16px;padding:16px">
+
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:14px">
+
+<div style="flex:none;height:432px;border-radius:16px;background:#0E0C20;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center">
+<div style="width:704px;height:396px;border-radius:6px;background:linear-gradient(135deg,#232766 0%,#4A3FB0 40%,#B7ABF2 74%,#E6E1FA 100%);position:relative;overflow:hidden">
+<div style="position:absolute;left:380px;top:70px;width:230px;height:230px;border-radius:115px;background:rgba(210,240,74,0.85)"></div>
+<div style="position:absolute;left:0;bottom:0;width:100%;height:120px;background:linear-gradient(0deg,rgba(16,16,24,0.7),rgba(16,16,24,0))"></div>
+</div>
+<span class="m" style="position:absolute;left:150px;top:34px;font-size:11px;color:#F7F7FC;background:rgba(16,16,24,0.7);padding:5px 10px;border-radius:7px">1920x1080 · 60 fps · H.264 · AAC</span>
+<div style="position:absolute;left:150px;bottom:32px;display:flex;align-items:baseline;gap:12px">
+<span class="m" style="font-size:26px;font-weight:500;color:#F7F7FC">00:04:07.000</span>
+<span class="m" style="font-size:12px;color:#A9A6B8">of 00:12:48</span>
+</div>
+<div style="position:absolute;right:150px;bottom:36px;display:flex;align-items:center;gap:8px;color:#D2F04A">
+<svg width="10" height="10" sc-camel-view-box="0 0 10 10" aria-hidden="true"><path d="M5 0l5 5-5 5-5-5z" fill="#D2F04A"></path></svg>
+<span class="m" style="font-size:11px">keyframe 00:04:05.120</span>
+</div>
+</div>
+
+<div style="flex:none;height:46px;display:flex;align-items:center;gap:10px">
+<button aria-label="Previous keyframe" class="ghost" style="width:40px;height:40px;border-radius:20px;border:1px solid #B4B2CC;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" sc-camel-view-box="0 0 16 16" aria-hidden="true"><path d="M4 3v10M13 3L6 8l7 5z" fill="none" stroke="#17142E" stroke-width="1.5"></path></svg></button>
+<button aria-label="Play" style="width:46px;height:46px;border-radius:23px;border:0;background:#3730EB;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" sc-camel-view-box="0 0 16 16" aria-hidden="true"><path d="M4 2.5l10 5.5-10 5.5z" fill="#F7F7FC"></path></svg></button>
+<button aria-label="Next keyframe" class="ghost" style="width:40px;height:40px;border-radius:20px;border:1px solid #B4B2CC;background:transparent;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" sc-camel-view-box="0 0 16 16" aria-hidden="true"><path d="M12 3v10M3 3l7 5-7 5z" fill="none" stroke="#17142E" stroke-width="1.5"></path></svg></button>
+<div style="width:1px;height:26px;background:#BDBBD2;margin:0 6px"></div>
+<button class="ghost" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid #B4B2CC;background:transparent;font-size:13px;font-weight:500;display:flex;gap:8px;align-items:center">Set in <span class="m" style="font-size:11px;background:#D4D3E6;border-radius:5px;padding:2px 6px">I</span></button>
+<button class="ghost" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid #B4B2CC;background:transparent;font-size:13px;font-weight:500;display:flex;gap:8px;align-items:center">Set out <span class="m" style="font-size:11px;background:#D4D3E6;border-radius:5px;padding:2px 6px">O</span></button>
+<button class="ghost" style="height:36px;padding:0 14px;border-radius:10px;border:1px solid #B4B2CC;background:transparent;font-size:13px;font-weight:500;display:flex;gap:8px;align-items:center">Split here <span class="m" style="font-size:11px;background:#D4D3E6;border-radius:5px;padding:2px 6px">S</span></button>
+<div style="flex:1"></div>
+<span style="font-size:12px;color:#56536E">Snap to keyframes</span>
+<span style="width:34px;height:20px;border-radius:10px;background:#3730EB;position:relative;display:inline-block"><span style="position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:8px;background:#F7F7FC"></span></span>
+</div>
+
+<div style="flex:1;min-height:0;border-radius:16px;background:#17142E;padding:12px 16px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<span class="m" style="font-size:11px;letter-spacing:0.08em;color:#A9A6B8">TIMELINE · 3 SEGMENTS KEPT</span>
+<div style="display:flex;gap:16px;font-size:12px;color:#A9A6B8"><span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;background:#D2F04A;border-radius:2px"></span>Kept</span><span style="display:flex;align-items:center;gap:6px"><span style="width:1px;height:10px;background:#8C89A0"></span>Keyframe</span></div>
+</div>
+<div style="position:relative;height:20px;flex:none">
+<sc-for list="{{ticks}}" as="t" hint-placeholder-count="7">
+<span class="m" style="position:absolute;top:0;left:{{t.left}}px;font-size:11px;color:#A9A6B8;border-left:1px solid #4A4860;padding-left:5px;height:20px">{{t.label}}</span>
+</sc-for>
+</div>
+<div style="position:relative;height:190px;flex:none">
+<div style="position:absolute;left:0;top:0;width:100%;height:78px;display:flex;border-radius:8px;overflow:hidden">
+<sc-for list="{{tiles}}" as="tile" hint-placeholder-count="12">
+<div style="flex:1;background:{{tile.bg}};border-right:1px solid #17142E"></div>
+</sc-for>
+</div>
+<div style="position:absolute;left:0;top:72px;width:100%;height:6px">
+<sc-for list="{{kf}}" as="k" hint-placeholder-count="20">
+<span style="position:absolute;bottom:0;left:{{k.left}}px;width:1px;height:6px;background:#CFCCE0"></span>
+</sc-for>
+</div>
+<div style="position:absolute;left:0;top:92px;width:100%;height:84px;display:flex;align-items:center;gap:2px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="40">
+<span style="flex:1;height:{{b.h}}px;background:#8F8BEA;border-radius:2px"></span>
+</sc-for>
+</div>
+<div style="position:absolute;left:301px;top:-4px;height:192px;width:2px;background:#F7F7FC"></div>
+<div style="position:absolute;left:293px;top:-8px;width:18px;height:12px;background:#F7F7FC;border-radius:3px 3px 9px 9px"></div>
+<sc-for list="{{segs}}" as="s" hint-placeholder-count="3">
+<div style="position:absolute;top:0;height:184px;left:{{s.left}}px;width:{{s.w}}px;background:rgba(210,240,74,0.16);border-left:3px solid #D2F04A;border-right:3px solid #D2F04A;box-sizing:border-box">
+<span class="m" style="position:absolute;left:0;bottom:0;font-size:11px;font-weight:500;background:#D2F04A;color:#17142E;padding:1px 5px;border-radius:0 4px 0 0">{{s.id}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+</div>
+
+<div style="flex:none;width:340px;box-sizing:border-box;border-radius:16px;background:#F7F7FC;border:1px solid #D3D2E3;padding:18px;display:flex;flex-direction:column;gap:13px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<span class="m" style="font-size:11px;letter-spacing:0.08em;color:#56536E">CUT MODE</span>
+<button sc-camel-on-click="{{pickFast}}" style="text-align:left;border-radius:12px;padding:12px 14px;border:{{fastBorder}};background:{{fastBg}};display:flex;flex-direction:column;gap:3px;color:#17142E">
+<span style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:600">Fast</span><span class="m" style="font-size:11px;color:#3730EB">INSTANT</span></span>
+<span style="font-size:13px;color:#56536E">Copies the stream. Cuts land on the nearest keyframe, no quality loss.</span>
+</button>
+<button sc-camel-on-click="{{pickPrecise}}" style="text-align:left;border-radius:12px;padding:12px 14px;border:{{preciseBorder}};background:{{preciseBg}};display:flex;flex-direction:column;gap:3px;color:#17142E">
+<span style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:600">Precise</span><span class="m" style="font-size:11px;color:#3730EB">FRAME-EXACT</span></span>
+<span style="font-size:13px;color:#56536E">Re-encodes only the few frames at each edge. The rest is copied.</span>
+</button>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="m" style="font-size:11px;letter-spacing:0.08em;color:#56536E">SEGMENTS</span><span style="font-size:12px;color:#56536E">total 01:26</span></div>
+<div style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;background:#E4E4EF"><span class="m" style="font-size:11px;font-weight:500;background:#D2F04A;padding:2px 6px;border-radius:4px">01</span><span class="m" style="font-size:12px;flex:1">1:12.40 - 1:41.08</span><span class="m" style="font-size:12px;color:#56536E">28.7s</span></div>
+<div style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;background:#E4E4EF"><span class="m" style="font-size:11px;font-weight:500;background:#D2F04A;padding:2px 6px;border-radius:4px">02</span><span class="m" style="font-size:12px;flex:1">3:55.00 - 4:20.32</span><span class="m" style="font-size:12px;color:#56536E">25.3s</span></div>
+<div style="display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;background:#E4E4EF"><span class="m" style="font-size:11px;font-weight:500;background:#D2F04A;padding:2px 6px;border-radius:4px">03</span><span class="m" style="font-size:12px;flex:1">9:02.12 - 9:33.96</span><span class="m" style="font-size:12px;color:#56536E">31.8s</span></div>
+<button class="ghost" style="height:36px;border-radius:10px;border:1px dashed #9C99B8;background:transparent;font-size:13px;color:#37344F">+ Add segment at playhead</button>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<span class="m" style="font-size:11px;letter-spacing:0.08em;color:#56536E">OUTPUT</span>
+<sc-raw-select id="fmt" aria-label="Container" style="height:38px;border-radius:10px;border:1px solid #B4B2CC;background:#FFFFFF;padding:0 10px;font:inherit;font-size:14px;color:#17142E"><option>MP4 (same codec as source)</option><option>MKV</option><option>MOV</option></sc-raw-select>
+<label style="display:flex;gap:10px;align-items:center;font-size:14px"><input type="checkbox" checked="" style="width:18px;height:18px;accent-color:#3730EB;margin:0">Join kept segments into one file</label>
+</div>
+
+<div style="padding:12px 14px;border-radius:12px;background:#E4E4EF;display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;font-weight:600">What this does to your marks</span><span style="font-size:13px;color:#37344F">{{snapNote}}</span></div>
+<div style="flex:1"></div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:12px;color:#56536E">{{modeNote}}</span>
+<button style="height:46px;border-radius:12px;border:0;background:#3730EB;color:#F7F7FC;font-size:15px;font-weight:600">Export 3 segments</button>
+<a href="Join.dc.html" class="ghost" style="height:42px;border-radius:12px;border:1px solid #B4B2CC;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500">Send to Join</a>
+</div>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1360,&quot;height&quot;:860}}">
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: 'fast' }; }
+  renderVals() {
+    const k = 1.224;
+    const fast = this.state.mode === 'fast';
+    const ticks = [0,1,2,3,4,5,6].map(i => ({ left: Math.round(i * 120 * k), label: (i * 2) + ':00' }));
+    const tiles = Array.from({ length: 12 }, (_, i) => ({ bg: 'linear-gradient(160deg,hsl(' + (246 - i * 5) + ',38%,' + (26 + (i % 4) * 6) + '%),hsl(' + (205 + i * 4) + ',30%,' + (17 + (i % 3) * 5) + '%))' }));
+    const kf = Array.from({ length: 76 }, (_, i) => ({ left: Math.round(i * 10 * k) }));
+    const bars = Array.from({ length: 156 }, (_, i) => ({ h: Math.round(10 + Math.abs(Math.sin(i * 0.37) * Math.cos(i * 0.11) + Math.sin(i * 1.3) * 0.35) * 54) }));
+    const segs = [{ id: 'S1', left: 89, w: 35 }, { id: 'S2', left: 288, w: 31 }, { id: 'S3', left: 664, w: 39 }];
+    return {
+      ticks, tiles, kf, bars, segs,
+      pickFast: () => this.setState({ mode: 'fast' }),
+      pickPrecise: () => this.setState({ mode: 'precise' }),
+      fastBorder: fast ? '2px solid #3730EB' : '1px solid #C9C8DB',
+      preciseBorder: fast ? '1px solid #C9C8DB' : '2px solid #3730EB',
+      fastBg: fast ? '#FFFFFF' : 'transparent',
+      preciseBg: fast ? 'transparent' : '#FFFFFF',
+      snapNote: fast ? 'Segment 01 snaps back to the keyframe at 1:12.00, about 0.4 s before your mark.' : 'Every cut lands exactly on your marks. About 0.4 s at each edge is re-encoded.',
+      modeNote: fast ? 'Estimated time: about 2 seconds' : 'Estimated time: about 9 seconds'
+    };
+  }
+}
+</script>
+
+
+</body></html>

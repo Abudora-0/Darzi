@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Darzi Join</title>
+<script src="2e32fcad-ab89-40b8-bbc0-ca9598be6beb"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>/* vietnamese */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/familjengrotesk/v11/Qw3GZR9ZHiDnImG6-NEMQ41wby8WbHUEj6M7.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/familjengrotesk/v11/Qw3GZR9ZHiDnImG6-NEMQ41wby8WbHQEj6M7.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("804d07f9-fcc6-4577-b4f9-796f4f571a5f") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/familjengrotesk/v11/Qw3GZR9ZHiDnImG6-NEMQ41wby8WbHUEj6M7.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/familjengrotesk/v11/Qw3GZR9ZHiDnImG6-NEMQ41wby8WbHQEj6M7.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("804d07f9-fcc6-4577-b4f9-796f4f571a5f") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/familjengrotesk/v11/Qw3GZR9ZHiDnImG6-NEMQ41wby8WbHUEj6M7.woff2) format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/familjengrotesk/v11/Qw3GZR9ZHiDnImG6-NEMQ41wby8WbHQEj6M7.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("804d07f9-fcc6-4577-b4f9-796f4f571a5f") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Gloock';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/gloock/v8/Iurb6YFw84WUY4NJhRakNrc.woff2) format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Gloock';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/gloock/v8/Iurb6YFw84WUY4NJhhakNrc.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Gloock';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("ce1ed94a-fec7-49d7-94ca-75a937d5f4fc") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("56dd9af2-ba63-407e-913c-618fbdf9d7ad") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("510947fd-6766-48c7-976d-35bf702942e7") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("fc1364d0-1c97-42d3-b6ef-ea985d7afcff") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("f4277f25-e991-4541-8c38-696f510f9ca3") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("56dd9af2-ba63-407e-913c-618fbdf9d7ad") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("510947fd-6766-48c7-976d-35bf702942e7") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("fc1364d0-1c97-42d3-b6ef-ea985d7afcff") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Martian Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url("f4277f25-e991-4541-8c38-696f510f9ca3") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.u{font-family:'Familjen Grotesk',system-ui,sans-serif}
+.m{font-family:'Martian Mono',ui-monospace,monospace}
+.d{font-family:'Gloock',Georgia,serif}
+.tab:hover{background:#C6C5DC}
+.ghost:hover{background:#DCDBEA}
+</style>
+</helmet>
+<div class="u" style="width:1360px;height:860px;box-sizing:border-box;background:#E4E4EF;color:#17142E;display:flex;flex-direction:column;overflow:hidden">
+
+<div style="height:44px;flex:none;display:flex;align-items:center;gap:18px;padding-left:18px;border-bottom:1px solid #C9C8DB">
+<div style="display:flex;align-items:center;gap:10px">
+<svg width="26" height="26" sc-camel-view-box="0 0 96 96" aria-hidden="true" style="display:block;flex:none"><rect width="96" height="96" rx="21" fill="#3730EB"></rect><g transform="rotate(-55 48 48)"><path d="M12 45A29 29 0 0 1 70 45Z" fill="#F7F7FC"></path><path d="M26 51A29 29 0 0 0 84 51Z" fill="#D2F04A"></path></g></svg>
+<span class="d" style="font-size:24px;line-height:1">Darzi</span>
+</div>
+<span class="m" style="font-size:12px;color:#56536E;background:#D4D3E6;padding:5px 10px;border-radius:8px">Untitled join · 5 clips</span>
+<div style="flex:1;display:flex;justify-content:center">
+<nav style="display:flex;gap:2px;background:#D4D3E6;padding:3px;border-radius:12px">
+<a class="tab" href="Main.dc.html" style="display:flex;align-items:baseline;gap:8px;padding:6px 16px;border-radius:9px"><span class="m" style="font-size:11px;color:#56536E">01</span><span style="font-size:14px;font-weight:500">Cut</span></a>
+<div style="display:flex;align-items:baseline;gap:8px;padding:6px 16px;border-radius:9px;background:#17142E;color:#F7F7FC"><span class="m" style="font-size:11px;color:#D2F04A">02</span><span style="font-size:14px;font-weight:600">Join</span></div>
+<a class="tab" href="Convert.dc.html" style="display:flex;align-items:baseline;gap:8px;padding:6px 16px;border-radius:9px"><span class="m" style="font-size:11px;color:#56536E">03</span><span style="font-size:14px;font-weight:500">Convert</span></a>
+<a class="tab" href="Record.dc.html" style="display:flex;align-items:baseline;gap:8px;padding:6px 16px;border-radius:9px"><span class="m" style="font-size:11px;color:#56536E">04</span><span style="font-size:14px;font-weight:500">Record</span></a>
+</nav>
+</div>
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#37344F"><span style="width:8px;height:8px;border-radius:4px;background:#3730EB"></span>Quick Sync ready</div>
+<div style="display:flex;margin-left:6px">
+<button aria-label="Minimize" style="width:46px;height:44px;border:0;background:transparent"><svg width="12" height="12" sc-camel-view-box="0 0 12 12" aria-hidden="true"><path d="M1 6h10" stroke="#17142E" stroke-width="1.2"></path></svg></button>
+<button aria-label="Maximize" style="width:46px;height:44px;border:0;background:transparent"><svg width="12" height="12" sc-camel-view-box="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="#17142E" stroke-width="1.2"></rect></svg></button>
+<button aria-label="Close" style="width:46px;height:44px;border:0;background:transparent"><svg width="12" height="12" sc-camel-view-box="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9M10.5 1.5l-9 9" stroke="#17142E" stroke-width="1.2"></path></svg></button>
+</div>
+</div>
+
+<div style="flex:1;min-height:0;display:flex;gap:16px;padding:16px">
+
+<div style="flex:none;width:500px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<span class="m" style="font-size:11px;letter-spacing:0.08em;color:#56536E">CLIPS · IN JOIN ORDER</span>
+<button class="ghost" style="height:32px;padding:0 14px;border-radius:9px;border:1px solid #B4B2CC;background:transparent;font-size:13px;font-weight:500">+ Add clips</button>
+</div>
+<sc-for list="{{clips}}" as="c" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#F7F7FC;border:1px solid #D3D2E3">
+<svg width="12" height="20" sc-camel-view-box="0 0 12 20" aria-hidden="true"><circle cx="3" cy="4" r="1.5" fill="#85829F"></circle><circle cx="9" cy="4" r="1.5" fill="#85829F"></circle><circle cx="3" cy="10" r="1.5" fill="#85829F"></circle><circle cx="9" cy="10" r="1.5" fill="#85829F"></circle><circle cx="3" cy="16" r="1.5" fill="#85829F"></circle><circle cx="9" cy="16" r="1.5" fill="#85829F"></circle></svg>
+<div style="flex:none;width:80px;height:48px;border-radius:8px;background:#17142E;display:flex;align-items:center;justify-content:center"><div style="width:{{c.tw}}px;height:{{c.th}}px;border-radius:3px;background:{{c.tbg}}"></div></div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+<span style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span class="m" style="font-size:11px;color:#56536E;margin-right:8px">{{c.n}}</span>{{c.name}}</span>
+<span class="m" style="font-size:11px;color:#37344F">{{c.spec}}</span>
+<span style="font-size:12px;color:#56536E">{{c.why}}</span>
+</div>
+<div style="flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+<span class="m" style="font-size:12px;color:#37344F">{{c.dur}}</span>
+<span class="m" style="font-size:11px;font-weight:500;padding:3px 9px;border-radius:7px;background:{{c.chipBg}};color:{{c.chipFg}};border:{{c.chipBd}}">{{c.status}}</span>
+</div>
+</div>
+</sc-for>
+<div style="flex:1;border-radius:14px;border:1.5px dashed #9C99B8;display:flex;align-items:center;justify-content:center;font-size:14px;color:#56536E">Drop more clips here, any size or format</div>
+</div>
+
+<div style="flex:1;min-width:0;box-sizing:border-box;border-radius:16px;background:#F7F7FC;border:1px solid #D3D2E3;padding:18px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span class="m" style="font-size:11px;letter-spacing:0.08em;color:#56536E">TARGET SIZE</span>
+<div style="display:flex;gap:6px">
+<span style="flex:1;text-align:center;padding:8px 0;border-radius:9px;border:1px solid #C9C8DB;font-size:13px">3840x2160</span>
+<span style="flex:1;text-align:center;padding:8px 0;border-radius:9px;background:#17142E;color:#F7F7FC;font-size:13px;font-weight:600">1920x1080</span>
+<span style="flex:1;text-align:center;padding:8px 0;border-radius:9px;border:1px solid #C9C8DB;font-size:13px">1280x720</span>
+<span style="flex:1;text-align:center;padding:8px 0;border-radius:9px;border:1px solid #C9C8DB;font-size:13px">Custom</span>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span class="m" style="font-size:11px;letter-spacing:0.08em;color:#56536E">FRAME RATE</span>
+<div style="display:flex;gap:6px">
+<span style="flex:1;text-align:center;padding:8px 0;border-radius:9px;border:1px solid #C9C8DB;font-size:13px">24</span>
+<span style="flex:1;text-align:center;padding:8px 0;border-radius:9px;background:#17142E;color:#F7F7FC;font-size:13px;font-weight:600">30</span>
+<span style="flex:1;text-align:center;padding:8px 0;border-radius:9px;border:1px solid #C9C8DB;font-size:13px">60</span>
+<span style="flex:1.4;text-align:center;padding:8px 0;border-radius:9px;border:1px solid #C9C8DB;font-size:13px">Match first</span>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span class="m" style="font-size:11px;letter-spacing:0.08em;color:#56536E">WHEN THE SHAPE DOES NOT MATCH</span>
+<div style="display:flex;gap:8px">
+<button sc-camel-on-click="{{pickLetter}}" style="flex:1;border-radius:12px;padding:10px 6px 8px;border:{{bdLetter}};background:{{bgLetter}};display:flex;flex-direction:column;align-items:center;gap:6px;color:#17142E"><span style="width:56px;height:32px;background:#17142E;border-radius:4px;display:flex;justify-content:center"><span style="width:18px;height:32px;background:#8F8BEA"></span></span><span style="font-size:13px;font-weight:600">Bars</span></button>
+<button sc-camel-on-click="{{pickBlur}}" style="flex:1;border-radius:12px;padding:10px 6px 8px;border:{{bdBlur}};background:{{bgBlur}};display:flex;flex-direction:column;align-items:center;gap:6px;color:#17142E"><span style="width:56px;height:32px;background:#5F58C9;border-radius:4px;display:flex;justify-content:center;opacity:1"><span style="width:18px;height:32px;background:#B7B2F4"></span></span><span style="font-size:13px;font-weight:600">Blur fill</span></button>
+<button sc-camel-on-click="{{pickCrop}}" style="flex:1;border-radius:12px;padding:10px 6px 8px;border:{{bdCrop}};background:{{bgCrop}};display:flex;flex-direction:column;align-items:center;gap:6px;color:#17142E"><span style="width:56px;height:32px;background:#8F8BEA;border-radius:4px"></span><span style="font-size:13px;font-weight:600">Crop to fill</span></button>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span class="m" style="font-size:11px;letter-spacing:0.08em;color:#56536E">PREVIEW · CLIP 03 (9:16) IN 1920x1080</span>
+<div style="position:relative;width:100%;height:259px;border-radius:10px;overflow:hidden;background:#0E0C20">
+<sc-if value="{{isBlur}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:-30px;right:-30px;top:-30px;bottom:-30px;background:linear-gradient(160deg,#3B3590,#9B93E8 60%,#D2F04A);filter:blur(20px)"></div>
+</sc-if>
+<sc-if value="{{isCrop}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:linear-gradient(160deg,#3B3590,#9B93E8 60%,#D2F04A)"></div>
+</sc-if>
+<sc-if value="{{keepsPortrait}}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;top:0;bottom:0;left:50%;width:146px;margin-left:-73px;background:linear-gradient(160deg,#3B3590,#9B93E8 60%,#D2F04A)"></div>
+</sc-if>
+<span class="m" style="position:absolute;left:10px;bottom:10px;font-size:11px;color:#F7F7FC;background:rgba(16,16,24,0.78);padding:4px 9px;border-radius:6px">{{previewNote}}</span>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:12px 14px;border-radius:12px;background:#E4E4EF">
+<span style="font-size:13px;font-weight:600">Handled for you</span>
+<span style="font-size:13px;color:#37344F">Phone clips stored sideways play upright. Clips with no sound get silence so the audio never drifts.</span>
+<span style="font-size:13px;color:#37344F">Mixed frame rates are converted to one, so the joined file plays smoothly everywhere.</span>
+</div>
+</div>
+
+<div style="flex:none;width:300px;box-sizing:border-box;border-radius:16px;background:#F7F7FC;border:1px solid #D3D2E3;padding:18px;display:flex;flex-direction:column;gap:14px">
+<span class="m" style="font-size:11px;letter-spacing:0.08em;color:#56536E">THE PLAN</span>
+<div style="display:flex;gap:12px"><span class="m" style="flex:none;width:24px;height:24px;border-radius:12px;background:#D2F04A;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center">1</span><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">Probe</span><span style="font-size:13px;color:#56536E">5 clips read. Sizes, rates, codecs and rotation found.</span></div></div>
+<div style="display:flex;gap:12px"><span class="m" style="flex:none;width:24px;height:24px;border-radius:12px;background:#3730EB;color:#F7F7FC;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center">2</span><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">Normalize 4 clips</span><span style="font-size:13px;color:#56536E">Re-encoded to 1920x1080 at 30 fps on the GPU. Clip 02 already matches and is left alone.</span></div></div>
+<div style="display:flex;gap:12px"><span class="m" style="flex:none;width:24px;height:24px;border-radius:12px;border:1.5px solid #17142E;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center">3</span><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">Join, lossless</span><span style="font-size:13px;color:#56536E">All 5 are stitched together by copying streams. No second quality loss.</span></div></div>
+<div style="display:flex;gap:10px;padding:12px;border-radius:12px;background:#F3DCE3">
+<svg width="18" height="18" sc-camel-view-box="0 0 18 18" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M9 2l8 14H1z" fill="none" stroke="#8E1E48" stroke-width="1.5" stroke-linejoin="round"></path><path d="M9 7v4M9 13v1" stroke="#8E1E48" stroke-width="1.5"></path></svg>
+<span style="font-size:13px;color:#5A1230">Clip 05 is 640x360. Scaling it up to 1080p will look soft.</span>
+</div>
+<div style="flex:1"></div>
+<div style="display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:#E4E4EF">
+<div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#56536E">Total length</span><span class="m" style="font-size:12px">02:52</span></div>
+<div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#56536E">Estimated time</span><span class="m" style="font-size:12px">about 1:50</span></div>
+<div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#56536E">Output</span><span class="m" style="font-size:12px">MP4 · H.264</span></div>
+</div>
+<button style="height:46px;border-radius:12px;border:0;background:#3730EB;color:#F7F7FC;font-size:15px;font-weight:600">Normalize and join</button>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1360,&quot;height&quot;:860}}">
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { fit: 'blur' }; }
+  renderVals() {
+    const f = this.state.fit;
+    const g = (a, b) => 'linear-gradient(160deg,' + a + ',' + b + ')';
+    const norm = { chipBg: 'transparent', chipFg: '#3730EB', chipBd: '1.5px solid #3730EB', status: 'Normalize' };
+    const copy = { chipBg: '#D2F04A', chipFg: '#17142E', chipBd: '1.5px solid #D2F04A', status: 'Copy' };
+    const clips = [
+      Object.assign({ n: '01', name: 'gate_clutch.mkv', spec: '3840x2160 · 60 fps · HEVC', dur: '0:42', why: 'Differs: size, rate, codec', tw: 78, th: 44, tbg: g('#2B2F8A', '#9B93E8') }, norm),
+      Object.assign({ n: '02', name: 'intro_title.mp4', spec: '1920x1080 · 30 fps · H.264', dur: '0:08', why: 'Matches the target', tw: 78, th: 44, tbg: g('#3B3590', '#D2F04A') }, copy),
+      Object.assign({ n: '03', name: 'phone_screen.mp4', spec: '1080x1920 · 30 fps · H.264', dur: '0:19', why: 'Differs: shape (9:16)', tw: 25, th: 44, tbg: g('#3B3590', '#B7B2F4') }, norm),
+      Object.assign({ n: '04', name: 'lecture_zoom.mkv', spec: '1280x720 · 60 fps · H.264', dur: '1:12', why: 'Differs: size, rate', tw: 78, th: 44, tbg: g('#4A4A7A', '#C9C6E8') }, norm),
+      Object.assign({ n: '05', name: 'old_clip.avi', spec: '640x360 · 25 fps · MPEG-4', dur: '0:31', why: 'Differs: size, rate, codec', tw: 78, th: 44, tbg: g('#5A5670', '#A8A4BE') }, norm)
+    ];
+    const sel = (k) => f === k;
+    return {
+      clips,
+      pickLetter: () => this.setState({ fit: 'letter' }),
+      pickBlur: () => this.setState({ fit: 'blur' }),
+      pickCrop: () => this.setState({ fit: 'crop' }),
+      bdLetter: sel('letter') ? '2px solid #3730EB' : '1px solid #C9C8DB',
+      bdBlur: sel('blur') ? '2px solid #3730EB' : '1px solid #C9C8DB',
+      bdCrop: sel('crop') ? '2px solid #3730EB' : '1px solid #C9C8DB',
+      bgLetter: sel('letter') ? '#FFFFFF' : 'transparent',
+      bgBlur: sel('blur') ? '#FFFFFF' : 'transparent',
+      bgCrop: sel('crop') ? '#FFFFFF' : 'transparent',
+      isBlur: sel('blur'),
+      isCrop: sel('crop'),
+      keepsPortrait: !sel('crop'),
+      previewNote: sel('letter') ? 'Black bars left and right' : sel('blur') ? 'Blurred copy fills the sides' : 'Keeps 32% of the height'
+    };
+  }
+}
+</script>
+
+
+</body></html>
