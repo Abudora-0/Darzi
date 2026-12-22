@@ -34,6 +34,8 @@ pub struct RecordSettings {
     pub microphone: bool,
     /// Short tones that tell someone inside a game that a hotkey worked.
     pub cues: bool,
+    /// How much instant replay keeps.
+    pub replay_seconds: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -54,6 +56,7 @@ impl Default for RecordSettings {
             system_sound: true,
             microphone: false,
             cues: true,
+            replay_seconds: 30,
         }
     }
 }

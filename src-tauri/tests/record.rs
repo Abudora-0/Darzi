@@ -100,6 +100,24 @@ fn replay_keeps_only_the_last_moments_and_survives_a_recording() {
 }
 
 #[test]
+fn replay_length_can_be_chosen() {
+    let (recorder, saved) = recorder();
+    let region = Source::Region { display: String::new(), x: 100, y: 50, width: 320, height: 180 };
+    let setup = setup("replay-length", region, |s| {
+        s.system_sound = false;
+        s.replay_seconds = 10;
+    });
+    recorder.set_replay(true, setup.clone());
+    sleep(Duration::from_secs(17));
+    recorder.save_replay();
+    let length = probe(&Job::quiet(), &finished(&saved).file.unwrap()).unwrap().duration;
+    println!("10 s replay after 17 s: {length:.2} s");
+    assert!(length > 9.5 && length < 12.6, "{length}");
+    recorder.shut_down();
+    assert_eq!(names(&setup.dir).len(), 1, "{:?}", names(&setup.dir));
+}
+
+#[test]
 fn wrong_sources_give_a_clear_message() {
     let (recorder, saved) = recorder();
     let gone = Source::Window { id: 1, title: "Old game".into() };

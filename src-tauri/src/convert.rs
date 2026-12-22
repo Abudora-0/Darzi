@@ -5,11 +5,13 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::cut::{output_dir, Output};
+use crate::adjust::{self, Adjust};
+use crate::cut::{output_dir, Output, Segment};
+use crate::extract::{self, Gif, GIF_LIMIT};
 use crate::ffmpeg::{self, Encoder};
 use crate::job::{free_name, need_space, publish, size_text, stem, Failure, Job, Result, Workspace};
 use crate::probe::{probe, Media};
-use crate::{office, pdf, picture, still};
+use crate::{fit, office, pdf, picture, still};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -54,6 +56,8 @@ fn choice(id: &str, engine: impl Into<String>) -> Choice {
         "images" => "Images".into(),
         "split" => "Split".into(),
         "small" => "Small MP4".into(),
+        "fit" => "Fit size".into(),
+        "adjust" => "Adjust".into(),
         other => other.to_uppercase(),
     };
     Choice { id: id.into(), label, engine: engine.into(), warning: None }
@@ -126,6 +130,11 @@ pub fn detect(job: &Job, path: &Path) -> Result<FileInfo> {
             info.choices.push(Choice { warning: plan.warning(), ..choice(id, plan.engine()) });
         }
         info.choices.push(Choice { warning: VideoPlan::new(&media, "small").warning(), ..choice("small", "FFmpeg · H.264, up to 1080p") });
+        info.choices.push(choice("fit", "FFmpeg · two passes"));
+        info.choices.push(choice("adjust", "FFmpeg · turn, speed, sound"));
+        if own != "gif" && media.duration <= GIF_LIMIT {
+            info.choices.push(choice("gif", "FFmpeg · no sound"));
+        }
         if media.audio.is_some() {
             info.choices.extend(SOUNDS.iter().map(|id| choice(id, "FFmpeg · sound only")));
         }
@@ -134,6 +143,7 @@ pub fn detect(job: &Job, path: &Path) -> Result<FileInfo> {
         let own = SOUNDS.iter().find(|id| ext == **id).copied().unwrap_or_default();
         info.detail = format!("{} · {} Hz · {size}", codec_name(&audio.codec), audio.sample_rate);
         info.choices = SOUNDS.iter().filter(|id| **id != own).map(|id| choice(id, "FFmpeg")).collect();
+        info.choices.push(choice("adjust", "FFmpeg · speed, sound"));
     }
     Ok(info)
 }
@@ -218,6 +228,8 @@ fn container_id(names: &str, ext: &str) -> &'static str {
         if ext == "mov" { "mov" } else { "mp4" }
     } else if has("avi") {
         "avi"
+    } else if has("gif") {
+        "gif"
     } else {
         ""
     }
@@ -284,11 +296,23 @@ pub struct Options {
     pub icon_sizes: Vec<u32>,
     pub pages: String,
     pub dpi: f64,
+    pub gif: Gif,
+    /// Size limit for the "fit" choice.
+    pub megabytes: f64,
+    pub adjust: Adjust,
 }
 
 impl Default for Options {
     fn default() -> Self {
-        Self { background: "#FFFFFF".into(), icon_sizes: vec![16, 24, 32, 48, 64, 128, 256], pages: String::new(), dpi: 150.0 }
+        Self {
+            background: "#FFFFFF".into(),
+            icon_sizes: vec![16, 24, 32, 48, 64, 128, 256],
+            pages: String::new(),
+            dpi: 150.0,
+            gif: Gif::default(),
+            megabytes: 10.0,
+            adjust: Adjust::default(),
+        }
     }
 }
 
@@ -313,9 +337,21 @@ pub fn run(job: &Job, request: &ConvertRequest) -> Result<Output> {
     let dir = output_dir(&request.path, request.output_dir.as_deref());
     let mut name = stem(&request.path);
     let mut ext = to;
-    if to == "small" {
-        name.push_str(" small");
-        ext = "mp4";
+    match to {
+        "small" => {
+            name.push_str(" small");
+            ext = "mp4";
+        }
+        "fit" => {
+            name.push_str(&format!(" {} MB", request.options.megabytes));
+            ext = "mp4";
+        }
+        "adjust" => {
+            name.push_str(" adjusted");
+            let own = request.path.extension().unwrap_or_default().to_string_lossy().to_lowercase();
+            ext = if info.kind == Kind::Video { "mp4" } else { SOUNDS.into_iter().find(|s| *s == own).unwrap_or("m4a") };
+        }
+        _ => {}
     }
     let work = Workspace::beside(&dir)?;
     let mut notes: Vec<String> = picked.warning.iter().cloned().collect();
@@ -343,7 +379,7 @@ pub fn run(job: &Job, request: &ConvertRequest) -> Result<Output> {
         Kind::Image => {
             still::convert(job, &request.path, to, &request.options.background, &request.options.icon_sizes, &file)?;
         }
-        Kind::Video | Kind::Audio => media(job, request, &dir, &file, &mut notes)?,
+        Kind::Video | Kind::Audio => media(job, request, &dir, &work, &file, &mut notes)?,
         Kind::Unknown => return Err(Failure::new("Darzi does not know this kind of file.")),
     }
     job.check()?;
@@ -351,9 +387,18 @@ pub fn run(job: &Job, request: &ConvertRequest) -> Result<Output> {
     Ok(Output { files: vec![path.to_string_lossy().into_owned()], notes })
 }
 
-fn media(job: &Job, request: &ConvertRequest, dir: &Path, file: &Path, notes: &mut Vec<String>) -> Result<()> {
+fn media(job: &Job, request: &ConvertRequest, dir: &Path, work: &Workspace, file: &Path, notes: &mut Vec<String>) -> Result<()> {
     let media = probe(job, &request.path)?;
     let to = request.to.as_str();
+    match to {
+        "fit" => return fit::run(job, &media, request.options.megabytes, dir, work, file, notes),
+        "adjust" => {
+            let ext = file.extension().unwrap_or_default().to_string_lossy();
+            return adjust::run(job, &media, &request.options.adjust, &ext, dir, file, notes);
+        }
+        "gif" => return extract::gif(job, work, &media, &[Segment { start: 0.0, end: media.duration }], &request.options.gif, file),
+        _ => {}
+    }
     need_space(dir, if to == "wav" { (media.duration * 192_000.0) as u64 } else { media.size })?;
     if SOUNDS.contains(&to) {
         sound(job, &media, to, file)?;
@@ -410,18 +455,20 @@ fn small_size(width: u32, height: u32) -> (u32, u32) {
     (even(width), even(height))
 }
 
-fn sound(job: &Job, media: &Media, to: &str, file: &Path) -> Result<()> {
-    let codec: Vec<OsString> = match to {
+pub fn sound_codec(to: &str) -> Vec<OsString> {
+    match to {
         "mp3" => args!["-c:a", "libmp3lame", "-q:a", "2", "-id3v2_version", "3"],
         "wav" => args!["-c:a", "pcm_s16le", "-rf64", "auto"],
         "flac" => args!["-c:a", "flac"],
-        _ if media.audio.as_ref().is_some_and(|a| a.codec == "aac") => args!["-c:a", "copy"],
-        _ => args!["-c:a", "aac", "-b:a", "192k"],
-    };
+        _ => args!["-c:a", "aac", "-b:a", "192k", "-f", "ipod", "-movflags", "+faststart"],
+    }
+}
+
+fn sound(job: &Job, media: &Media, to: &str, file: &Path) -> Result<()> {
     let mut list = args!["-y", "-i", media.path.clone(), "-map", "0:a:0", "-vn"];
-    list.extend(codec);
-    if to == "m4a" {
-        list.extend(args!["-f", "ipod", "-movflags", "+faststart"]);
+    list.extend(sound_codec(to));
+    if to == "m4a" && media.audio.as_ref().is_some_and(|a| a.codec == "aac") {
+        list.extend(args!["-c:a", "copy"]);
     }
     list.push(file.into());
     ffmpeg::run(job, &list, media.duration, "Converting the sound")?;
@@ -522,7 +569,7 @@ pub fn combine(job: &Job, request: &CombineRequest) -> Result<Output> {
     Ok(Output { files: vec![path.to_string_lossy().into_owned()], notes: Vec::new() })
 }
 
-fn codec_name(codec: &str) -> String {
+pub fn codec_name(codec: &str) -> String {
     match codec {
         "h264" => "H.264".into(),
         "mpeg4" => "MPEG-4".into(),

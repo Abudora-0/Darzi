@@ -2,8 +2,8 @@
 
 use std::collections::{HashMap, VecDeque};
 use std::ffi::OsString;
-use std::fs;
-use std::io::{BufRead, BufReader, Write};
+use std::fs::{self, File};
+use std::io::{self, BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Stdio};
 use std::sync::{Arc, Mutex};
@@ -20,7 +20,6 @@ use crate::settings::RecordSettings;
 use crate::sound::{Clock, Feed, Levels, Sound};
 use crate::system::Awake;
 
-const REPLAY_SECONDS: usize = 30;
 const PART_SECONDS: usize = 2;
 const MEGABYTE: u64 = 1_000_000;
 
@@ -217,12 +216,13 @@ impl Recorder {
     }
 
     pub fn save_replay(&self) {
-        let (parts, dir) = {
+        let copied = {
+            // Held while copying, so no part is deleted in the middle of it.
             let control = self.control.lock().unwrap();
             let Some((session, buffer)) = control.session.as_ref().and_then(|s| Some((s, s.buffer.as_ref()?))) else { return };
-            (last_parts(buffer), session.setup.dir.clone())
+            copy_last_parts(buffer, &session.setup)
         };
-        let result = parts.and_then(|data| save_replay(&dir, &data));
+        let result = copied.and_then(|(work, dir)| save_replay(&dir, &work));
         let saved = match result {
             Ok(file) => Saved { replay: true, file: Some(file), ..Default::default() },
             Err(failure) => Saved { replay: true, failure: Some(failure), ..Default::default() },
@@ -534,7 +534,7 @@ impl Session {
     fn drop_old_parts(&self) {
         let Some(buffer) = &self.buffer else { return };
         let parts = part_files(buffer);
-        let keep = REPLAY_SECONDS / PART_SECONDS + 3;
+        let keep = replay_parts(&self.setup) + 2;
         for old in parts.iter().take(parts.len().saturating_sub(keep)) {
             let _ = fs::remove_file(old);
         }
@@ -610,34 +610,39 @@ fn part_files(buffer: &Workspace) -> Vec<PathBuf> {
     parts
 }
 
-/// The last 30 seconds, including the part that is still being written.
-fn last_parts(buffer: &Workspace) -> Result<Vec<u8>> {
-    let parts = part_files(buffer);
-    let wanted = REPLAY_SECONDS / PART_SECONDS + 1;
-    let mut data = Vec::new();
-    for part in parts.iter().skip(parts.len().saturating_sub(wanted)) {
-        let bytes = fs::read(part)?;
-        data.extend_from_slice(&bytes[..bytes.len() - bytes.len() % 188]);
-    }
-    if data.is_empty() {
-        return Err(Failure::new("The replay buffer is still empty. Try again in a few seconds."));
-    }
-    Ok(data)
+/// Pieces that make up one replay, with one more for the piece that has just begun.
+fn replay_parts(setup: &Setup) -> usize {
+    setup.settings.replay_seconds.clamp(10, 300) as usize / PART_SECONDS + 1
 }
 
-fn save_replay(dir: &Path, data: &[u8]) -> Result<PathBuf> {
+/// Puts the last pieces in one file, including the one that is still being written.
+fn copy_last_parts(buffer: &Workspace, setup: &Setup) -> Result<(Workspace, PathBuf)> {
+    let work = Workspace::beside(&setup.dir)?;
+    let mut joined = File::create(work.file("replay.ts"))?;
+    let parts = part_files(buffer);
+    for part in parts.iter().skip(parts.len().saturating_sub(replay_parts(setup))) {
+        let part = File::open(part)?;
+        let whole_packets = part.metadata()?.len() / 188 * 188;
+        io::copy(&mut part.take(whole_packets), &mut joined)?;
+    }
+    Ok((work, setup.dir.clone()))
+}
+
+fn save_replay(dir: &Path, work: &Workspace) -> Result<PathBuf> {
     let job = Job::quiet();
-    let work = Workspace::beside(dir)?;
     let (joined, output) = (work.file("replay.ts"), work.file("replay.mp4"));
-    fs::write(&joined, data)?;
+    let empty = || Failure::new("The replay buffer is still empty. Try again in a few seconds.");
+    if fs::metadata(&joined)?.len() == 0 {
+        return Err(empty());
+    }
     ffmpeg::run(
         &job,
         &args!["-i", &joined, "-map", "0:v", "-map", "0:a?", "-c", "copy", "-movflags", "+faststart", &output],
-        REPLAY_SECONDS as f64,
+        0.0,
         "Saving the replay",
     )?;
     if probe(&job, &output)?.duration < 0.2 {
-        return Err(Failure::new("The replay buffer is still empty. Try again in a few seconds."));
+        return Err(empty());
     }
     publish(&output, dir, &format!("{} replay", timestamp()), "mp4")
 }

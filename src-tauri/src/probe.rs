@@ -234,6 +234,12 @@ impl Frames {
         self.times.get(self.times.partition_point(|&t| t < time - 1e-3)).copied()
     }
 
+    /// Start time of the frame that is on screen at a time.
+    pub fn shown_at(&self, time: f64) -> f64 {
+        let next = self.times.partition_point(|&t| t <= time + 1e-4);
+        self.times.get(next.saturating_sub(1)).copied().unwrap_or(0.0)
+    }
+
     pub fn count(&self, from: f64, to: f64) -> usize {
         self.times.partition_point(|&t| t < to - 1e-3) - self.times.partition_point(|&t| t < from - 1e-3)
     }

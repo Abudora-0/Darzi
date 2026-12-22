@@ -1,9 +1,12 @@
 #[macro_use]
 pub mod ffmpeg;
+pub mod adjust;
 pub mod capture;
 pub mod commands;
 pub mod convert;
 pub mod cut;
+pub mod extract;
+pub mod fit;
 pub mod job;
 pub mod join;
 pub mod office;
@@ -13,6 +16,7 @@ pub mod preview;
 pub mod probe;
 pub mod record;
 pub mod settings;
+pub mod silence;
 pub mod sound;
 pub mod still;
 pub mod stitch;

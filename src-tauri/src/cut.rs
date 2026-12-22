@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::extract::{self, Gif};
 use crate::ffmpeg::{self, Encoder};
 use crate::job::{need_space, publish, stem, Failure, Job, Result, Workspace};
 use crate::picture;
@@ -29,8 +30,10 @@ pub struct CutRequest {
     pub path: PathBuf,
     pub segments: Vec<Segment>,
     pub mode: Mode,
-    /// mp4, mkv or mov
+    /// mp4, mkv, mov or gif
     pub format: String,
+    #[serde(default)]
+    pub gif: Gif,
     pub joined: bool,
     pub output_dir: Option<PathBuf>,
 }
@@ -117,6 +120,11 @@ pub fn plan(media: &Media, frames: &Frames, segments: &[Segment], mode: Mode) ->
         .collect()
 }
 
+/// Every input costs memory and room on the command line. With more segments than this, the source is
+/// opened once and read from the first segment to the last.
+const SEPARATE_INPUTS: usize = 8;
+
+const SOUND_OUTPUT: [&str; 6] = ["-map", "[sound]", "-c:a", "aac", "-b:a", "192k"];
 const MP4_VIDEO: [&str; 6] = ["h264", "hevc", "av1", "vp9", "mpeg4", "mpeg2video"];
 const MP4_AUDIO: [&str; 7] = ["aac", "mp3", "ac3", "eac3", "alac", "flac", "opus"];
 
@@ -140,7 +148,9 @@ pub fn run(job: &Job, request: &CutRequest) -> Result<Output> {
     let work = Workspace::beside(&dir)?;
     let mut cut = Cut { media, frames, work, output: Output::default(), format: request.format.clone() };
 
-    cut.note_losses(request.mode);
+    if request.format != "gif" {
+        cut.note_losses(request.mode);
+    }
     let name = stem(&request.path);
     let joined = request.joined && segments.len() > 1;
     let groups: Vec<Vec<Segment>> =
@@ -149,6 +159,11 @@ pub fn run(job: &Job, request: &CutRequest) -> Result<Output> {
     for (i, group) in groups.iter().enumerate() {
         let step = job.part(i as f64 / groups.len() as f64, (i + 1) as f64 / groups.len() as f64);
         let file = match request.mode {
+            _ if request.format == "gif" => {
+                let file = cut.work.file(&format!("picture-{i}.gif"));
+                extract::gif(&step, &cut.work, &cut.media, group, &request.gif, &file)?;
+                file
+            }
             Mode::Fast => cut.fast(&step, i, group)?,
             Mode::Precise => cut.precise(&step, i, group)?,
         };
@@ -163,6 +178,10 @@ pub fn run(job: &Job, request: &CutRequest) -> Result<Output> {
         cut.output.files.push(path.to_string_lossy().into_owned());
     }
     Ok(cut.output)
+}
+
+fn first_start(segments: &[Segment]) -> f64 {
+    segments.iter().map(|s| s.start).fold(f64::MAX, f64::min)
 }
 
 pub fn output_dir(source: &Path, chosen: Option<&Path>) -> PathBuf {
@@ -329,7 +348,7 @@ impl Cut {
             }
         }
         let rotation = self.media.video.as_ref().unwrap().rotation;
-        stitch::join(&job.part(0.7, 0.9), &self.work, &pieces, &fps, rotation, self.exact_audio(1, segments), output)?;
+        stitch::join(&job.part(0.7, 0.9), &self.work, &pieces, &fps, rotation, self.exact_audio(1, segments)?, output)?;
         stitch::validate(&job.part(0.9, 1.0), output, frames, &fps, &joins)
     }
 
@@ -358,21 +377,47 @@ impl Cut {
     }
 
     /// Sound cut to the exact sample and encoded once, so segments join without gaps.
-    fn exact_audio(&self, first_input: usize, segments: &[Segment]) -> Option<(Vec<OsString>, Vec<OsString>)> {
+    /// Returns the arguments for the inputs and for the output side.
+    fn exact_audio(&self, first_input: usize, segments: &[Segment]) -> Result<Option<(Vec<OsString>, Vec<OsString>)>> {
+        let Some((inputs, graph)) = self.sound_graph(first_input, segments) else { return Ok(None) };
+        let mut list = self.graph_file("sound.txt", &graph)?;
+        list.extend(SOUND_OUTPUT.iter().map(OsString::from));
+        Ok(Some((inputs, list)))
+    }
+
+    fn sound_graph(&self, first_input: usize, segments: &[Segment]) -> Option<(Vec<OsString>, String)> {
         self.media.audio.as_ref()?;
         let mut inputs = Vec::new();
         let mut graph = String::new();
-        for (i, s) in segments.iter().enumerate() {
-            inputs.extend(args!["-ss", format!("{:.6}", s.start), "-t", format!("{:.6}", s.end - s.start), "-i", self.media.path.clone()]);
-            graph.push_str(&format!(
-                "[{}:a:0]aresample=48000:async=1:first_pts=0,apad,atrim=end={:.6}[s{i}];",
-                first_input + i,
-                s.end - s.start
-            ));
+        if segments.len() > SEPARATE_INPUTS {
+            let from = first_start(segments);
+            inputs.extend(args!["-ss", format!("{from:.6}"), "-i", self.media.path.clone()]);
+            graph.push_str(&format!("[{first_input}:a:0]aresample=48000:async=1:first_pts=0,apad,asplit={}", segments.len()));
+            (0..segments.len()).for_each(|i| graph.push_str(&format!("[heard{i}]")));
+            graph.push(';');
+            for (i, s) in segments.iter().enumerate() {
+                graph.push_str(&format!("[heard{i}]atrim=start={:.6}:end={:.6},asetpts=PTS-STARTPTS[s{i}];", s.start - from, s.end - from));
+            }
+        } else {
+            for (i, s) in segments.iter().enumerate() {
+                inputs.extend(args!["-ss", format!("{:.6}", s.start), "-t", format!("{:.6}", s.end - s.start), "-i", self.media.path.clone()]);
+                graph.push_str(&format!(
+                    "[{}:a:0]aresample=48000:async=1:first_pts=0,apad,atrim=end={:.6}[s{i}];",
+                    first_input + i,
+                    s.end - s.start
+                ));
+            }
         }
         (0..segments.len()).for_each(|i| graph.push_str(&format!("[s{i}]")));
         graph.push_str(&format!("concat=n={}:v=0:a=1[sound]", segments.len()));
-        Some((inputs, args!["-filter_complex", graph, "-map", "[sound]", "-c:a", "aac", "-b:a", "192k"]))
+        Some((inputs, graph))
+    }
+
+    /// A long graph does not fit on a Windows command line, so FFmpeg reads it from a file.
+    fn graph_file(&self, name: &str, graph: &str) -> Result<Vec<OsString>> {
+        let file = self.work.file(name);
+        fs::write(&file, graph)?;
+        Ok(args!["-/filter_complex", file])
     }
 
     fn whole(&mut self, job: &Job, segments: &[Segment], output: &Path) -> Result<()> {
@@ -396,22 +441,31 @@ impl Cut {
             filters.push(format!("scale={}:{}", video.width / 2 * 2, video.height / 2 * 2));
         }
         filters.push("scale=trunc(iw/2)*2:trunc(ih/2)*2,setsar=1".into());
-        for (i, s) in segments.iter().enumerate() {
-            let length = s.end - s.start;
-            list.extend(args!["-ss", format!("{:.6}", (s.start - 0.001).max(0.0)), "-i", self.media.path.clone()]);
-            graph.push_str(&format!("[{i}:V:0]trim=end={:.6},{}[v{i}];", length, filters.join(",")));
-        }
-        (0..segments.len()).for_each(|i| graph.push_str(&format!("[v{i}]")));
-        graph.push_str(&format!("concat=n={}:v=1:a=0[picture]", segments.len()));
-        let sound = self.exact_audio(segments.len(), segments);
-        if let Some((inputs, output_side)) = &sound {
+        let inputs = if segments.len() > SEPARATE_INPUTS {
+            let from = (first_start(segments) - 0.001).max(0.0);
+            list.extend(args!["-ss", format!("{from:.6}"), "-i", self.media.path.clone()]);
+            graph.push_str(&format!("[0:V:0]{}[clean];{}", filters.join(","), picture::keep("[clean]", segments, from, "[picture]")));
+            1
+        } else {
+            for (i, s) in segments.iter().enumerate() {
+                let length = s.end - s.start;
+                list.extend(args!["-ss", format!("{:.6}", (s.start - 0.001).max(0.0)), "-i", self.media.path.clone()]);
+                graph.push_str(&format!("[{i}:V:0]trim=end={:.6},{}[v{i}];", length, filters.join(",")));
+            }
+            (0..segments.len()).for_each(|i| graph.push_str(&format!("[v{i}]")));
+            graph.push_str(&format!("concat=n={}:v=1:a=0[picture]", segments.len()));
+            segments.len()
+        };
+        let sound = self.sound_graph(inputs, segments);
+        if let Some((inputs, sound_graph)) = &sound {
             list.extend(inputs.iter().cloned());
             graph.push(';');
-            graph.push_str(&output_side[1].to_string_lossy());
+            graph.push_str(sound_graph);
         }
-        list.extend(args!["-filter_complex", graph, "-map", "[picture]"]);
-        if let Some((_, output_side)) = sound {
-            list.extend(output_side.into_iter().skip(2));
+        list.extend(self.graph_file("whole.txt", &graph)?);
+        list.extend(args!["-map", "[picture]"]);
+        if sound.is_some() {
+            list.extend(SOUND_OUTPUT.iter().map(OsString::from));
         }
         list.extend(encoder.h264(21, (video.fps * 2.0).max(10.0) as u32));
         if video.variable_fps {

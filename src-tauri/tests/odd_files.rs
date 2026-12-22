@@ -160,7 +160,7 @@ fn a_second_sound_track_is_never_lost_in_silence() {
     let dir = out("odd-tracks");
     let source = make(&dir, "two tracks.mkv", &[&PICTURE[..], &["-f", "lavfi", "-i", "sine=d=12", "-map", "0:v", "-map", "1:a", "-map", "1:a",
         "-c:a:0", "aac", "-c:a:1", "pcm_s16le", "-preset", "ultrafast", "-g", "60"]].concat());
-    let request = |mode| CutRequest { path: source.clone(), segments: vec![Segment { start: 2.0, end: 7.0 }], mode, format: "mp4".into(), joined: false, output_dir: Some(dir.clone()) };
+    let request = |mode| CutRequest { path: source.clone(), segments: vec![Segment { start: 2.0, end: 7.0 }], mode, format: "mp4".into(), gif: Default::default(), joined: false, output_dir: Some(dir.clone()) };
     let fast = cut::run(&Job::quiet(), &request(Mode::Fast)).unwrap();
     assert_eq!(probe(&Job::quiet(), Path::new(&fast.files[0])).unwrap().sounds, ["aac", "aac"]);
     let precise = cut::run(&Job::quiet(), &request(Mode::Precise)).unwrap();

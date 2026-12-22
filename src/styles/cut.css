@@ -62,7 +62,7 @@
 .stage-tip {
   position: absolute;
   right: 16px;
-  top: 14px;
+  top: 50px;
   max-width: 55%;
   padding: 7px 12px;
   border-radius: 7px;
@@ -73,6 +73,35 @@
 }
 .stage-tip:empty {
   display: none;
+}
+.stage-frame {
+  position: absolute;
+  right: 16px;
+  top: 14px;
+  max-width: 60%;
+  display: flex;
+  gap: 8px;
+}
+.stage-frame button {
+  height: 28px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(16, 16, 24, 0.7);
+  color: var(--paper);
+  font-size: 12px;
+}
+.stage-frame button:hover:not(:disabled) {
+  background: #2c2850;
+}
+.stage-frame button:disabled {
+  color: var(--on-dark-muted);
+}
+.stage-frame .clip-text {
+  color: var(--lime);
 }
 .stage-key {
   right: 16px;
@@ -380,6 +409,26 @@
 .segment .length {
   font-size: 12px;
   color: var(--muted);
+}
+
+.segments-total {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.segments-total .icon-button:first-of-type {
+  margin-left: 8px;
+}
+.silence {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.silence strong {
+  font-weight: 600;
 }
 
 @media (max-width: 1240px) {

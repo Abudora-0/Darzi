@@ -77,7 +77,10 @@
   background: transparent;
   color: var(--muted);
 }
-.icon-button:hover {
+.icon-button:disabled {
+  opacity: 0.4;
+}
+.icon-button:hover:not(:disabled) {
   background: var(--mist-dark);
   color: var(--ink);
 }
@@ -250,6 +253,12 @@
 }
 .field::placeholder {
   color: var(--muted);
+}
+
+.size-field {
+  width: 84px;
+  flex: none;
+  text-align: center;
 }
 
 .panel {

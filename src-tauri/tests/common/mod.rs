@@ -34,7 +34,7 @@ pub fn ffmpeg(args: &[&str]) -> (Vec<u8>, String) {
 pub fn gray_frames(file: &Path, from: f64, count: usize) -> Vec<Vec<u8>> {
     let (data, _) = ffmpeg(&[
         "-v", "error", "-ss", &format!("{:.6}", (from - 0.001).max(0.0)), "-i", file.to_str().unwrap(), "-map", "0:v:0",
-        "-frames:v", &count.to_string(), "-vf", "scale=160:90,format=gray", "-f", "rawvideo", "-",
+        "-frames:v", &count.to_string(), "-vf", "scale=160:90,format=gray", "-fps_mode", "passthrough", "-f", "rawvideo", "-",
     ]);
     data.chunks(160 * 90).map(<[u8]>::to_vec).collect()
 }

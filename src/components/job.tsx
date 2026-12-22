@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, asFailure, startJob, type Failure, type Output, type Work } from "../lib/api";
 import { about } from "../lib/format";
 
-interface Running {
+export interface Running {
   value: number;
   message: string;
   started: number;

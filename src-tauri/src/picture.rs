@@ -2,6 +2,7 @@
 
 use serde::Deserialize;
 
+use crate::cut::Segment;
 use crate::probe::Video;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -27,6 +28,21 @@ pub fn clean(video: &Video) -> Vec<String> {
         ));
     }
     steps
+}
+
+/// Takes several parts out of one input and puts them behind each other. Input times count from `from`.
+/// The limits sit a millisecond before a frame, so rounding never moves one to the wrong side.
+pub fn keep(input: &str, segments: &[Segment], from: f64, output: &str) -> String {
+    let mut graph = format!("{input}split={}", segments.len());
+    (0..segments.len()).for_each(|i| graph.push_str(&format!("[all{i}]")));
+    for (i, s) in segments.iter().enumerate() {
+        let (start, end) = ((s.start - from - 0.001).max(0.0), s.end - from - 0.001);
+        graph.push_str(&format!(";[all{i}]trim=start={start:.6}:end={end:.6},setpts=PTS-STARTPTS[part{i}]"));
+    }
+    graph.push(';');
+    (0..segments.len()).for_each(|i| graph.push_str(&format!("[part{i}]")));
+    graph.push_str(&format!("concat=n={}:v=1:a=0{output}", segments.len()));
+    graph
 }
 
 fn even(value: f64) -> u32 {

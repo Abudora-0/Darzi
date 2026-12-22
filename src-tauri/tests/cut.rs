@@ -13,6 +13,7 @@ fn request(name: &str, dir: &std::path::Path, mode: Mode, segments: &[(f64, f64)
         segments: segments.iter().map(|&(start, end)| Segment { start, end }).collect(),
         mode,
         format: "mp4".into(),
+        gif: Default::default(),
         joined: false,
         output_dir: Some(dir.into()),
     }

@@ -8,25 +8,32 @@ Darzi (Urdu for tailor) is a Windows desktop app that cuts, joins, converts and 
 
 **Cut.** Mark one or more parts and export them as separate files or joined. Fast copies the stream, so each start moves back to the previous keyframe, and the real shift is shown before you export. Precise is frame-exact and re-encodes only the edges where that is reliable. Where it is not, the whole segment is re-encoded and the app says why. P plays only the kept parts before you export, and Ctrl+Z takes back any change to the marks.
 
+- **Skip silent parts** listens to the video and marks everything except the pauses.
+- **Save frame** (F) writes the picture on screen as a PNG at full size.
+- **GIF** is one of the output formats, for clips up to 2 minutes.
+- Undo and redo work for every mark, and the segments of a file are still there when you open it again.
+
 **Join.** Drop clips of any size, rate or format. Each one is marked Copy or Normalize with the reason. Shapes that do not match get bars, a blurred fill or a crop, with a live preview. Missing sound becomes silence, sideways phone clips are turned upright, HDR becomes SDR. Every joined file is checked, and if copying gave a bad result Darzi normalizes all clips and tries again.
 
 **Convert.** Reads what a file really is and offers only the outputs that work.
 
 | Kind | Formats |
 | --- | --- |
-| Video | MKV, MP4, MOV, AVI, WebM, remuxed without re-encoding when possible |
-| Small MP4 | H.264 up to 1080p, for sending a large video |
+| Video | MKV, MP4, MOV, AVI, WebM, remuxed without re-encoding when possible, and GIF up to 2 minutes |
+| Video, Small MP4 | H.264 up to 1080p, for sending a large video |
+| Video, Fit size | An MP4 that stays under 10, 16, 25, 50 or any other number of MB |
+| Video and audio, Adjust | Turn, half to four times the speed, evened out or muted sound |
 | Audio | MP3, WAV, FLAC, M4A, also pulled out of video |
 | Images | PNG, JPG, WebP, BMP, TIFF, ICO with several sizes in one file |
 | Office | Word, Excel and PowerPoint to PDF, through the Office you have installed |
 | PDF | Merge, split, pages to images, images to PDF |
 
-**Record.** A display, a window or a region, with system sound and microphone as separate switches. Instant replay keeps the last 30 seconds and is off until you turn it on. Markers become chapters and show up on the Cut timeline.
+**Record.** A display, a window or a region, with system sound and microphone as separate switches. Instant replay keeps the last 15 seconds to 2 minutes and is off until you turn it on. Markers become chapters and show up on the Cut timeline.
 
 | Default hotkey | Does |
 | --- | --- |
 | F9 | Start or stop recording |
-| F10 | Save the last 30 seconds, while instant replay is on |
+| F10 | Save the last moments, while instant replay is on |
 | F11 | Drop a marker, while recording |
 
 A short tone tells you a hotkey worked while a game or another program is in front. It can be turned off.

@@ -59,6 +59,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               ["I, O", "Set in, set out"],
               ["S", "Split at the playhead"],
               ["P", "Play only the kept parts"],
+              ["F", "Save the frame on screen as a PNG"],
               ["Left, Right", "One frame"],
               ["Shift + Left, Right", "One keyframe"],
               ["Home, End", "First and last frame"],

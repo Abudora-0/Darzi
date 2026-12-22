@@ -25,6 +25,12 @@ const QUALITIES = [
   { value: "balanced" as const, label: "Balanced" },
   { value: "high" as const, label: "High" },
 ];
+const REPLAYS = [
+  { value: 15, label: "15 s" },
+  { value: 30, label: "30 s" },
+  { value: 60, label: "1 min" },
+  { value: 120, label: "2 min" },
+];
 const IDLE: RecordStatus = { phase: "idle", replay: false, seconds: 0, bytes: 0, markers: 0, warning: null };
 const time = (seconds: number) => clock(Math.floor(seconds)).slice(0, 8);
 const fileName = (path: string) => path.split("\\").pop() ?? path;
@@ -150,6 +156,7 @@ export function Record({ active, setChip }: ScreenProps) {
   const sourceName =
     source.kind === "region" ? "Region" : source.kind === "window" ? source.title : (displays.find((d) => d.id === source.id) ?? main)?.name ?? "Display";
   const locked = busy || status.replay;
+  const span = record.replaySeconds < 60 ? `${record.replaySeconds} seconds` : record.replaySeconds === 60 ? "minute" : `${record.replaySeconds / 60} minutes`;
   const encoder = system?.encoders.find((e) => e.id === record.encoder) ?? system?.encoders[0];
 
   return (
@@ -265,7 +272,7 @@ export function Record({ active, setChip }: ScreenProps) {
           <Replay />
           <div>
             <strong>Instant replay is {status.replay ? "on" : "off"}</strong>
-            <span>{status.replay ? `Darzi keeps the last 30 seconds. Press ${hotkeys.replay} after the moment and it is saved.` : "Turn it on and Darzi keeps the last 30 seconds, ready to save."}</span>
+            <span>{status.replay ? `Darzi keeps the last ${span}. Press ${hotkeys.replay} after the moment and it is saved.` : `Turn it on and Darzi keeps the last ${span}, ready to save.`}</span>
           </div>
           {status.replay && (
             <button type="button" className="button small" onClick={() => api.saveReplay()}>
@@ -330,6 +337,10 @@ export function Record({ active, setChip }: ScreenProps) {
               {shelf?.megabytesPerMinute ? `Up to about ${Math.round(shelf.megabytesPerMinute)} MB per minute. ` : ""}
               Light keeps games running smoothly on a modest laptop.
             </span>
+          </div>
+          <div className="stack">
+            <span className="label">Instant replay keeps</span>
+            <Segmented label="Instant replay keeps" value={record.replaySeconds} options={REPLAYS} disabled={locked} onChange={(replaySeconds) => setRecord({ replaySeconds })} />
           </div>
           <div className="stack">
             <button type="button" className="button" disabled={testing || locked} onClick={test}>

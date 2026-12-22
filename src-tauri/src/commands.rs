@@ -9,12 +9,14 @@ use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::convert::{self, CombineRequest, ConvertRequest, FileInfo};
 use crate::cut::{self, CutRequest, Mode, Output, Plan, Segment};
+use crate::extract::{self, FrameRequest};
 use crate::ffmpeg;
-use crate::job::{Failure, Job, Jobs, Result, is_preview};
+use crate::job::{Failure, Job, Jobs, Result, Workspace, is_preview};
 use crate::join::{self, JoinRequest, Target, Verdict};
 use crate::preview::{self, Waveform};
 use crate::probe::{probe, Frames, Media};
 use crate::settings::Settings;
+use crate::silence;
 use crate::studio;
 use crate::system;
 
@@ -193,6 +195,7 @@ enum Work {
     Join(JoinRequest),
     Convert(ConvertRequest),
     Combine(CombineRequest),
+    Frame(FrameRequest),
     /// `encode` asks for a small copy, for a file the webview could not play.
     Preview { path: PathBuf, encode: bool },
 }
@@ -237,24 +240,44 @@ fn finish_on_taskbar(app: &AppHandle, cancelled: bool) {
 
 #[tauri::command]
 async fn run_job(app: AppHandle, id: String, work: Work) -> Result<Output> {
+    let handle = app.clone();
+    tracked(app, id, move |job| match work {
+        Work::Cut(request) => cut::run(job, &request),
+        Work::Join(request) => join::run(job, &request),
+        Work::Convert(request) => convert::run(job, &request),
+        Work::Combine(request) => convert::combine(job, &request),
+        Work::Frame(request) => {
+            let clip = load_clip(&handle, &request.path)?;
+            extract::frame(job, &clip.0, &clip.1, &request)
+        }
+        Work::Preview { path, encode } => {
+            let media = probe(job, &path)?;
+            preview::playable(job, &cache_dir(&handle), &media, encode)
+                .map(|file| Output { files: vec![file.to_string_lossy().into_owned()], notes: Vec::new() })
+        }
+    })
+    .await
+}
+
+/// The parts of a video that are not silent.
+#[tauri::command]
+async fn find_sound(app: AppHandle, id: String, path: PathBuf, below: f64, gap: f64) -> Result<Vec<Segment>> {
+    let handle = app.clone();
+    tracked(app, id, move |job| {
+        let clip = load_clip(&handle, &path)?;
+        silence::find(job, &clip.0, below, gap, &Workspace::beside(&cache_dir(&handle))?)
+    })
+    .await
+}
+
+/// Runs work that reports progress, can be cancelled and explains a failure.
+async fn tracked<T: Send + 'static>(app: AppHandle, id: String, work: impl FnOnce(&Job) -> Result<T> + Send + 'static) -> Result<T> {
     let job = tracked_job(&app, id.clone());
     app.state::<App>().jobs.add(job.clone());
-    let handle = app.clone();
     let result = blocking(move || {
         let _awake = system::Awake::system();
-        let result = match work {
-            Work::Cut(request) => cut::run(&job, &request),
-            Work::Join(request) => join::run(&job, &request),
-            Work::Convert(request) => convert::run(&job, &request),
-            Work::Combine(request) => convert::combine(&job, &request),
-            Work::Preview { path, encode } => {
-                let media = probe(&job, &path)?;
-                preview::playable(&job, &cache_dir(&handle), &media, encode)
-                    .map(|file| Output { files: vec![file.to_string_lossy().into_owned()], notes: Vec::new() })
-            }
-        };
         // The full job log says more than the last FFmpeg message.
-        result.map_err(|mut e| {
+        work(&job).map_err(|mut e| {
             if !e.cancelled {
                 e.log = format!("Darzi {}\n{}\n\n{}\n{}", env!("CARGO_PKG_VERSION"), e.message, e.log, job.log());
             }
@@ -368,7 +391,7 @@ pub fn start() {
         })
         .invoke_handler(tauri::generate_handler![
             system_info, open_clip, probe_media, cut_plan, join_verdicts, detect_file, thumbnail, still_frame, waveform,
-            run_job, cancel_job, has_jobs, get_settings, save_settings, reveal, open_file, free_space,
+            run_job, find_sound, cancel_job, has_jobs, get_settings, save_settings, reveal, open_file, free_space,
             studio::record_sources, studio::source_preview, studio::record_toggle, studio::set_replay, studio::save_replay,
             studio::add_marker, studio::record_status, studio::record_shelf, studio::test_capture, studio::watch_levels,
             studio::pause_hotkeys, studio::pick_region, studio::region_picked

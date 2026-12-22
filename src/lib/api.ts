@@ -81,6 +81,22 @@ export interface ConvertOptions {
   iconSizes: number[];
   pages: string;
   dpi: number;
+  gif: GifOptions;
+  /** Limit for "Fit size". */
+  megabytes: number;
+  adjust: Adjust;
+}
+
+export interface GifOptions {
+  width: number;
+  fps: number;
+}
+
+export interface Adjust {
+  /** Degrees to the right. */
+  turn: number;
+  speed: number;
+  sound: "keep" | "even" | "mute";
 }
 
 export interface RecordSettings {
@@ -91,6 +107,7 @@ export interface RecordSettings {
   systemSound: boolean;
   microphone: boolean;
   cues: boolean;
+  replaySeconds: number;
 }
 
 export type Source =
@@ -168,10 +185,11 @@ export interface Failure {
 }
 
 export type Work =
-  | { kind: "cut"; path: string; segments: Segment[]; mode: CutMode; format: string; joined: boolean; outputDir: string | null }
+  | { kind: "cut"; path: string; segments: Segment[]; mode: CutMode; format: string; gif: GifOptions; joined: boolean; outputDir: string | null }
   | { kind: "join"; paths: string[]; target: Target; format: string; name: string; outputDir: string | null }
   | { kind: "convert"; path: string; to: string; options: ConvertOptions; outputDir: string | null }
   | { kind: "combine"; paths: string[]; background: string; outputDir: string | null }
+  | { kind: "frame"; path: string; time: number; outputDir: string | null }
   | { kind: "preview"; path: string; encode: boolean };
 
 export const api = {
@@ -214,15 +232,23 @@ export function on<T>(event: string, handle: (payload: T) => void) {
 
 let count = 0;
 
+type OnProgress = (value: number, message: string) => void;
+
 /** Starts a job. `done` rejects with a Failure. */
-export function startJob(work: Work, onProgress: (value: number, message: string) => void) {
-  const id = `${work.kind}-${Date.now()}-${count++}`;
+export const startJob = (work: Work, onProgress: OnProgress) => track(work.kind, (id) => invoke<Output>("run_job", { id, work }), onProgress);
+
+/** Finds the parts of a video that are not silent. */
+export const startListening = (path: string, below: number, gap: number, onProgress: OnProgress) =>
+  track("listen", (id) => invoke<Segment[]>("find_sound", { id, path, below, gap }), onProgress);
+
+function track<T>(kind: string, start: (id: string) => Promise<T>, onProgress: OnProgress) {
+  const id = `${kind}-${Date.now()}-${count++}`;
   const run = async () => {
     const stop = await listen<{ id: string; value: number; message: string }>("progress", ({ payload }) => {
       if (payload.id === id) onProgress(payload.value, payload.message);
     });
     try {
-      return await invoke<Output>("run_job", { id, work });
+      return await start(id);
     } finally {
       stop();
     }

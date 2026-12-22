@@ -4,6 +4,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { CommitField, Segmented } from "../components/controls";
 import { Alert, Arrow, Cross } from "../components/icons";
 import { FailureCard } from "../components/job";
+import { AdjustFields, changesNothing, GifFields, SizeField } from "../components/options";
 import { api, asFailure, startJob, type ConvertOptions, type Failure, type FileInfo, type Kind } from "../lib/api";
 import { useShared, type ScreenProps } from "../lib/shared";
 
@@ -25,7 +26,7 @@ interface Item {
 
 const ICON_SIZES = [16, 24, 32, 48, 64, 128, 256];
 const GROUPS: { name: string; types: string; text: string; kinds: Kind[]; extensions: string[] }[] = [
-  { name: "Video", types: "MKV MP4 MOV AVI WebM", text: "Remux when possible, instant", kinds: ["video"], extensions: ["mkv", "mp4", "mov", "avi", "webm", "m4v", "ts", "mts", "flv", "wmv", "mpg", "3gp"] },
+  { name: "Video", types: "MKV MP4 MOV AVI WebM GIF", text: "Also shrinks, turns and changes speed", kinds: ["video"], extensions: ["mkv", "mp4", "mov", "avi", "webm", "m4v", "ts", "mts", "flv", "wmv", "mpg", "3gp", "gif"] },
   { name: "Audio", types: "MP3 WAV FLAC M4A", text: "Also pulls audio out of video", kinds: ["audio"], extensions: ["mp3", "wav", "flac", "m4a", "aac", "ogg", "opus", "wma"] },
   { name: "Images", types: "PNG JPG WebP BMP TIFF ICO", text: "PNG to multi-size ICO", kinds: ["image"], extensions: ["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff", "ico"] },
   { name: "Office to PDF", types: "DOCX PPTX XLSX", text: "Uses your installed Office", kinds: ["word", "excel", "powerpoint"], extensions: ["docx", "doc", "rtf", "pptx", "ppt", "xlsx", "xls"] },
@@ -62,7 +63,15 @@ export function Convert({ incoming, setChip }: ScreenProps) {
         const info = await api.detect(path);
         if (!info.choices.length) throw { message: `${info.name} is not a file Darzi can convert.`, log: "", cancelled: false };
         const id = nextId++;
-        const options = { background: "#FFFFFF", iconSizes: ICON_SIZES, pages: "", dpi: 150 };
+        const options: ConvertOptions = {
+          background: "#FFFFFF",
+          iconSizes: ICON_SIZES,
+          pages: "",
+          dpi: 150,
+          gif: { width: 480, fps: 15 },
+          megabytes: 10,
+          adjust: { turn: 0, speed: 1, sound: "keep" },
+        };
         setItems((old) => [...old, { id, info, to: firstChoice(info), options, state: "waiting", value: 0, message: "", seconds: 0, files: [], notes: [], failure: null }]);
         setSelected((old) => old ?? id);
       } catch (error) {
@@ -241,7 +250,7 @@ export function Convert({ incoming, setChip }: ScreenProps) {
             combine={combinable.length > 1 ? combinable.length : 0}
             combining={combining}
             onCombine={combine}
-            onChange={(change) => patch(current.id, { ...change, state: "waiting", value: 0, failure: null })}
+            onChange={(change) => patch(current.id, { ...change, state: "waiting", value: 0, notes: [], failure: null })}
             onConvert={() => convertAll([current.id])}
             onSend={(tab) => send(tab, current.files)}
           />
@@ -313,7 +322,9 @@ function Details(props: {
   const setOption = (change: Partial<ConvertOptions>) => onChange({ options: { ...options, ...change } });
   const needsColor = info.transparent && (to === "jpg" || to === "pdf");
   const badColor = needsColor && !/^#[0-9a-f]{6}$/i.test(options.background);
-  const action = to === "split" ? "Split the PDF" : to === "images" ? "Save pages as images" : `Convert to ${choice.label}`;
+  const actions: Record<string, string> = { split: "Split the PDF", images: "Save pages as images", fit: `Make it fit in ${options.megabytes} MB`, adjust: "Save with these changes" };
+  const action = actions[to] ?? `Convert to ${choice.label}`;
+  const madeVideo = info.kind === "video" && ["mp4", "small", "mkv", "mov", "avi", "webm", "fit", "adjust"].includes(to);
   return (
     <>
       <div className="side-body">
@@ -352,6 +363,9 @@ function Details(props: {
             <span className="hint">{badColor ? "Write the color like #FFFFFF." : `${to.toUpperCase()} cannot be see-through, so this color goes behind the picture.`}</span>
           </div>
         )}
+        {to === "gif" && <GifFields value={options.gif} disabled={busy} onChange={(gif) => setOption({ gif })} />}
+        {to === "fit" && <SizeField value={options.megabytes} disabled={busy} onChange={(megabytes) => setOption({ megabytes })} />}
+        {to === "adjust" && <AdjustFields value={options.adjust} video={info.kind === "video"} disabled={busy} onChange={(adjust) => setOption({ adjust })} />}
         {to === "split" && (
           <div className="stack">
             <span className="label">Pages</span>
@@ -386,7 +400,7 @@ function Details(props: {
             <button type="button" className="button grow" onClick={() => api.reveal(item.files[0])}>
               Show in folder
             </button>
-            {["mp4", "small", "mkv", "mov", "avi", "webm"].includes(to) && (
+            {madeVideo && (
               <>
                 <button type="button" className="button" onClick={() => onSend("cut")}>
                   Cut
@@ -403,7 +417,7 @@ function Details(props: {
             {combining !== null ? `Combining ${Math.round(combining * 100)}%` : info.kind === "pdf" ? `Merge ${combine} PDFs into one` : `Put ${combine} images in one PDF`}
           </button>
         )}
-        <button type="button" className="button primary" disabled={busy || badColor || (to === "ico" && !options.iconSizes.length)} onClick={onConvert}>
+        <button type="button" className="button primary" disabled={busy || badColor || (to === "ico" && !options.iconSizes.length) || (to === "adjust" && changesNothing(options.adjust))} onClick={onConvert}>
           {item.state === "done" ? "Convert again" : action}
         </button>
       </div>

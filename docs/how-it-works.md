@@ -24,11 +24,23 @@ At start Darzi runs a short real encode with each hardware encoder. The order is
 
 Fast copies packets from the keyframe at or before the mark. Precise encodes the frames before the first keyframe and after the last one, copies the middle, and stitches the parts on an exact frame grid. This is used for H.264 sources with a constant frame rate, where it is reliable. For other codecs, variable frame rates and interlaced video the whole segment is encoded, and the note beside the segments gives the reason.
 
+With more than 8 segments the source is opened once instead of once per segment, and the filter graph goes to FFmpeg in a file, because a long one does not fit on a Windows command line.
+
+Skip silent parts measures loudness in slices of 20 ms against the loud parts of the same video, so quiet recordings work too. Each kept part gets 0.12 s of room on both sides. It turns on Precise mode, because a fast cut starts at the keyframe before the mark and would bring the pause back.
+
+A GIF is made in two passes, one to choose 256 colors and one to draw. A single pass would keep every frame in memory.
+
 A file the built-in player cannot show gets a small cached preview. It is copied if the player accepts the codec and encoded if not. Exports always read the original.
 
 ## Join
 
 A clip is copied only if codec, parameters, size, rate, pixel format and rotation match the target. All others are normalized. Sound from every clip is cut to the exact length of its picture and encoded once as one track, so it cannot drift from clip to clip.
+
+## Fit size and Adjust
+
+Fit size works out how many bits the limit leaves, picks the largest picture those bits are enough for, and encodes in two passes with x264. Hardware encoders miss a wanted size by too much. The result is measured, and encoded again with fewer bits if it is over the limit.
+
+Adjust makes all its changes in one encode. When only the sound changes, the picture is copied.
 
 ## Office
 

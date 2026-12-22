@@ -1,6 +1,13 @@
 # Progress
 
-Version 1.1.0, 23 December 2026. Installer: `src-tauri/target/release/bundle/nsis/Darzi_1.1.0_x64-setup.exe` (179 MB).
+Version 1.2.0, 23 December 2026. Installer: `src-tauri/target/release/bundle/nsis/Darzi_1.2.0_x64-setup.exe`.
+
+## New in 1.2.0
+
+- Cut: skip silent parts, save the frame on screen as PNG, GIF export, undo and redo buttons, segments remembered per file.
+- Convert: Fit size, Adjust (turn, speed, sound), GIF.
+- Record: replay length of 15 s, 30 s, 1 min or 2 min.
+- Cuts with more than 8 segments open the source once. 200 segments in one export work.
 
 ## New in 1.1.0
 
@@ -18,8 +25,9 @@ Version 1.1.0, 23 December 2026. Installer: `src-tauri/target/release/bundle/nsi
 | Join | 3 of 3 pass |
 | Convert, images, PDF, Office, cut-off recordings | 8 of 8 pass |
 | Odd files: false frame rates, late sound, protected PDFs, VP8, Small MP4 | 9 of 9 pass |
-| Record, replay, speed test, missing source | 4 of 4 pass |
-| Sound buffer, safe names, never replacing a file | 3 of 3 pass |
+| Frames, GIF, silence, many segments, Fit size, Adjust | 9 of 9 pass |
+| Record, replay and its length, speed test, missing source | 5 of 5 pass |
+| Sound buffer, safe names, never replacing a file, silence levels, picture sizes | 9 of 9 pass |
 
 ## Checked in the installed 1.1.0
 
@@ -49,6 +57,8 @@ Killing the app during a recording and closing a recorded window were checked in
 
 ## Not tested
 
+- Skip silent parts on a real talk with room noise, only on generated clips.
+- Saving a replay of 1 or 2 minutes. A 10 s one is tested.
 - Microphone recording. The code path is the same as for system sound, but no microphone was recorded.
 - Recording a real game, two displays, other graphics cards, and a PC without Office.
 - Recordings longer than about half a minute.
