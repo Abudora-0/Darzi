@@ -1,4 +1,38 @@
-# Darzi
+<p align="center">
+  <img src="src-tauri/icons/128x128.png" width="104" alt="Darzi logo: a circle cut in two halves on a dark square">
+</p>
+
+<h1 align="center">Darzi</h1>
+
+<p align="center">Cut, join, convert and record video on your own PC.</p>
+
+<p align="center">
+  <a href="https://darzi-sand.vercel.app">Website</a> |
+  <a href="https://darzi-sand.vercel.app/docs">Docs</a> |
+  <a href="#build-it-yourself">Build it yourself</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-1.2.2-3730eb" alt="Version 1.2.2">
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-17142e" alt="Windows 10 and 11">
+  <img src="https://img.shields.io/badge/Tauri-2-24c8db?logo=tauri&logoColor=white" alt="Tauri 2">
+  <img src="https://img.shields.io/badge/Rust-engine-b7410e?logo=rust&logoColor=white" alt="Rust engine">
+  <img src="https://img.shields.io/badge/React-interface-149eca?logo=react&logoColor=white" alt="React interface">
+  <img src="https://img.shields.io/badge/FFmpeg-bundled-1f7a45?logo=ffmpeg&logoColor=white" alt="FFmpeg bundled">
+  <img src="https://img.shields.io/badge/works-offline-17142e" alt="Works offline">
+  <img src="https://img.shields.io/badge/license-MIT-3730eb" alt="MIT license">
+</p>
+
+<p align="center">
+  <b>English</b> |
+  <a href="docs/i18n/README.ur.md">اردو</a> |
+  <a href="docs/i18n/README.hi.md">हिन्दी</a> |
+  <a href="docs/i18n/README.es.md">Español</a> |
+  <a href="docs/i18n/README.zh-CN.md">简体中文</a> |
+  <a href="docs/i18n/README.ar.md">العربية</a> |
+  <a href="docs/i18n/README.fr.md">Français</a> |
+  <a href="docs/i18n/README.pt-BR.md">Português</a>
+</p>
 
 Darzi (Urdu for tailor) is a Windows desktop app that cuts, joins, converts and records video. Everything runs on your PC: no account, no uploads, no tracking. Original files are never changed.
 
@@ -6,16 +40,22 @@ Darzi (Urdu for tailor) is a Windows desktop app that cuts, joins, converts and 
 
 ## What it does
 
-**Cut.** Mark one or more parts and export them as separate files or joined. Fast copies the stream, so each start moves back to the previous keyframe, and the real shift is shown before you export. Precise is frame-exact and re-encodes only the edges where that is reliable. Where it is not, the whole segment is re-encoded and the app says why. P plays only the kept parts before you export, and Ctrl+Z takes back any change to the marks.
+### Cut
 
-- **Skip silent parts** listens to the video and marks everything except the pauses.
-- **Save frame** (F) writes the picture on screen as a PNG at full size.
-- **GIF** is one of the output formats, for clips up to 2 minutes.
+Mark one or more parts and export them as separate files or joined. Fast copies the stream, so each start moves back to the previous keyframe, and the real shift is shown before you export. Precise is frame-exact and re-encodes only the edges where that is reliable. Where it is not, the whole segment is re-encoded and the app says why. P plays only the kept parts before you export, and Ctrl+Z takes back any change to the marks.
+
+- Skip silent parts listens to the video and marks everything except the pauses.
+- Save frame (F) writes the picture on screen as a PNG at full size.
+- GIF is one of the output formats, for clips up to 2 minutes.
 - Undo and redo work for every mark, and the segments of a file are still there when you open it again.
 
-**Join.** Drop clips of any size, rate or format. Each one is marked Copy or Normalize with the reason. Shapes that do not match get bars, a blurred fill or a crop, with a live preview. Missing sound becomes silence, sideways phone clips are turned upright, HDR becomes SDR. Every joined file is checked, and if copying gave a bad result Darzi normalizes all clips and tries again.
+### Join
 
-**Convert.** Reads what a file really is and offers only the outputs that work.
+Drop clips of any size, rate or format. Each one is marked Copy or Normalize with the reason. Shapes that do not match get bars, a blurred fill or a crop, with a live preview. Missing sound becomes silence, sideways phone clips are turned upright, HDR becomes SDR. Every joined file is checked, and if copying gave a bad result Darzi normalizes all clips and tries again.
+
+### Convert
+
+Reads what a file really is and offers only the outputs that work.
 
 | Kind | Formats |
 | --- | --- |
@@ -28,7 +68,9 @@ Darzi (Urdu for tailor) is a Windows desktop app that cuts, joins, converts and 
 | Office | Word, Excel and PowerPoint to PDF, through the Office you have installed |
 | PDF | Merge, split, pages to images, images to PDF |
 
-**Record.** A display, a window or a region, with system sound and microphone as separate switches. Instant replay keeps the last 15 seconds to 2 minutes and is off until you turn it on. Markers become chapters and show up on the Cut timeline.
+### Record
+
+A display, a window or a region, with system sound and microphone as separate switches. Instant replay keeps the last 15 seconds to 2 minutes and is off until you turn it on. Markers become chapters and show up on the Cut timeline.
 
 | Default hotkey | Does |
 | --- | --- |
@@ -39,6 +81,18 @@ Darzi (Urdu for tailor) is a Windows desktop app that cuts, joins, converts and 
 A short tone tells you a hotkey worked while a game or another program is in front. It can be turned off.
 
 No game injection: recording uses the Windows display capture only. If a game records as black, set it to borderless windowed.
+
+## How it works
+
+The window is drawn with React. The work is done in Rust, which starts FFmpeg and ffprobe as separate programs.
+
+1. ffprobe reads what a file really is, so Darzi can offer only the actions that will work on it.
+2. At start, Darzi tries each hardware encoder with a short real encode. It prefers Intel Quick Sync, then any other that passed, then x264 on the processor.
+3. Each job writes to a temporary folder beside the destination. The result is checked and only then renamed into place, so your originals and any older files stay as they are.
+4. Cancel stops FFmpeg and removes the temporary folder. If Darzi closes or crashes, Windows ends every program it started.
+5. A recording goes to disk about once a second as MKV and becomes an MP4 when you stop. After a crash, the MKV is still there.
+
+[docs/how-it-works.md](docs/how-it-works.md) goes through each engine and its limits.
 
 ## Install
 
@@ -73,9 +127,14 @@ cargo test --manifest-path src-tauri/Cargo.toml -- --test-threads=1
 
 The tests make real files with FFmpeg and measure the results. The Office tests need Office. The recorder tests capture your screen for a few seconds.
 
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to send one, and the [code of conduct](CODE_OF_CONDUCT.md) applies to everyone taking part. Please report security problems the way [SECURITY.md](SECURITY.md) describes.
+
 ## More
 
-- [How it works](docs/how-it-works.md): the design of each engine and its limits
 - [Progress and test results](PROGRESS.md)
 
-FFmpeg is a separate program under its own license. The build used here is GPL, so follow the GPL terms if you ever pass the installer on.
+## License
+
+Darzi's own code is released under the [MIT License](LICENSE). FFmpeg is a separate program under its own license. The build used here is GPL, so follow the GPL terms if you ever pass the installer on.
