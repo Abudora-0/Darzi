@@ -85,6 +85,10 @@ No game injection: recording uses the Windows display capture only. If a game re
 
 ## How it works
 
+<p align="center">
+  <img src="docs/images/how-it-works.svg" alt="Darzi reads the file with ffprobe, tests each encoder, writes the cut to a temporary folder, checks it and only then gives it its name.">
+</p>
+
 The window is drawn with React. The work is done in Rust, which starts FFmpeg and ffprobe as separate programs.
 
 1. ffprobe reads what a file really is, so Darzi can offer only the actions that will work on it.

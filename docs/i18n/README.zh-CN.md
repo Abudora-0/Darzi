@@ -40,6 +40,10 @@ Darzi 在乌尔都语中是“裁缝”的意思。它离线运行，不需要�
 
 ## 工作原理
 
+<p align="center">
+  <img src="../../docs/images/how-it-works.svg" alt="Darzi: 工作原理">
+</p>
+
 1. Darzi 读取文件，只提供对它有效的选项。
 2. FFmpeg 在临时文件夹中完成工作。
 3. 结果通过检查后才会得到正式名称，因此不会覆盖任何文件。

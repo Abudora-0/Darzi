@@ -40,6 +40,10 @@ Darzi veut dire tailleur en ourdou. L'application marche hors ligne, sans compte
 
 ## Comment ça marche
 
+<p align="center">
+  <img src="../../docs/images/how-it-works.svg" alt="Darzi: Comment ça marche">
+</p>
+
 1. Darzi lit le fichier et ne propose que ce qui fonctionnera.
 2. FFmpeg fait le travail dans un dossier temporaire.
 3. Le résultat est vérifié avant de recevoir son nom, donc rien n'est écrasé.

@@ -40,6 +40,10 @@ Darzi significa sastre en urdu. Funciona sin conexión, no pide cuenta y nunca m
 
 ## Cómo funciona
 
+<p align="center">
+  <img src="../../docs/images/how-it-works.svg" alt="Darzi: Cómo funciona">
+</p>
+
 1. Darzi lee el archivo y solo ofrece lo que va a funcionar con él.
 2. FFmpeg hace el trabajo en una carpeta temporal.
 3. El resultado se comprueba antes de recibir su nombre, así que no se sobrescribe nada.
