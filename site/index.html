@@ -63,12 +63,12 @@
 
           <figure class="shot">
             <img
-              src="shots/cut.webp"
+              src="shots/cut.webp?v=1.2.0"
               width="2040"
               height="1290"
-              alt="The Cut tab: a video preview above a timeline with two kept segments in lime, and a panel for choosing Fast or Precise."
+              alt="The Cut tab after finding the silent parts: a video preview, a timeline with the four parts that have sound marked in lime, and the list of segments with undo and redo."
             />
-            <figcaption><a href="shots/cut.webp">Open the Cut screenshot full size</a></figcaption>
+            <figcaption><a href="shots/cut.webp?v=1.2.0">Open the Cut screenshot full size</a></figcaption>
           </figure>
 
           <div class="modes">
@@ -117,6 +117,24 @@
               <li class="k-keyframe">Keyframe</li>
               <li class="k-mark">Your mark</li>
             </ul>
+          </div>
+
+          <div class="extras">
+            <div>
+              <h3>Skip the silence</h3>
+              <p>
+                Darzi listens to the video and marks everything except the pauses. You choose how long a pause has to be,
+                and undo brings your own marks back.
+              </p>
+            </div>
+            <div>
+              <h3>Save a frame</h3>
+              <p>Press F and the picture on screen becomes a PNG at the full size of the video.</p>
+            </div>
+            <div>
+              <h3>Make a GIF</h3>
+              <p>Export the kept parts as a GIF, up to 2 minutes long, and set its width and frame rate.</p>
+            </div>
           </div>
         </div>
       </section>
@@ -170,8 +188,18 @@
           <dl class="formats">
             <div>
               <dt>Video</dt>
-              <dd class="types">MP4 MKV MOV AVI WebM</dd>
+              <dd class="types">MP4 MKV MOV AVI WebM GIF</dd>
               <dd>If the new format can hold the streams as they are, they are moved across untouched.</dd>
+            </div>
+            <div>
+              <dt>Fit a size</dt>
+              <dd class="types">10 16 25 50 MB</dd>
+              <dd>Makes an MP4 that stays under the limit of a mail or chat app. You can also type your own number.</dd>
+            </div>
+            <div>
+              <dt>Adjust</dt>
+              <dd class="types">Turn Speed Sound</dd>
+              <dd>Turn a video, play it at half to four times the speed, and even out or mute its sound.</dd>
             </div>
             <div>
               <dt>Audio</dt>
@@ -197,13 +225,13 @@
 
           <figure class="shot">
             <img
-              src="shots/convert.webp"
+              src="shots/convert.webp?v=1.2.0"
               width="2040"
               height="1290"
               loading="lazy"
-              alt="The Convert tab: a queue with a PNG becoming ICO, an MKV becoming MP4 and a Word file becoming PDF, with icon sizes to choose from."
+              alt="The Convert tab: a queue with a video that has to fit a size, an MKV becoming MP4, a PNG becoming ICO and a Word file becoming PDF, with size limits to choose from."
             />
-            <figcaption><a href="shots/convert.webp">Open the Convert screenshot full size</a></figcaption>
+            <figcaption><a href="shots/convert.webp?v=1.2.0">Open the Convert screenshot full size</a></figcaption>
           </figure>
         </div>
       </section>
@@ -227,13 +255,13 @@
             </div>
             <figure class="shot">
               <img
-                src="shots/record.webp"
+                src="shots/record.webp?v=1.2.0"
                 width="2040"
                 height="1290"
                 loading="lazy"
-                alt="The Record tab during a window recording: the live preview, the stop button, audio switches, instant replay and the hotkeys."
+                alt="The Record tab with a window chosen: the live preview, the record button, audio switches, how much instant replay keeps, and the hotkeys."
               />
-              <figcaption><a href="shots/record.webp">Open the Record screenshot full size</a></figcaption>
+              <figcaption><a href="shots/record.webp?v=1.2.0">Open the Record screenshot full size</a></figcaption>
             </figure>
           </div>
 
@@ -244,7 +272,7 @@
             </div>
             <div>
               <dt><kbd>F10</kbd> Save replay</dt>
-              <dd>With instant replay on, Darzi keeps the last 30 seconds. Press the key after the moment to save it.</dd>
+              <dd>With instant replay on, Darzi keeps the last 15 seconds to 2 minutes. Press the key after the moment to save it.</dd>
             </div>
             <div>
               <dt><kbd>F11</kbd> Drop a marker</dt>

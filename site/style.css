@@ -354,6 +354,15 @@ section {
   background: var(--ultramarine);
 }
 
+.extras {
+  display: grid;
+  gap: 32px clamp(32px, 4vw, 64px);
+  margin-top: clamp(40px, 5vw, 72px);
+}
+.extras h3 + p {
+  margin-top: 8px;
+}
+
 /* Join */
 
 .join {
@@ -495,6 +504,7 @@ footer .wrap {
   .legend {
     grid-column: 1 / -1;
   }
+  .extras,
   .keys {
     grid-template-columns: repeat(3, 1fr);
   }
