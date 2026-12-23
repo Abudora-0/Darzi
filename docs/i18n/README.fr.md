@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="https://darzi-sand.vercel.app">Site web</a> |
+  <a href="https://darzi-sand.vercel.app/download">Télécharger</a> |
   <a href="https://darzi-sand.vercel.app/docs">Guide</a>
 </p>
 
@@ -45,7 +46,7 @@ Darzi veut dire tailleur en ourdou. L'application marche hors ligne, sans compte
 
 ## Installation
 
-Il n'y a pas encore de téléchargement public. Vous pouvez compiler le code source.
+[Téléchargez l'installateur et ouvrez-le](https://darzi-sand.vercel.app/download). Le fichier n'est pas signé, donc Windows SmartScreen peut vous avertir la première fois. Choisissez **Informations complémentaires**, puis **Exécuter quand même**.
 
 ## En savoir plus
 

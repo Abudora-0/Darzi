@@ -1,6 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/download", "destination": "https://github.com/Abudora-0/Darzi/releases/download/v1.2.2/Darzi_1.2.2_x64-setup.exe", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/(.*)",

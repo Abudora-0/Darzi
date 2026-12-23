@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="https://darzi-sand.vercel.app">Website</a> |
+  <a href="https://darzi-sand.vercel.app/download">Download for Windows</a> |
   <a href="https://darzi-sand.vercel.app/docs">Docs</a> |
   <a href="#build-it-yourself">Build it yourself</a>
 </p>
@@ -96,7 +97,7 @@ The window is drawn with React. The work is done in Rust, which starts FFmpeg an
 
 ## Install
 
-Build the installer as described below and run it. It installs for the current user and needs no admin rights. The installer is not signed, so Windows SmartScreen may show a warning the first time. How to use the app is in the [guide](https://darzi-sand.vercel.app/docs).
+[Download the installer](https://darzi-sand.vercel.app/download) (181 MB) and run it. It installs for the current user and needs no admin rights. The installer is not signed, so Windows SmartScreen may show a warning the first time. How to use the app is in the [docs](https://darzi-sand.vercel.app/docs).
 
 Needs Windows 10 version 2004 or newer, or Windows 11, with the WebView2 runtime (part of Windows 11 and of current Windows 10). Office files need Microsoft Office on the same PC.
 
@@ -137,4 +138,4 @@ Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING
 
 ## License
 
-Darzi's own code is released under the [MIT License](LICENSE). FFmpeg is a separate program under its own license. The build used here is GPL, so follow the GPL terms if you ever pass the installer on.
+Darzi's own code is released under the [MIT License](LICENSE). FFmpeg is a separate program under its own license. The build in the installer is GPL version 3. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) says which build it is and where its source is.

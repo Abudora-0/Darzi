@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="https://darzi-sand.vercel.app">वेबसाइट</a> |
+  <a href="https://darzi-sand.vercel.app/download">डाउनलोड</a> |
   <a href="https://darzi-sand.vercel.app/docs">गाइड</a>
 </p>
 
@@ -45,7 +46,7 @@ Darzi यानी दर्ज़ी। यह ऑफ़लाइन चलत�
 
 ## इंस्टॉल करना
 
-अभी सार्वजनिक डाउनलोड नहीं है। आप इसे सोर्स से बना सकते हैं।
+[इंस्टॉलर डाउनलोड करें और चलाएँ](https://darzi-sand.vercel.app/download)। फ़ाइल पर डिजिटल हस्ताक्षर नहीं हैं, इसलिए पहली बार Windows SmartScreen चेतावनी दे सकता है। **More info** और फिर **Run anyway** चुनें।
 
 ## और जानकारी
 

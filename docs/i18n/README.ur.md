@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://darzi-sand.vercel.app">ویب سائٹ</a> |
+  <a href="https://darzi-sand.vercel.app/download">ڈاؤن لوڈ</a> |
   <a href="https://darzi-sand.vercel.app/docs">رہنما</a>
 </p>
 
@@ -47,7 +48,7 @@
 
 ## انسٹال کرنا
 
-ابھی عوامی ڈاؤن لوڈ موجود نہیں۔ آپ اسے سورس سے بنا سکتے ہیں۔
+‏[انسٹالر ڈاؤن لوڈ کریں اور چلائیں](https://darzi-sand.vercel.app/download)۔ فائل پر ڈیجیٹل دستخط نہیں ہیں، اس لیے پہلی بار Windows SmartScreen خبردار کر سکتا ہے۔ **More info** اور پھر **Run anyway** چنیں۔
 
 ## مزید
 

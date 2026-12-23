@@ -193,6 +193,30 @@ nav a:hover {
   background: var(--ultramarine-dark);
 }
 
+.get,
+.get:hover {
+  background: var(--lime);
+  color: var(--ink);
+}
+.get:hover {
+  background: var(--paper);
+}
+.get.large {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 14px 24px;
+  border-radius: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* No room for a sixth link on phones, where the big button is close by. */
+@media (max-width: 480px) {
+  .bar nav a:nth-child(6) {
+    display: none;
+  }
+}
+
 /* The word is cut at the same 55 degrees as the logo, then the halves slip along the cut. */
 .wordmark {
   --x: 1.17em;
@@ -545,7 +569,7 @@ footer {
 
 @media (min-width: 720px) {
   .foot {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
   }
 
   .foot > div {

@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="https://darzi-sand.vercel.app">Site</a> |
+  <a href="https://darzi-sand.vercel.app/download">Baixar</a> |
   <a href="https://darzi-sand.vercel.app/docs">Guia</a>
 </p>
 
@@ -45,7 +46,7 @@ Darzi quer dizer alfaiate em urdu. Funciona sem internet, não pede conta e nunc
 
 ## Instalação
 
-Ainda não há download público. Você pode compilar a partir do código.
+[Baixe o instalador e abra](https://darzi-sand.vercel.app/download). O arquivo não é assinado, então o Windows SmartScreen pode avisar na primeira vez. Escolha **Mais informações** e depois **Executar assim mesmo**.
 
 ## Mais
 
