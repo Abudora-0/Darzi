@@ -171,8 +171,12 @@ a:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   padding-block: 20px;
+}
+.logo {
+  flex: none;
 }
 
 nav {
@@ -361,6 +365,13 @@ section {
 }
 .extras h3 + p {
   margin-top: 8px;
+}
+
+.more {
+  margin-top: 32px;
+}
+.more a {
+  font-weight: 600;
 }
 
 /* Join */

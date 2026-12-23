@@ -1,0 +1,233 @@
+.docs .hero {
+  padding-bottom: clamp(32px, 4vw, 56px);
+}
+.home {
+  border-radius: 10px;
+}
+nav a[aria-current="page"] {
+  background: var(--ultramarine-dark);
+}
+.title {
+  display: grid;
+  gap: 12px 48px;
+  padding-top: clamp(16px, 3vw, 40px);
+}
+.title h1 {
+  margin: 0;
+  color: var(--lime);
+  font: 400 clamp(72px, 11vw, 152px) / 1 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.page {
+  display: grid;
+  gap: 40px clamp(40px, 6vw, 96px);
+  padding-block: clamp(32px, 5vw, 72px) var(--gap);
+}
+
+.contents {
+  display: block;
+}
+.contents h2 {
+  font: 600 16px/1.4 var(--sans);
+  letter-spacing: 0;
+}
+.contents ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.contents li + li {
+  margin-top: 0;
+}
+.contents a {
+  display: block;
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  text-decoration: none;
+}
+.contents a:hover {
+  background: var(--paper);
+}
+
+.docs main {
+  min-width: 0;
+}
+.docs section {
+  display: grid;
+  gap: 20px;
+  padding-block: clamp(40px, 5vw, 64px);
+  border-top: 1px solid var(--border-strong);
+  scroll-margin-top: 0;
+}
+.docs section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.docs section h2 {
+  font-size: clamp(40px, 5vw, 60px);
+}
+.docs section h3 {
+  margin-top: 12px;
+  font-size: 22px;
+}
+.docs section h3 + p {
+  margin-top: -12px;
+}
+.docs section ul,
+.docs section ol {
+  max-width: 62ch;
+  padding-left: 1.3em;
+}
+.docs section ol {
+  margin: 0;
+}
+.docs main li + li {
+  margin-top: 10px;
+}
+.docs li::marker {
+  color: var(--ultramarine);
+  font-weight: 600;
+}
+.docs b {
+  font-weight: 600;
+}
+.docs .badge {
+  padding: 1px 8px;
+}
+.docs .shot {
+  margin-block: 8px;
+}
+.docs .setup img {
+  max-width: 560px;
+}
+
+.docs kbd {
+  display: inline-block;
+  min-width: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: 0 2px 0 var(--border-strong);
+  font-size: 0.78em;
+  line-height: 1.5;
+}
+
+.facts {
+  display: grid;
+  border-bottom: 1px solid var(--border-strong);
+}
+.facts > div {
+  display: grid;
+  gap: 2px 24px;
+  padding-block: 12px;
+  border-top: 1px solid var(--border-strong);
+}
+.facts dt {
+  font-weight: 600;
+}
+
+.table {
+  display: grid;
+  gap: 32px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+caption {
+  padding-bottom: 8px;
+  font-size: 22px;
+  font-weight: 600;
+  text-align: left;
+}
+.docs table th,
+.docs table td {
+  padding: 12px 24px 12px 0;
+  border-block: 1px solid var(--border-strong);
+  vertical-align: baseline;
+}
+.docs table th {
+  width: 34%;
+  font-weight: 600;
+}
+.docs thead th {
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.answers {
+  border-bottom: 1px solid var(--border-strong);
+}
+details {
+  border-top: 1px solid var(--border-strong);
+}
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 16px;
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border: solid var(--ultramarine);
+  border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-3px) rotate(45deg);
+  content: "";
+}
+details[open] summary::after {
+  transform: translateY(3px) rotate(225deg);
+}
+summary:hover {
+  color: var(--ultramarine);
+}
+details p {
+  padding-bottom: 20px;
+}
+
+@media (min-width: 720px) {
+  .facts > div {
+    grid-template-columns: 11rem 1fr;
+  }
+}
+
+@media (min-width: 1000px) {
+  .title {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+  .page {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+  .contents {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+  }
+  .contents ol {
+    display: grid;
+    gap: 2px;
+    margin-left: -14px;
+  }
+  .contents a {
+    border-color: transparent;
+  }
+}

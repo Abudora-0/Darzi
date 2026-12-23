@@ -42,7 +42,7 @@ No game injection: recording uses the Windows display capture only. If a game re
 
 ## Install
 
-Build the installer as described below and run it. It installs for the current user and needs no admin rights. The installer is not signed, so Windows SmartScreen may show a warning the first time.
+Build the installer as described below and run it. It installs for the current user and needs no admin rights. The installer is not signed, so Windows SmartScreen may show a warning the first time. How to use the app is in the [guide](https://darzi-sand.vercel.app/docs).
 
 Needs Windows 10 version 2004 or newer, or Windows 11, with the WebView2 runtime (part of Windows 11 and of current Windows 10). Office files need Microsoft Office on the same PC.
 
@@ -62,7 +62,7 @@ npm run tauri dev
 npm run tauri build
 ```
 
-The installer lands in `src-tauri/target/release/bundle/nsis`. On a PC with 8 GB of memory, set `CARGO_BUILD_JOBS` to 2 or 3 first.
+The installer lands in `src-tauri/target/release/bundle/nsis`. Its look comes from `src-tauri/installer`: `hooks.nsh` themes the pages and `python scripts/installer-art.py` redraws the pictures. On a PC with 8 GB of memory, set `CARGO_BUILD_JOBS` to 2 or 3 first.
 
 ## Tests
 

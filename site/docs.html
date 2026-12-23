@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Darzi guide: how to cut, join, convert and record</title>
+    <meta
+      name="description"
+      content="How to use Darzi on Windows: installing it, cutting, joining, converting and recording video, every key, and what to do when something goes wrong."
+    />
+    <meta name="theme-color" content="#3730eb" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/gloock.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/familjen-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="docs.css" />
+  </head>
+  <body class="docs">
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="hero" id="top">
+      <div class="wrap bar">
+        <a class="home" href="/" aria-label="Darzi, home page">
+          <svg class="logo" width="44" height="44" viewBox="0 0 96 96" aria-hidden="true">
+            <rect width="96" height="96" rx="21" fill="#17142E" />
+            <g transform="rotate(-55 48 48)">
+              <path d="M12 45A29 29 0 0 1 70 45Z" fill="#F7F7FC" />
+              <path d="M26 51A29 29 0 0 0 84 51Z" fill="#D2F04A" />
+            </g>
+          </svg>
+        </a>
+        <nav aria-label="Site">
+          <a href="/">What it does</a>
+          <a href="/docs" aria-current="page">Guide</a>
+        </nav>
+      </div>
+      <div class="wrap title">
+        <h1>Guide</h1>
+        <p class="lead">Every tab, every key, and what to do when something goes wrong.</p>
+      </div>
+    </header>
+
+    <div class="wrap page">
+      <nav class="contents" aria-label="In this guide">
+        <h2>In this guide</h2>
+        <ol>
+          <li><a href="#install">Install</a></li>
+          <li><a href="#cut">Cut</a></li>
+          <li><a href="#join">Join</a></li>
+          <li><a href="#convert">Convert</a></li>
+          <li><a href="#record">Record</a></li>
+          <li><a href="#keys">Keys</a></li>
+          <li><a href="#files">Where files go</a></li>
+          <li><a href="#trouble">When something goes wrong</a></li>
+          <li><a href="#limits">What it cannot do</a></li>
+        </ol>
+      </nav>
+
+      <main id="main">
+        <section id="install" aria-labelledby="install-title">
+          <h2 id="install-title">Install</h2>
+          <figure class="shot setup">
+            <img
+              src="shots/setup.webp"
+              width="662"
+              height="585"
+              alt="The first page of the installer, with the Darzi wordmark on blue and a short welcome text."
+            />
+          </figure>
+          <p>Run the installer and follow its pages. It installs for your Windows user only, so it asks for no administrator rights.</p>
+          <dl class="facts">
+            <div>
+              <dt>Windows</dt>
+              <dd>Windows 11, or Windows 10 version 2004 and newer</dd>
+            </div>
+            <div>
+              <dt>Space</dt>
+              <dd>About 500 MB, most of it FFmpeg, which does the video work</dd>
+            </div>
+            <div>
+              <dt>WebView2</dt>
+              <dd>Needed for the window. Windows 11 and current Windows 10 already have it.</dd>
+            </div>
+            <div>
+              <dt>Microsoft Office</dt>
+              <dd>Only for turning Word, Excel and PowerPoint files into PDF</dd>
+            </div>
+          </dl>
+          <p>
+            The installer is not signed, so Windows may show a blue SmartScreen warning the first time. Choose
+            <b>More info</b>, then <b>Run anyway</b>, but only if you know where your copy came from.
+          </p>
+          <p>
+            To update, run the newer installer. Your settings are kept. To remove Darzi, use <b>Installed apps</b> in Windows
+            Settings. Videos and recordings stay where they are.
+          </p>
+        </section>
+
+        <section id="cut" aria-labelledby="cut-title">
+          <h2 id="cut-title">Cut</h2>
+          <figure class="shot">
+            <a href="shots/cut.webp?v=1.2.0">
+              <img
+                src="shots/cut.webp?v=1.2.0"
+                width="2040"
+                height="1290"
+                loading="lazy"
+                alt="The Cut tab with two kept parts on the timeline and the choice between Fast and Precise on the right."
+              />
+            </a>
+          </figure>
+          <ol class="steps">
+            <li>Drop a video on the window.</li>
+            <li>Go to where a part begins and press <kbd>I</kbd>. Go to where it ends and press <kbd>O</kbd>. Repeat for every part you want to keep.</li>
+            <li>Press <kbd>P</kbd> to watch only the kept parts, one after another.</li>
+            <li>Pick Fast or Precise, then export.</li>
+          </ol>
+          <h3>Fast or Precise</h3>
+          <p>
+            <b>Fast</b> copies the video as it is. There is no quality loss and almost no wait, but a copy can only begin on a
+            keyframe, so each part starts a little before your mark. Darzi shows how much before you export.
+          </p>
+          <p>
+            <b>Precise</b> begins and ends exactly on your marks. For H.264 video with a steady frame rate only the edges are
+            re-encoded. For other video the whole part is, and the note beside the segments says why.
+          </p>
+          <h3>Skip silent parts</h3>
+          <p>
+            Darzi listens to the video and marks everything except the pauses. Say how much background noise there is and how
+            long a pause must be, from half a second to 4 seconds. It switches to Precise so the pauses really stay out. Check
+            the result with <kbd>P</kbd> before you export.
+          </p>
+          <h3>Other things it can do</h3>
+          <ul>
+            <li>Join the kept parts into one file: tick <b>Join kept segments into one file</b>.</li>
+            <li>Save the picture on screen as a PNG with <kbd>F</kbd>.</li>
+            <li>Export a GIF of up to 2 minutes. Pick GIF as the output, then its width and motion.</li>
+            <li>Undo any change to your marks with <kbd>Ctrl</kbd> <kbd>Z</kbd>.</li>
+            <li>Open the same file later and your segments are still there.</li>
+          </ul>
+        </section>
+
+        <section id="join" aria-labelledby="join-title">
+          <h2 id="join-title">Join</h2>
+          <ol class="steps">
+            <li>Drop all the clips. Drag them by the dots on the left to change the order.</li>
+            <li>Choose the size and frame rate of the finished video. <b>Match first</b> takes them from the first clip.</li>
+            <li>Read the plan on the right, then press the button below it.</li>
+          </ol>
+          <p>
+            Each clip is marked <span class="badge">Copy</span> or <span class="badge outline">Normalize</span>. A copied clip
+            already fits and keeps its exact quality. A normalized clip differs in something, and Darzi names it and re-encodes
+            the clip to fit.
+          </p>
+          <h3>Clips with another shape</h3>
+          <p>
+            A tall phone clip in a wide video can get black bars, a blurred copy of itself at the sides, or be cropped to fill
+            the frame. The preview shows the real result for the clip you pick.
+          </p>
+          <p>Clips without sound get silence, clips filmed sideways are turned upright, and HDR becomes normal color.</p>
+        </section>
+
+        <section id="convert" aria-labelledby="convert-title">
+          <h2 id="convert-title">Convert</h2>
+          <p>
+            Drop one file or many. Darzi reads what each file really is and offers only what it can become. Pick a format and
+            convert one file, or the whole queue at once.
+          </p>
+          <div class="table">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">You have</th>
+                  <th scope="col">It can become</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Video</th>
+                  <td>MP4, MKV, MOV, AVI, WebM, a GIF of up to 2 minutes, or only its sound</td>
+                </tr>
+                <tr>
+                  <th scope="row">Audio</th>
+                  <td>MP3, WAV, FLAC, M4A</td>
+                </tr>
+                <tr>
+                  <th scope="row">Image</th>
+                  <td>PNG, JPG, WebP, BMP, TIFF, PDF, or an ICO with several sizes inside</td>
+                </tr>
+                <tr>
+                  <th scope="row">Word, Excel, PowerPoint</th>
+                  <td>PDF, through the Office on your PC</td>
+                </tr>
+                <tr>
+                  <th scope="row">PDF</th>
+                  <td>Split into parts, saved as images, or merged with others</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Make a video smaller</h3>
+          <p>
+            <b>Fit size</b> keeps the file under a limit you choose, such as 10, 16, 25 or 50 MB, for mail and chat apps. It
+            takes two passes, so it is slower. <b>Small MP4</b> is quicker and lowers the picture to 1080p or less, without
+            promising a size.
+          </p>
+          <h3>Adjust</h3>
+          <p>
+            Turn a video, play it from half to four times its speed, even out quiet and loud sound, or remove the sound. Voices
+            keep their pitch. If only the sound changes, the picture is copied when the format allows it.
+          </p>
+          <h3>One PDF from many files</h3>
+          <p>
+            Drop several images or several PDFs and use the button that puts them in one PDF. They go in the order of the
+            queue.
+          </p>
+        </section>
+
+        <section id="record" aria-labelledby="record-title">
+          <h2 id="record-title">Record</h2>
+          <figure class="shot">
+            <a href="shots/record.webp?v=1.2.0">
+              <img
+                src="shots/record.webp?v=1.2.0"
+                width="2040"
+                height="1290"
+                loading="lazy"
+                alt="The Record tab: sources and sound on the left, the live preview in the middle, quality and hotkeys on the right."
+              />
+            </a>
+          </figure>
+          <ol class="steps">
+            <li>Choose a display, a window or a region of the screen.</li>
+            <li>Switch system sound and microphone on or off.</li>
+            <li>Press <kbd>F9</kbd> to start and again to stop. It works while another program is in front.</li>
+          </ol>
+          <p>
+            Press <b>Test this PC at 60 fps</b> once. Darzi measures for 3 seconds and sets a frame rate and quality your PC can
+            hold.
+          </p>
+          <h3>Instant replay</h3>
+          <p>
+            Turn it on and Darzi keeps the last moments ready: 15 seconds, 30 seconds, 1 minute or 2 minutes. Press
+            <kbd>F10</kbd> after something happens and it is saved. It is off until you turn it on, because it uses the PC all
+            the time.
+          </p>
+          <h3>Markers</h3>
+          <p>
+            Press <kbd>F11</kbd> while recording to note a moment. Markers become chapters in the file and show up on the
+            timeline in Cut.
+          </p>
+          <h3>Games</h3>
+          <p>
+            <b>No game injection.</b> Darzi records what Windows shows on the screen and never hooks into a game. If a game
+            records as black, set it to borderless windowed in its video settings.
+          </p>
+        </section>
+
+        <section id="keys" aria-labelledby="keys-title">
+          <h2 id="keys-title">Keys</h2>
+          <div class="table">
+            <table class="keylist">
+              <caption>In Cut</caption>
+              <tbody>
+                <tr><th scope="row"><kbd>Space</kbd></th><td>Play or pause</td></tr>
+                <tr><th scope="row"><kbd>I</kbd> <kbd>O</kbd></th><td>Set the start, set the end</td></tr>
+                <tr><th scope="row"><kbd>S</kbd></th><td>Split at the playhead</td></tr>
+                <tr><th scope="row"><kbd>P</kbd></th><td>Play only the kept parts</td></tr>
+                <tr><th scope="row"><kbd>F</kbd></th><td>Save the frame on screen as a PNG</td></tr>
+                <tr><th scope="row"><kbd>Left</kbd> <kbd>Right</kbd></th><td>One frame back or forward. With <kbd>Shift</kbd>, one keyframe.</td></tr>
+                <tr><th scope="row"><kbd>Home</kbd> <kbd>End</kbd></th><td>First and last frame</td></tr>
+                <tr><th scope="row"><kbd>Delete</kbd></th><td>Remove the chosen segment</td></tr>
+                <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>Z</kbd></th><td>Undo. <kbd>Ctrl</kbd> <kbd>Y</kbd> does it again.</td></tr>
+              </tbody>
+            </table>
+            <table class="keylist">
+              <caption>Anywhere</caption>
+              <tbody>
+                <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>1</kbd> to <kbd>4</kbd></th><td>Change tab, while Darzi is in front</td></tr>
+                <tr><th scope="row"><kbd>F9</kbd></th><td>Start or stop recording</td></tr>
+                <tr><th scope="row"><kbd>F10</kbd></th><td>Save the replay, while instant replay is on</td></tr>
+                <tr><th scope="row"><kbd>F11</kbd></th><td>Drop a marker, while recording</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            The recording keys can be changed in the Record tab. Click a key there, then press the new one: F1 to F12, or
+            another key together with Ctrl or Alt.
+          </p>
+        </section>
+
+        <section id="files" aria-labelledby="files-title">
+          <h2 id="files-title">Where files go</h2>
+          <p>
+            Cut, Join and Convert save next to the original file. Recordings and replays go to a <b>Darzi</b> folder inside your
+            Videos. Both can be changed in Settings.
+          </p>
+          <p>
+            Your original is never changed. A new file is written to a temporary folder, checked, and only then given its name.
+            If that name is taken, Darzi adds a number. If you cancel, the unfinished file is removed.
+          </p>
+          <p>Nothing is uploaded. Darzi has no account and sends nothing about you anywhere.</p>
+        </section>
+
+        <section id="trouble" aria-labelledby="trouble-title">
+          <h2 id="trouble-title">When something goes wrong</h2>
+          <div class="answers">
+            <details>
+              <summary>A job failed</summary>
+              <p>
+                Read the sentence in the red box first, it names the cause when Darzi knows it. <b>Copy log</b> puts the full
+                technical report on the clipboard. Your original is unchanged, so you can simply try again.
+              </p>
+            </details>
+            <details>
+              <summary>The recording is black</summary>
+              <p>
+                The game is probably in exclusive full screen. Set it to borderless windowed. A minimized window cannot be
+                recorded either.
+              </p>
+            </details>
+            <details>
+              <summary>The recording stutters</summary>
+              <p>
+                Choose 30 fps and Light quality, or 720p. Then close other heavy programs. <b>Test this PC at 60 fps</b> shows
+                what your PC can hold.
+              </p>
+            </details>
+            <details>
+              <summary>The PC crashed while recording</summary>
+              <p>
+                Look in the recordings folder for an MKV file. It holds everything up to about the last second. Convert turns
+                it into an MP4, and Cut opens it as it is.
+              </p>
+            </details>
+            <details>
+              <summary>A hotkey does nothing</summary>
+              <p>
+                Another program may be using it. The Record tab says so under the key. Pick a different one there. Remember
+                that F10 works only while instant replay is on, and F11 only while recording.
+              </p>
+            </details>
+            <details>
+              <summary>A fast cut starts too early</summary>
+              <p>That is how copying works: it has to begin on a keyframe. Use Precise when the exact frame matters.</p>
+            </details>
+            <details>
+              <summary>Word, Excel or PowerPoint files cannot be converted</summary>
+              <p>
+                This part needs Microsoft Office on the same PC. Darzi opens the file read-only in its own hidden copy of
+                Office, and leaves the Office windows you have open alone.
+              </p>
+            </details>
+            <details>
+              <summary>A PDF is refused</summary>
+              <p>
+                A PDF with a password has to be unlocked first. One that is only protected against changes can be saved as
+                images, but not split or merged.
+              </p>
+            </details>
+          </div>
+        </section>
+
+        <section id="limits" aria-labelledby="limits-title">
+          <h2 id="limits-title">What it cannot do</h2>
+          <ul>
+            <li>Turn a PDF back into a Word file.</li>
+            <li>Keep more than one sound track in Precise cuts and joined videos. Fast cuts keep them all.</li>
+            <li>Keep every kind of subtitle in an MP4. You are warned before anything is left out.</li>
+            <li>Speak another language. The app is in English.</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+
+    <footer>
+      <div class="wrap">
+        <p>Darzi, a tailor for video.</p>
+        <a href="#top">Back to top</a>
+      </div>
+    </footer>
+  </body>
+</html>

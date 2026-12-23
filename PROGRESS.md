@@ -1,6 +1,13 @@
 # Progress
 
-Version 1.2.0, 23 December 2026. Installer: `src-tauri/target/release/bundle/nsis/Darzi_1.2.0_x64-setup.exe` (179 MB).
+Version 1.2.1, 23 December 2026. Installer: `src-tauri/target/release/bundle/nsis/Darzi_1.2.1_x64-setup.exe` (179 MB).
+
+## New in 1.2.1
+
+- The installer and uninstaller use the Darzi colors, fonts and logo. The app itself is the same as 1.2.0, so its tests were not run again.
+- The site has a guide at https://darzi-sand.vercel.app/docs.
+
+Checked with a test copy of the installer that used another name and small dummy files: every install page, the reinstall page, uninstall, silent install and silent uninstall, all at 125% screen scale. The real 1.2.1 installer was opened to its first page and closed. It was not installed over 1.2.0. The buttons and checkboxes in the installer are the standard Windows ones.
 
 ## New in 1.2.0
 

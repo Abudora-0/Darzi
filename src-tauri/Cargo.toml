@@ -1,6 +1,6 @@
 [package]
 name = "darzi"
-version = "1.2.0"
+version = "1.2.1"
 description = "Cut, join, convert and record video"
 edition = "2021"
 
