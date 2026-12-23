@@ -88,7 +88,7 @@ fn encode(job: &Job, media: &Media, video: &Video, shape: &Shape, kbps: f64, sou
         args![
             "-y", "-i", media.path.clone(), "-map", "0:V:0", "-vf", filters.join(","), "-fps_mode", "cfr", "-r", shape.fps.clone(),
             "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-b:v", format!("{kbps:.0}k"),
-            "-pass", number, "-passlogfile", work.file("bits")
+            "-pass:v", number, "-passlogfile:v", work.file("bits")
         ]
     };
     let mut first = pass("1");

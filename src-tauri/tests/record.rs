@@ -3,7 +3,7 @@ mod common;
 
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread::sleep;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use common::*;
 use darzi_lib::capture::Source;
@@ -115,6 +115,58 @@ fn replay_length_can_be_chosen() {
     assert!(length > 9.5 && length < 12.6, "{length}");
     recorder.shut_down();
     assert_eq!(names(&setup.dir).len(), 1, "{:?}", names(&setup.dir));
+}
+
+/// A plain window that never repaints, like a paused video or a document.
+fn still_window() -> Source {
+    use windows::Win32::UI::WindowsAndMessaging::{
+        CreateWindowExW, DispatchMessageW, GetMessageW, MSG, WINDOW_EX_STYLE, WS_CAPTION, WS_VISIBLE,
+    };
+    use windows::core::w;
+    let (send, id) = mpsc::channel();
+    // The window lives as long as its thread, which is until the tests end.
+    std::thread::spawn(move || unsafe {
+        let style = WS_CAPTION | WS_VISIBLE;
+        let window = CreateWindowExW(WINDOW_EX_STYLE(0), w!("STATIC"), w!("Darzi still window"), style, 80, 80, 640, 400, None, None, None, None);
+        send.send(window.unwrap().0 as isize).unwrap();
+        let mut message = MSG::default();
+        while GetMessageW(&mut message, None, 0, 0).as_bool() {
+            DispatchMessageW(&message);
+        }
+    });
+    let id = id.recv_timeout(Duration::from_secs(5)).unwrap();
+    sleep(Duration::from_secs(1));
+    Source::Window { id: id as _, title: "Darzi still window".into() }
+}
+
+#[test]
+fn a_window_that_stands_still_is_recorded_in_full() {
+    real_pixels();
+    let (recorder, saved) = recorder();
+    recorder.start(setup("record-still", still_window(), |_| {}));
+    sleep(Duration::from_secs(4));
+    let stopping = Instant::now();
+    recorder.stop();
+    let stopping = stopping.elapsed().as_secs_f64();
+    let media = probe(&Job::quiet(), &finished(&saved).file.unwrap()).unwrap();
+    println!("{:.2} s, stopped in {stopping:.1} s", media.duration);
+    assert!((media.duration - 4.0).abs() < 0.6, "{}", media.duration);
+    assert_eq!(media.video.unwrap().fps.round(), 30.0);
+    assert!(stopping < 6.0, "FFmpeg had to be killed");
+}
+
+#[test]
+fn replay_works_for_a_window_that_stands_still() {
+    real_pixels();
+    let (recorder, saved) = recorder();
+    recorder.set_replay(true, setup("replay-still", still_window(), |s| s.system_sound = false));
+    sleep(Duration::from_secs(5));
+    recorder.save_replay();
+    let result = finished(&saved);
+    recorder.shut_down();
+    let length = probe(&Job::quiet(), &result.file.unwrap()).unwrap().duration;
+    println!("replay {length:.2} s");
+    assert!(length > 3.8 && length < 5.6, "{length}");
 }
 
 #[test]

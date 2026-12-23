@@ -48,15 +48,15 @@ Needs Windows 10 version 2004 or newer, or Windows 11, with the WebView2 runtime
 
 ## Build it yourself
 
-You need Node.js 22 or newer, Rust with the MSVC toolchain, and FFmpeg 8 (a full build) on `PATH`.
+You need Node.js 22 or newer, Rust with the MSVC toolchain, and a full build of FFmpeg from December 2026 or later. FFmpeg 9.1 and older are too old: they record nothing from a window that stands still. Until the next release has the fix, use a [git build](https://www.gyan.dev/ffmpeg/builds/). Darzi ships with `2026-12-21-git-2d91dece3c`.
 
 ```powershell
 npm install
-powershell -ExecutionPolicy Bypass -File scripts/setup-ffmpeg.ps1
+powershell -ExecutionPolicy Bypass -File scripts/setup-ffmpeg.ps1 -From C:\path\to\ffmpeg\bin
 npm run tauri dev
 ```
 
-`setup-ffmpeg.ps1` copies `ffmpeg` and `ffprobe` from `PATH` into `src-tauri/binaries`. They are not in git because of their size.
+`setup-ffmpeg.ps1` copies `ffmpeg` and `ffprobe` from that folder, or from `PATH` without `-From`, into `src-tauri/binaries`. They are not in git because of their size.
 
 ```powershell
 npm run tauri build

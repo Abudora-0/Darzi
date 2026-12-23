@@ -311,7 +311,7 @@ impl Feed {
 
     pub fn input(&self) -> Vec<OsString> {
         crate::args![
-            "-thread_queue_size", "4096", "-probesize", "32", "-analyzeduration", "0", "-f", "f32le", "-ar", RATE.to_string(),
+            "-probesize", "32", "-analyzeduration", "0", "-f", "f32le", "-ar", RATE.to_string(),
             "-ch_layout", "stereo", "-i", &self.name
         ]
     }

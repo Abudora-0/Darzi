@@ -547,7 +547,7 @@ impl Session {
         let Some(raw) = self.file.take() else { return Saved::default() };
         match to_mp4(&raw, &self.markers) {
             Ok(file) => Saved { file: Some(file), notes, ..Default::default() },
-            Err(mut failure) if fs::metadata(&raw).is_ok_and(|m| m.len() > 0) => {
+            Err(mut failure) if holds_recording(&raw) => {
                 notes.push(format!("It stays an MKV file, because the MP4 could not be made: {}", failure.message));
                 failure.log = format!("{}\n{}", failure.log, self.log_text());
                 Saved { file: Some(raw), notes, ..Default::default() }
@@ -558,6 +558,11 @@ impl Session {
             }
         }
     }
+}
+
+/// False for an MKV with nothing but its header. A bigger file is kept even if it cannot be read, it may be repairable.
+fn holds_recording(raw: &Path) -> bool {
+    fs::metadata(raw).is_ok_and(|m| m.len() > MEGABYTE) || probe(&Job::quiet(), raw).is_ok()
 }
 
 /// Repacks the crash-safe MKV as MP4 and removes the MKV only when the MP4 is complete.

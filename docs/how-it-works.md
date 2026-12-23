@@ -49,6 +49,7 @@ Darzi starts its own hidden Office process, opens the file read-only, exports th
 ## Record
 
 - Displays and regions use the Windows desktop duplication API, windows use Windows Graphics Capture. Both are built into FFmpeg. Nothing is loaded into another program.
+- Windows sends no picture while a window stands still. FFmpeg then repeats the last one (`dup_frames`), so the file keeps its length. Builds without that option record nothing, and `setup-ffmpeg.ps1` refuses them.
 - Sound is read from WASAPI in Rust, placed on the same clock as the pictures and mixed into one track.
 - The recording is an MKV that is written to disk about once a second. After you stop, it is copied into an MP4, and the MKV is removed only once the MP4 has been checked. After a crash the MKV stays in the recordings folder and can be cut, joined or converted.
 - Instant replay writes short pieces to disk and deletes the old ones. Saving puts the last pieces together without encoding again.

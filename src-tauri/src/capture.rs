@@ -185,8 +185,9 @@ impl Source {
                 }
                 let (width, height) = ((area.right - area.left) & !1, (area.bottom - area.top) & !1);
                 // A window that is resized later is fitted into its first size.
+                // Windows sends nothing while a window stands still. dup_frames repeats the last picture then.
                 let filter = format!(
-                    "gfxcapture=hwnd={id}:max_framerate={fps}:width={width}:height={height}:resize_mode=scale_aspect"
+                    "gfxcapture=hwnd={id}:max_framerate={fps}:dup_frames=1:width={width}:height={height}:resize_mode=scale_aspect"
                 );
                 Ok(Grab { width, height, filter })
             }
@@ -243,7 +244,7 @@ impl Display {
             Some(index) => format!("ddagrab=output_idx={index}:framerate={fps}:offset_x={x}:offset_y={y}:video_size={width}x{height}"),
             // A display on another graphics adapter.
             None => format!(
-                "gfxcapture=hmonitor={}:max_framerate={fps}:crop_left={x}:crop_top={y}:crop_right={}:crop_bottom={}",
+                "gfxcapture=hmonitor={}:max_framerate={fps}:dup_frames=1:crop_left={x}:crop_top={y}:crop_right={}:crop_bottom={}",
                 self.handle,
                 self.width - x - width,
                 self.height - y - height
