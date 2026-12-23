@@ -498,13 +498,59 @@ kbd.rec {
 }
 
 footer {
-  padding-block: 28px;
+  padding-block: 56px;
+  background: var(--ink);
+  color: var(--on-dark);
 }
-footer .wrap {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 32px;
+
+.foot {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px;
+}
+
+.foot > div {
+  grid-column: 1 / -1;
+  max-width: 34ch;
+}
+
+.foot-name {
+  margin-bottom: 10px;
+  color: var(--lime);
+  font: 400 44px/1 var(--display);
+}
+
+.foot nav {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.foot h2 {
+  color: var(--paper);
+  font: 700 17px/1.3 var(--sans);
+}
+
+.foot nav a {
+  padding: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.foot nav a:hover {
+  background: none;
+  color: var(--paper);
+  text-decoration: underline;
+}
+
+@media (min-width: 720px) {
+  .foot {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .foot > div {
+    grid-column: auto;
+  }
 }
 
 @media (min-width: 720px) {
