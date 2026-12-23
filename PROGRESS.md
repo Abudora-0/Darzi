@@ -1,13 +1,19 @@
 # Progress
 
-Version 1.2.1, 23 December 2026. Installer: `src-tauri/target/release/bundle/nsis/Darzi_1.2.1_x64-setup.exe` (179 MB).
+Version 1.2.2, 23 December 2026. Installer: `src-tauri/target/release/bundle/nsis/Darzi_1.2.2_x64-setup.exe` (181 MB).
+
+## New in 1.2.2
+
+- Fixed: recording a window that stands still gave an empty or short file, and instant replay of one could not be saved. Affected 1.2.1 and 1.2.0, probably all earlier versions too.
+- Fixed: a file with no recording in it was reported as saved.
+- FFmpeg is now the git build `2026-12-21-git-2d91dece3c`, because no release up to 9.1 repeats the picture of a still window. Move to a release once one lists `dup_frames` in `ffmpeg -h filter=gfxcapture`.
 
 ## New in 1.2.1
 
 - The installer and uninstaller use the Darzi colors, fonts and logo. The app itself is the same as 1.2.0, so its tests were not run again.
 - The site has a guide at https://darzi-sand.vercel.app/docs.
 
-Checked with a test copy of the installer that used another name and small dummy files: every install page, the reinstall page, uninstall, silent install and silent uninstall, all at 125% screen scale. The real 1.2.1 installer was opened to its first page and closed. It was not installed over 1.2.0. The buttons and checkboxes in the installer are the standard Windows ones.
+Checked with a test copy of the installer that used another name and small dummy files: every install page, the reinstall page, uninstall, silent install and silent uninstall, all at 125% screen scale. The real 1.2.1 installer was opened to its first page and closed. It was later installed over 1.2.0: version, settings, FFmpeg files and one start and close were checked. The buttons and checkboxes in the installer are the standard Windows ones.
 
 ## New in 1.2.0
 
@@ -33,10 +39,22 @@ Checked with a test copy of the installer that used another name and small dummy
 | Convert, images, PDF, Office, cut-off recordings | 8 of 8 pass |
 | Odd files: false frame rates, late sound, protected PDFs, VP8, Small MP4 | 9 of 9 pass |
 | Frames, GIF, silence, many segments, Fit size, Adjust | 9 of 9 pass |
-| Record, replay and its length, speed test, missing source | 5 of 5 pass |
+| Record, replay and its length, still windows, speed test, missing source | 7 of 7 pass |
 | Sound buffer, safe names, never replacing a file, silence levels, picture sizes | 9 of 9 pass |
 
-## Checked in the installed 1.2.0
+## Checked in the installed 1.2.2
+
+| Check | Result |
+| --- | --- |
+| Silent upgrade from 1.2.1, start | Works, settings are kept |
+| Record a window that stands still for 6 s | 6.2 s with sound, 30 fps |
+| Record a window that changes every 2 s | Changes at 2.03, 4.03, 6.03 and 8.03 s |
+| Record a moving window and the display | 5.1 s and 4.4 s with sound |
+| Instant replay of a window that stands still | Saved with sound |
+
+All five files decode without errors.
+
+## Checked in the installed 1.2.0, not repeated
 
 | Check | Result |
 | --- | --- |
@@ -76,7 +94,8 @@ Killing the app during a recording and closing a recorded window were checked in
 
 - Skip silent parts on a real talk with room noise, only on generated clips.
 - Saving a replay of 2 minutes.
-- Uninstalling 1.2.0. The uninstaller was checked in 1.1.0.
+- Uninstalling 1.2.2.
+- The new FFmpeg on Nvidia and AMD cards. Only its option names were compared.
 - Microphone recording. The code path is the same as for system sound, but no microphone was recorded.
 - Recording a real game, two displays, other graphics cards, and a PC without Office.
 - Recordings longer than about half a minute.
