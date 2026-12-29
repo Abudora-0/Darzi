@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/React-interface-149eca?logo=react&logoColor=white" alt="React interface">
   <img src="https://img.shields.io/badge/FFmpeg-bundled-1f7a45?logo=ffmpeg&logoColor=white" alt="FFmpeg bundled">
   <img src="https://img.shields.io/badge/works-offline-17142e" alt="Works offline">
-  <img src="https://img.shields.io/badge/license-MIT-3730eb" alt="MIT license">
+  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-3730eb" alt="PolyForm Noncommercial license">
 </p>
 
 <p align="center">
@@ -142,4 +142,4 @@ Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING
 
 ## License
 
-Darzi's own code is released under the [MIT License](LICENSE). FFmpeg is a separate program under its own license. The build in the installer is GPL version 3. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) says which build it is and where its source is.
+Darzi's own code is released under the [PolyForm Noncommercial License 1.0.0](LICENSE). You can use, change and share it for free for noncommercial purposes. Selling it or using it commercially is not allowed. FFmpeg is a separate program under its own license. The build in the installer is GPL version 3. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) says which build it is and where its source is.

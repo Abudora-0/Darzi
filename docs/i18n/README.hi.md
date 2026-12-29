@@ -15,7 +15,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-1.2.2-3730eb" alt="">
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-17142e" alt="">
-  <img src="https://img.shields.io/badge/license-MIT-3730eb" alt="">
+  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-3730eb" alt="">
 </p>
 
 <p align="center">
@@ -56,4 +56,4 @@ Darzi यानी दर्ज़ी। यह ऑफ़लाइन चलत�
 
 - यह छोटा अनुवाद है। पूरी जानकारी और सोर्स से बनाने का तरीका [अंग्रेज़ी README](../../README.md) में है।
 - बग रिपोर्ट और सुझावों का स्वागत है: [CONTRIBUTING](../../CONTRIBUTING.md)
-- लाइसेंस: [MIT](../../LICENSE)
+- लाइसेंस: [PolyForm Noncommercial 1.0.0](../../LICENSE) (केवल गैर-व्यावसायिक उपयोग)

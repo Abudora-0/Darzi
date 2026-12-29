@@ -1,6 +1,6 @@
 # Third party notices
 
-The [MIT License](LICENSE) covers Darzi's own code. The parts below keep their own licenses.
+The [PolyForm Noncommercial License 1.0.0](LICENSE) covers Darzi's own code. The parts below keep their own licenses.
 
 ## FFmpeg
 

@@ -15,7 +15,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-1.2.2-3730eb" alt="">
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-17142e" alt="">
-  <img src="https://img.shields.io/badge/license-MIT-3730eb" alt="">
+  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-3730eb" alt="">
 </p>
 
 <p align="center">
@@ -56,4 +56,4 @@ Darzi 在乌尔都语中是“裁缝”的意思。它离线运行，不需要�
 
 - 这是简短版本。完整说明和编译方法请看[英文 README](../../README.md)。
 - 欢迎报告问题和提出建议：[CONTRIBUTING](../../CONTRIBUTING.md)
-- 许可证：[MIT](../../LICENSE)
+- 许可证：[PolyForm Noncommercial 1.0.0](../../LICENSE)（仅限非商业用途）

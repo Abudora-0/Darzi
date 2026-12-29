@@ -15,7 +15,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/version-1.2.2-3730eb" alt="">
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-17142e" alt="">
-  <img src="https://img.shields.io/badge/license-MIT-3730eb" alt="">
+  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-3730eb" alt="">
 </p>
 
 <p align="center">
@@ -56,4 +56,4 @@ Darzi quer dizer alfaiate em urdu. Funciona sem internet, não pede conta e nunc
 
 - Esta é uma versão curta. O [README em inglês](../../README.md) traz todos os detalhes e como compilar.
 - Relatos de erros e ideias são bem-vindos: [CONTRIBUTING](../../CONTRIBUTING.md)
-- Licença: [MIT](../../LICENSE)
+- Licença: [PolyForm Noncommercial 1.0.0](../../LICENSE) (somente uso não comercial)
