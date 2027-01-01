@@ -55,7 +55,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  background: var(--ink);
+  background: var(--cloth);
 }
 .clip .frame img {
   max-width: 78px;
@@ -103,7 +103,7 @@
 .badge.copy {
   border-color: var(--thread);
   background: var(--thread);
-  color: var(--ink);
+  color: var(--on-thread);
 }
 .join-clips .drop {
   flex: 1 0 64px;
@@ -137,12 +137,12 @@
   font-weight: 600;
 }
 .fits button:hover:not(:disabled) {
-  background: var(--white);
+  background: var(--raised);
 }
 .fits button[aria-checked="true"] {
   padding: 10px 5px 8px;
   border: 2px solid var(--accent);
-  background: var(--white);
+  background: var(--raised);
 }
 .fits i {
   width: 56px;
@@ -150,10 +150,10 @@
   border-radius: 4px;
 }
 .fits .bars {
-  background: linear-gradient(90deg, var(--ink) 34%, var(--wave) 34% 66%, var(--ink) 66%);
+  background: linear-gradient(90deg, var(--cloth) 34%, var(--wave) 34% 66%, var(--cloth) 66%);
 }
 .fits .blur {
-  background: linear-gradient(90deg, var(--accent) 34%, var(--tint) 34% 66%, var(--accent) 66%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--wave) 50%, var(--cloth)) 34%, var(--tint) 34% 66%, color-mix(in srgb, var(--wave) 50%, var(--cloth)) 66%);
 }
 .fits .crop {
   background: var(--wave);
@@ -166,7 +166,7 @@
   justify-content: center;
   overflow: hidden;
   border-radius: 10px;
-  background: var(--ink-deep);
+  background: var(--stage);
 }
 .fit-frame {
   position: relative;
@@ -200,7 +200,7 @@
   padding: 4px 9px;
   border-radius: 6px;
   background: var(--veil);
-  color: var(--paper);
+  color: var(--on-cloth);
 }
 .label .plain {
   text-transform: none;
@@ -227,11 +227,12 @@
 .step > .done {
   border-color: var(--thread);
   background: var(--thread);
+  color: var(--on-thread);
 }
 .step > .active {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--paper);
+  color: var(--on-accent);
 }
 .step div {
   display: flex;
@@ -276,7 +277,7 @@
   overflow: hidden;
   border: 1px solid var(--border-strong);
   border-radius: 10px;
-  background: var(--white);
+  background: var(--raised);
 }
 .number-field button {
   width: 34px;
@@ -297,4 +298,14 @@
 }
 .number-field :focus-visible {
   outline-offset: -2px;
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 2px 12px;
+}
+.levels .wide {
+  grid-column: 1 / -1;
 }

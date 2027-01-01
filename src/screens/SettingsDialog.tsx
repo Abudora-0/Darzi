@@ -2,8 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import { open } from "@tauri-apps/plugin-dialog";
 import { Cross, Logo } from "../components/icons";
-import { api } from "../lib/api";
+import { Segmented } from "../components/controls";
+import { api, type Theme } from "../lib/api";
 import { useShared } from "../lib/shared";
+
+const THEMES: { value: Theme; label: string }[] = [
+  { value: "system", label: "Same as Windows" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const { settings, updateSettings, system } = useShared();
@@ -34,6 +41,10 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           </button>
         </header>
 
+        <div className="stack">
+          <span className="label">Look</span>
+          <Segmented label="Look" value={settings.theme} options={THEMES} onChange={(theme) => updateSettings({ theme })} />
+        </div>
         <Folder label="Cut, Join and Convert save to" value={settings.outputDir ?? "Same folder as the source"} onChange={() => choose("outputDir")} onReset={settings.outputDir ? () => updateSettings({ outputDir: null }) : undefined} />
         <Folder label="Recordings and replays save to" value={recordings} onChange={() => choose("recordDir")} onReset={settings.recordDir ? () => updateSettings({ recordDir: null }) : undefined} />
 
@@ -55,14 +66,17 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           <span className="label">Keys in Cut</span>
           <dl className="shortcuts">
             {[
-              ["Space", "Play or pause"],
+              ["Space, K", "Play or pause"],
               ["I, O", "Set in, set out"],
               ["S", "Split at the playhead"],
               ["P", "Play only the kept parts"],
               ["F", "Save the frame on screen as a PNG"],
               ["Left, Right", "One frame"],
               ["Shift + Left, Right", "One keyframe"],
+              ["J, L", "Back or forward 5 seconds"],
               ["Home, End", "First and last frame"],
+              ["M", "Mute the preview"],
+              ["+, -, 0", "Zoom in, zoom out, show all"],
               ["Delete", "Remove the chosen segment"],
               ["Ctrl + Z, Ctrl + Y", "Undo, redo"],
               ["Ctrl + 1 to 4", "Change tab"],

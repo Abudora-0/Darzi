@@ -1,11 +1,14 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { api, type Segment } from "../lib/api";
-import { short } from "../lib/format";
+import { clock, short } from "../lib/format";
+import { belongsToControl } from "../lib/shared";
 import { Minus, Plus } from "./icons";
 
 export interface Mark extends Segment {
   id: number;
 }
+
+type KeyEvent = globalThis.KeyboardEvent;
 
 interface View {
   from: number;
@@ -13,6 +16,7 @@ interface View {
 }
 
 interface Props {
+  active: boolean;
   path: string;
   duration: number;
   fps: number;
@@ -122,10 +126,11 @@ const Wave = memo(function Wave({ path, view, width, keys }: { path: string; vie
   );
 });
 
-export function Timeline({ path, duration, fps, keys, chapters, time, marks, selected, onSeek, onSelect, onEdge }: Props) {
+export function Timeline({ active, path, duration, fps, keys, chapters, time, marks, selected, onSeek, onSelect, onEdge }: Props) {
   const area = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [view, setView] = useState<View>({ from: 0, to: duration });
+  const [pointed, setPointed] = useState<number | null>(null);
 
   useEffect(() => setView({ from: 0, to: duration }), [path, duration]);
   useLayoutEffect(() => {
@@ -180,6 +185,18 @@ export function Timeline({ path, duration, fps, keys, chapters, time, marks, sel
     return () => element.removeEventListener("wheel", onWheel);
   }, [pan, zoom, span, view.from]);
 
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (event: KeyEvent) => {
+      if (belongsToControl(event) || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (event.key === "+" || event.key === "=") zoom(0.625, time);
+      if (event.key === "-") zoom(1.6, time);
+      if (event.key === "0") setView({ from: 0, to: duration });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active, zoom, time, duration]);
+
   const timeAt = (clientX: number) => {
     const box = area.current!.getBoundingClientRect();
     return Math.max(0, Math.min(duration, view.from + ((clientX - box.left) / box.width) * span));
@@ -228,16 +245,16 @@ export function Timeline({ path, duration, fps, keys, chapters, time, marks, sel
             <i className="tick" />
             Keyframe
           </span>
-          <button type="button" className="icon-button" aria-label="Zoom out" title="Zoom out" onClick={() => zoom(1.6, time)}>
+          <button type="button" className="icon-button" aria-label="Zoom out" title="Zoom out (-)" onClick={() => zoom(1.6, time)}>
             <Minus />
           </button>
-          <button type="button" className="icon-button" aria-label="Zoom in" title="Zoom in" onClick={() => zoom(0.625, time)}>
+          <button type="button" className="icon-button" aria-label="Zoom in" title="Zoom in (+)" onClick={() => zoom(0.625, time)}>
             <Plus />
           </button>
         </div>
       </div>
 
-      <div className="timeline-area" ref={area} onPointerDown={(event) => drag(event, onSeek)}>
+      <div className="timeline-area" ref={area} onPointerDown={(event) => drag(event, onSeek)} onPointerMove={(event) => setPointed(timeAt(event.clientX))} onPointerLeave={() => setPointed(null)}>
         <div className="ruler">
           {ticks.map((t) => (
             <span key={t} className="mono" style={{ left: place(t) }}>
@@ -250,6 +267,11 @@ export function Timeline({ path, duration, fps, keys, chapters, time, marks, sel
             ),
           )}
         </div>
+        {pointed !== null && (
+          <span className="mono pointed" style={{ left: place(pointed) }}>
+            {clock(pointed)}
+          </span>
+        )}
         <div className="tracks">
           <Thumbs path={path} view={view} width={width} duration={duration} />
           <Wave path={path} view={view} width={width} keys={keys} />
@@ -304,8 +326,14 @@ function Scroller({ view, duration, onPan }: { view: View; duration: number; onP
       onPan(((e.clientX - last) / bar.current!.clientWidth) * duration);
       last = e.clientX;
     };
+    const stop = () => {
+      target.removeEventListener("pointermove", move);
+      target.removeEventListener("pointerup", stop);
+      target.removeEventListener("pointercancel", stop);
+    };
     target.addEventListener("pointermove", move);
-    target.addEventListener("pointerup", () => target.removeEventListener("pointermove", move), { once: true });
+    target.addEventListener("pointerup", stop);
+    target.addEventListener("pointercancel", stop);
   };
   return (
     <div className="timeline-scroll" ref={bar} aria-hidden="true">

@@ -2,6 +2,8 @@ import type { Media, Segment } from "./api";
 
 const STORE = "cut.segments";
 const LIMIT = 100;
+const RECENT = "cut.recent";
+const SHOWN = 6;
 
 type Kept = Record<string, { size: number; at: number; segments: Segment[] }>;
 
@@ -25,4 +27,27 @@ export function rememberCuts(media: Media, segments: Segment[]) {
   if (segments.length) all[media.path] = { size: media.size, at: Date.now(), segments: segments.map(({ start, end }) => ({ start, end })) };
   const newest = Object.entries(all).sort(([, a], [, b]) => b.at - a.at).slice(0, LIMIT);
   localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(newest)));
+}
+
+export interface Recent {
+  path: string;
+  name: string;
+  duration: number;
+}
+
+/** Videos opened last, newest first. */
+export function recentVideos(): Recent[] {
+  try {
+    return JSON.parse(localStorage.getItem(RECENT) ?? "[]") as Recent[];
+  } catch {
+    return [];
+  }
+}
+
+export function rememberVideo({ path, name, duration }: Media) {
+  localStorage.setItem(RECENT, JSON.stringify([{ path, name, duration }, ...recentVideos().filter((v) => v.path !== path)].slice(0, SHOWN)));
+}
+
+export function forgetVideo(path: string) {
+  localStorage.setItem(RECENT, JSON.stringify(recentVideos().filter((v) => v.path !== path)));
 }

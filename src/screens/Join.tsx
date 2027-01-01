@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
-import { CommitField, Segmented, Select } from "../components/controls";
-import { Alert, Cross, Grip } from "../components/icons";
+import { CommitField, Segmented, Select, Slider } from "../components/controls";
+import { Alert, Cross, Grip, Note } from "../components/icons";
 import { FailureCard, JobProgress, JobResult, useJob } from "../components/job";
-import { api, asFailure, type Failure, type Fit, type Media, type Target, type Verdict } from "../lib/api";
+import { api, asFailure, type Between, type Failure, type Fit, type Media, type Music, type Target, type Verdict } from "../lib/api";
 import { about, codec, fps as fpsText, short } from "../lib/format";
 import { useRemembered, useShared, type ScreenProps } from "../lib/shared";
 
@@ -32,6 +32,18 @@ const FITS: { value: Fit; label: string }[] = [
   { value: "crop", label: "Crop to fill" },
 ];
 
+const BETWEEN: { value: Between; label: string }[] = [
+  { value: "cut", label: "Straight cut" },
+  { value: "dissolve", label: "Dissolve" },
+  { value: "black", label: "Through black" },
+];
+/** Seconds that two clips share in a dissolve. */
+const BLEND = 0.6;
+const PHOTO_SECONDS = [2, 3, 4, 6, 10].map((value) => ({ value, label: `${value} s` }));
+const VIDEOS = ["mp4", "mkv", "mov", "avi", "webm", "m4v", "ts", "mts", "m2ts", "flv", "wmv", "mpg", "mpeg", "3gp"];
+const PHOTOS = ["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff"];
+const MUSIC = ["mp3", "m4a", "aac", "wav", "flac", "ogg", "opus", "wma"];
+
 let nextId = 1;
 const number = (index: number) => String(index + 1).padStart(2, "0");
 
@@ -51,6 +63,9 @@ export function Join({ incoming, setChip }: ScreenProps) {
   const [rate, setRate] = useRemembered("join.rate", "30");
   const [fit, setFit] = useRemembered<Fit>("join.fit", "blur");
   const [format, setFormat] = useRemembered("join.format", "mp4");
+  const [between, setBetween] = useRemembered<Between>("join.between", "cut");
+  const [photoSeconds, setPhotoSeconds] = useRemembered("join.photo", 4);
+  const [music, setMusic] = useState<Music | null>(null);
   const [name, setName] = useState("Joined video");
   const [focus, setFocus] = useState<number | null>(null);
   const [reading, setReading] = useState(0);
@@ -67,7 +82,7 @@ export function Join({ incoming, setChip }: ScreenProps) {
       for (const path of paths) {
         try {
           const media = await api.probe(path);
-          if (!media.video) throw { message: `${media.name} has no video, so it cannot be joined.`, log: "", cancelled: false };
+          if (!media.video) throw { message: `${media.name} has no picture, so it cannot be a clip. Add it as music instead.`, log: "", cancelled: false };
           const id = nextId++;
           setClips((old) => [...old, { id, media, still: null }]);
           void api.still(path, Math.min(1, media.duration / 2)).then(
@@ -89,11 +104,11 @@ export function Join({ incoming, setChip }: ScreenProps) {
   }, [incoming, add]);
   useEffect(() => setChip(clips.length ? `${name} · ${clips.length} ${clips.length === 1 ? "clip" : "clips"}` : "No clips yet"), [clips.length, name, setChip]);
 
-  const first = clips[0]?.media.video;
+  const first = clips.find((c) => !c.media.still)?.media.video;
   const target = useMemo<Target>(() => {
     const [width, height] = size === "custom" ? [custom.width, custom.height] : size.split("x").map(Number);
-    return { width, height, fps: rate === "match" ? (first?.fpsRatio ?? "30") : rate, fit };
-  }, [size, custom, rate, first?.fpsRatio, fit]);
+    return { width, height, fps: rate === "match" ? (first?.fpsRatio ?? "30") : rate, fit, between };
+  }, [size, custom, rate, first?.fpsRatio, fit, between]);
 
   const paths = useMemo(() => [...new Set(clips.map((c) => c.media.path))], [clips]);
   const pathKey = paths.join("\n");
@@ -119,19 +134,25 @@ export function Join({ incoming, setChip }: ScreenProps) {
     });
   };
   const browse = async () => {
-    const picked = await open({ multiple: true, filters: [{ name: "Video", extensions: ["mp4", "mkv", "mov", "avi", "webm", "m4v", "ts", "mts", "m2ts", "flv", "wmv", "mpg", "mpeg", "3gp"] }] });
+    const picked = await open({ multiple: true, filters: [{ name: "Videos and photos", extensions: [...VIDEOS, ...PHOTOS] }] });
     if (picked) void add(picked);
   };
 
+  const pickMusic = async () => {
+    const path = await open({ filters: [{ name: "Music", extensions: [...MUSIC, ...VIDEOS] }] });
+    if (path) setMusic((old) => ({ volume: 40, clips: 100, ...old, path }));
+  };
+
+  const length = (media: Media) => (media.still ? photoSeconds : media.duration);
   const judged = clips.map((c) => ({ ...c, verdict: verdicts[c.media.path] as Verdict | undefined }));
   const normalize = judged.filter((c) => c.verdict && !c.verdict.copy);
   const copied = judged.flatMap((c, i) => (c.verdict?.copy ? [number(i)] : []));
   const small = judged.flatMap((c, i) => (c.verdict?.upscaled ? [{ number: number(i), video: c.media.video! }] : []));
-  const total = clips.reduce((sum, c) => sum + c.media.duration, 0);
+  const total = clips.reduce((sum, c) => sum + length(c.media), 0) - (between === "dissolve" ? BLEND * Math.max(0, clips.length - 1) : 0);
   const rateNumber = target.fps.split("/").map(Number).reduce((a, b) => a / b);
   const work = normalize.reduce((sum, c) => {
     const v = c.media.video!;
-    return sum + c.media.duration * (v.width * v.height * v.fps + target.width * target.height * rateNumber);
+    return sum + length(c.media) * ((c.media.still ? 0 : v.width * v.height * v.fps) + target.width * target.height * rateNumber);
   }, 0);
   const gpu = system?.encoders[0]?.id !== "cpu";
   const estimate = 3 + total * 0.03 + work / (gpu ? 1.6e8 : 0.9e8);
@@ -141,7 +162,7 @@ export function Join({ incoming, setChip }: ScreenProps) {
   const badSize = target.width % 2 !== 0 || target.height % 2 !== 0 || target.width < 16 || target.height < 16;
 
   const run = () =>
-    job.start({ kind: "join", paths: clips.map((c) => c.media.path), target, format, name, outputDir: settings.outputDir });
+    job.start({ kind: "join", paths: clips.map((c) => c.media.path), photoSeconds, music, target, format, name, outputDir: settings.outputDir });
 
   return (
     <>
@@ -152,10 +173,10 @@ export function Join({ incoming, setChip }: ScreenProps) {
             + Add clips
           </button>
         </div>
-        <ClipList clips={judged} disabled={busy} focus={shown?.id} onFocus={setFocus} onMove={move} onRemove={(id) => setClips((old) => old.filter((c) => c.id !== id))} />
+        <ClipList clips={judged} length={length} disabled={busy} focus={shown?.id} onFocus={setFocus} onMove={move} onRemove={(id) => setClips((old) => old.filter((c) => c.id !== id))} />
         <button type="button" className={clips.length ? "drop" : "drop first"} onClick={browse} disabled={busy}>
           {clips.length === 0 && <span className="display">Drop clips to join</span>}
-          <span>{reading > 0 ? `Reading ${reading} ${reading === 1 ? "clip" : "clips"}` : clips.length ? "Drop more clips here, any size or format" : "Any size, frame rate or format"}</span>
+          <span>{reading > 0 ? `Reading ${reading} ${reading === 1 ? "clip" : "clips"}` : clips.length ? "Drop more clips or photos here" : "Videos and photos of any size, rate or format"}</span>
         </button>
         {failure && <FailureCard failure={failure} onClose={() => setFailure(null)} />}
       </section>
@@ -187,6 +208,41 @@ export function Join({ incoming, setChip }: ScreenProps) {
             ))}
           </div>
         </div>
+        <div className="stack">
+          <span className="label">Between clips</span>
+          <Segmented label="Between clips" value={between} options={BETWEEN} onChange={setBetween} disabled={busy} />
+        </div>
+        {clips.some((c) => c.media.still) && (
+          <div className="stack">
+            <span className="label">Each photo stays for</span>
+            <Segmented label="Each photo stays for" value={photoSeconds} options={PHOTO_SECONDS} onChange={setPhotoSeconds} disabled={busy} />
+          </div>
+        )}
+        <div className="stack">
+          <span className="label">Music under the video</span>
+          <div className="row">
+            <button type="button" className="button grow" onClick={pickMusic} disabled={busy} title={music?.path}>
+              <Note />
+              <span className="clip-text">{music ? music.path.split("\\").pop() : "Choose a song"}</span>
+            </button>
+            {music && (
+              <button type="button" className="button" onClick={() => setMusic(null)} disabled={busy}>
+                Remove
+              </button>
+            )}
+          </div>
+          {music && (
+            <div className="levels">
+              <span className="hint">Music</span>
+              <Slider label="Volume of the music in percent" value={music.volume} min={0} max={150} step={5} disabled={busy} onChange={(volume) => setMusic({ ...music, volume })} />
+              <span className="mono percent">{music.volume}%</span>
+              <span className="hint">Clips</span>
+              <Slider label="Volume of the clips in percent" value={music.clips} min={0} max={150} step={5} disabled={busy} onChange={(clips) => setMusic({ ...music, clips })} />
+              <span className="mono percent">{music.clips}%</span>
+              <span className="hint wide">A short song starts over, and it fades out at the end.</span>
+            </div>
+          )}
+        </div>
         <Preview clip={shown} index={judged.findIndex((c) => c.id === shown?.id)} target={target} />
         <div className="note">
           <strong>Handled for you</strong>
@@ -207,7 +263,7 @@ export function Join({ incoming, setChip }: ScreenProps) {
               copied.length ? ` ${copied.length === 1 ? `Clip ${copied[0]} already matches and is` : `Clips ${copied.join(", ")} already match and are`} left alone.` : ""
             }`}
           />
-          <Step n={3} title="Join, lossless" text="Pictures are stitched by copying streams, no second quality loss. Sound becomes one 48 kHz track. Every join is checked." />
+          <Step n={3} title="Join, lossless" text="Clips are stitched by copying streams, no second quality loss. Sound becomes one 48 kHz track. Every join is checked." />
           {small.length > 0 && (
             <div className="warning">
               <Alert />
@@ -253,8 +309,8 @@ export function Join({ incoming, setChip }: ScreenProps) {
 
 type Judged = Clip & { verdict?: Verdict };
 
-function ClipList(props: { clips: Judged[]; disabled: boolean; focus?: number; onFocus: (id: number) => void; onMove: (from: number, to: number) => void; onRemove: (id: number) => void }) {
-  const { clips, disabled, focus, onFocus, onMove, onRemove } = props;
+function ClipList(props: { clips: Judged[]; length: (media: Media) => number; disabled: boolean; focus?: number; onFocus: (id: number) => void; onMove: (from: number, to: number) => void; onRemove: (id: number) => void }) {
+  const { clips, length, disabled, focus, onFocus, onMove, onRemove } = props;
   const list = useRef<HTMLUListElement>(null);
   const [drag, setDrag] = useState<{ index: number; dy: number } | null>(null);
 
@@ -307,14 +363,14 @@ function ClipList(props: { clips: Judged[]; disabled: boolean; focus?: number; o
                 {media.name}
               </span>
               <span className="mono clip-text">
-                {video.width}x{video.height} · {fpsText(video.fps)} fps{video.variableFps ? " variable" : ""} · {codec(video.codec)}
+                {video.width}x{video.height} · {media.still ? "photo" : `${fpsText(video.fps)} fps${video.variableFps ? " variable" : ""} · ${codec(video.codec)}`}
               </span>
               <span className="hint clip-text" title={why}>
                 {[why, ...(verdict?.handled ?? [])].filter(Boolean).join(", ")}
               </span>
             </span>
             <span className="state">
-              <span className="mono">{short(media.duration)}</span>
+              <span className="mono">{short(length(media))}</span>
               {verdict && <span className={verdict.copy ? "badge copy" : "badge"}>{verdict.copy ? "Copy" : "Normalize"}</span>}
             </span>
             <button type="button" className="icon-button" aria-label={`Remove clip ${number(i)}`} disabled={disabled} onClick={(event) => (event.stopPropagation(), onRemove(id))}>

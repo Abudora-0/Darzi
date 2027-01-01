@@ -27,11 +27,30 @@ export function App() {
   const [recording, setRecording] = useState(false);
 
   useEffect(() => {
-    void api.settings().then(setSettings).finally(() => getCurrentWindow().show());
+    void api.settings().then(setSettings, () => getCurrentWindow().show());
     void api.systemInfo().then(setSystem);
   }, []);
+  const ready = settings !== null;
+  useEffect(() => {
+    if (ready) void getCurrentWindow().show();
+  }, [ready]);
   useEffect(() => on<Settings>("settings", setSettings), []);
   useEffect(() => on<RecordStatus>("record-status", (status) => setRecording(status.phase === "recording")), []);
+
+  const theme = settings?.theme;
+  useEffect(() => {
+    if (!theme) return;
+    const windows = matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const dark = theme === "dark" || (theme === "system" && windows.matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      // Shows at the edges while the window is resized.
+      void getCurrentWindow().setBackgroundColor(getComputedStyle(document.documentElement).getPropertyValue("--ground").trim());
+    };
+    apply();
+    windows.addEventListener("change", apply);
+    return () => windows.removeEventListener("change", apply);
+  }, [theme]);
 
   const send = useCallback((target: Tab, paths: string[]) => {
     setIncoming((old) => ({ ...old, [target]: { paths, at: Date.now() } }));

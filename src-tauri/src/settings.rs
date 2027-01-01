@@ -9,6 +9,7 @@ use crate::job::Result;
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
+    pub theme: Theme,
     /// Where finished files go. None means next to the source.
     pub output_dir: Option<PathBuf>,
     pub record_dir: Option<PathBuf>,
@@ -18,6 +19,16 @@ pub struct Settings {
     pub hotkeys: Hotkeys,
     /// Set once the short capture test has picked defaults for this machine.
     pub capture_tested: bool,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Theme {
+    /// Follows the app color chosen in Windows.
+    #[default]
+    System,
+    Light,
+    Dark,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

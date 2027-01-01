@@ -49,7 +49,7 @@
 .source[aria-pressed="true"] {
   padding: 10px 13px;
   border: 2px solid var(--accent);
-  background: var(--white);
+  background: var(--raised);
 }
 .source:disabled:not([aria-pressed="true"]) {
   opacity: 0.5;
@@ -74,7 +74,7 @@
   flex-direction: column;
   gap: 6px;
   border-radius: 14px;
-  background: var(--ink);
+  background: var(--cloth);
   color: var(--on-dark);
   font-size: 13px;
 }
@@ -99,7 +99,7 @@
   justify-content: center;
   overflow: hidden;
   border-radius: 16px;
-  background: var(--ink-deep);
+  background: var(--stage);
 }
 .monitor img {
   max-width: 100%;
@@ -112,7 +112,7 @@
   padding: 5px 10px;
   border-radius: 7px;
   background: var(--veil);
-  color: var(--paper);
+  color: var(--on-cloth);
 }
 .monitor .top {
   top: 14px;
@@ -131,13 +131,13 @@
   gap: 8px;
   border-radius: 8px;
   background: var(--record);
-  color: var(--white);
+  color: var(--on-cloth);
 }
 .rec i {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--white);
+  background: var(--on-cloth);
 }
 .rec .mono {
   font-size: 12px;
@@ -248,8 +248,8 @@
   align-items: center;
   gap: 14px;
   border-radius: 16px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--cloth);
+  color: var(--on-cloth);
 }
 .replay-bar > svg {
   flex: none;
@@ -363,7 +363,7 @@
   top: 6px;
   padding: 4px 8px;
   border-radius: 6px;
-  background: var(--ink);
+  background: var(--cloth);
   color: var(--thread);
   white-space: nowrap;
 }

@@ -15,7 +15,7 @@
   justify-content: center;
   overflow: hidden;
   border-radius: 16px;
-  background: var(--ink-deep);
+  background: var(--stage);
 }
 .stage video {
   width: 100%;
@@ -40,7 +40,7 @@
   left: 16px;
   top: 14px;
   padding: 5px 10px;
-  color: var(--paper);
+  color: var(--on-cloth);
 }
 .stage-time {
   left: 16px;
@@ -57,7 +57,7 @@
 .stage-time .now {
   font-size: 24px;
   font-weight: 500;
-  color: var(--paper);
+  color: var(--on-cloth);
 }
 .stage-tip {
   position: absolute;
@@ -67,7 +67,7 @@
   padding: 7px 12px;
   border-radius: 7px;
   background: var(--veil);
-  color: var(--paper);
+  color: var(--on-cloth);
   font-size: 13px;
   pointer-events: none;
 }
@@ -91,7 +91,7 @@
   border: 0;
   border-radius: 7px;
   background: var(--veil);
-  color: var(--paper);
+  color: var(--on-cloth);
   font-size: 12px;
 }
 .stage-frame button:hover:not(:disabled) {
@@ -138,7 +138,7 @@
   flex-direction: column;
   gap: 8px;
   border-radius: 16px;
-  background: var(--ink);
+  background: var(--cloth);
   color: var(--on-dark-muted);
 }
 .timeline-head {
@@ -178,10 +178,11 @@
 }
 .legend .icon-button:hover {
   background: var(--on-dark-hover);
-  color: var(--paper);
+  color: var(--on-cloth);
 }
 
 .timeline-area {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -213,8 +214,8 @@
   background: linear-gradient(var(--tint), var(--tint)) 0 0 / 10px 9px no-repeat;
 }
 .ruler .flag:hover {
-  border-color: var(--paper);
-  background-image: linear-gradient(var(--paper), var(--paper));
+  border-color: var(--on-cloth);
+  background-image: linear-gradient(var(--on-cloth), var(--on-cloth));
 }
 .tracks {
   flex: 1;
@@ -232,7 +233,7 @@
 }
 .thumbs span {
   flex: 1;
-  border-right: 1px solid var(--ink);
+  border-right: 1px solid var(--cloth);
   background: var(--on-dark-hover) center / cover no-repeat;
 }
 .key-ticks {
@@ -301,7 +302,7 @@
   padding: 1px 5px;
   border-radius: 0 4px 0 0;
   background: var(--thread);
-  color: var(--ink);
+  color: var(--on-thread);
   font-weight: 500;
   pointer-events: none;
 }
@@ -312,7 +313,7 @@
   bottom: -4px;
   width: 2px;
   margin-left: -1px;
-  background: var(--paper);
+  background: var(--on-cloth);
   pointer-events: none;
 }
 .playhead::before {
@@ -323,7 +324,7 @@
   width: 18px;
   height: 12px;
   border-radius: 3px 3px 9px 9px;
-  background: var(--paper);
+  background: var(--on-cloth);
 }
 
 .timeline-scroll {
@@ -363,12 +364,12 @@
   color: var(--accent);
 }
 .mode:hover:not(:disabled) {
-  background: var(--white);
+  background: var(--raised);
 }
 .mode[aria-checked="true"] {
   padding: 11px 13px;
   border: 2px solid var(--accent);
-  background: var(--white);
+  background: var(--raised);
 }
 
 .segment {
@@ -387,6 +388,7 @@
   border: 0;
   border-radius: 4px;
   background: var(--thread);
+  color: var(--on-thread);
   font-weight: 500;
 }
 .segment .time {
@@ -405,7 +407,7 @@
   border-color: var(--border-strong);
 }
 .segment .time:focus {
-  background: var(--white);
+  background: var(--raised);
 }
 .segment .length {
   font-size: 12px;
@@ -445,4 +447,46 @@
   .transport .divider {
     display: none;
   }
+}
+
+.pointed {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: var(--on-dark-hover);
+  color: var(--on-cloth);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.recent-videos {
+  width: min(440px, 80%);
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+.recent-videos .label {
+  margin-bottom: 4px;
+}
+.recent-videos button {
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--ground);
+  color: var(--ink);
+  text-align: left;
+}
+.recent-videos button:hover {
+  background: var(--ground-hover);
+}
+.recent-videos .mono {
+  flex: none;
+  color: var(--muted);
 }

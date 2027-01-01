@@ -69,7 +69,7 @@
   font-weight: 600;
 }
 .tabs button[aria-selected="true"] .mono {
-  color: var(--thread);
+  color: var(--chosen-mark);
 }
 
 .titlebar .right {

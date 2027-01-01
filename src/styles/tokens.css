@@ -23,38 +23,85 @@
   color-scheme: light;
   accent-color: var(--accent);
 
+  /* Text and lines */
   --ink: #271a15;
   --ink-soft: #47362e;
-  --ink-deep: #160e0b;
   --muted: #5e5048;
-  --accent: #0b6a60;
-  --accent-dark: #08524a;
-  --thread: #ffb938;
-  --tint: #9bd0c2;
-  --wave: #67b3a2;
-  --ground: #d9e6e0;
-  --ground-dark: #c6d7cf;
-  --ground-deep: #b6cac0;
-  --ground-hover: #cfded7;
-  --paper: #f7faf7;
-  --white: #ffffff;
-  --record: #d8344b;
-  --record-dark: #b92b3f;
   --border: #bbcec5;
   --border-soft: #c7d7cf;
   --border-strong: #a1b8ae;
   --dash: #7f998e;
-  --on-dark: #e6ddd6;
-  --on-dark-muted: #b5a79e;
-  --on-dark-hover: #3a2922;
-  --on-dark-line: #5f4c42;
-  --veil: rgb(22 14 11 / 74%);
+
+  /* Surfaces, from the window up */
+  --ground: #d9e6e0;
+  --ground-hover: #cfded7;
+  --ground-dark: #c6d7cf;
+  --ground-deep: #b6cac0;
+  --paper: #f7faf7;
+  --raised: #ffffff;
+
+  --accent: #0b6a60;
+  --accent-strong: #08524a;
+  --on-accent: #f7faf7;
+  --chosen-mark: #ffb938;
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23F7FAF7' stroke-width='2'/%3E%3C/svg%3E");
+  --shadow: rgb(39 26 21 / 18%);
   --shade: rgb(22 14 11 / 45%);
   --warn-back: #f6ded5;
   --warn-line: #9a2f1c;
   --warn-text: #5f1d11;
 
+  /* Walnut cloth: the timeline, the stage and other parts that are dark in both themes */
+  --cloth: #271a15;
+  --stage: #160e0b;
+  --on-cloth: #f7faf7;
+  --on-dark: #e6ddd6;
+  --on-dark-muted: #b5a79e;
+  --on-dark-hover: #3a2922;
+  --on-dark-line: #5f4c42;
+  --veil: rgb(22 14 11 / 74%);
+
+  --thread: #ffb938;
+  --tint: #9bd0c2;
+  --wave: #67b3a2;
+  --on-thread: #271a15;
+  --record: #d8344b;
+  --record-dark: #b92b3f;
+
   --sans: "Familjen Grotesk", "Segoe UI", system-ui, sans-serif;
   --mono: "Martian Mono", ui-monospace, Consolas, monospace;
   --display: "Gloock", Georgia, serif;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ink: #f0e7e0;
+  --ink-soft: #d3c6bc;
+  --muted: #b0a197;
+  --border: #483830;
+  --border-soft: #3c2e27;
+  --border-strong: #665248;
+  --dash: #7f6b5f;
+
+  --ground: #1e1613;
+  --ground-hover: #33261f;
+  --ground-dark: #2f231d;
+  --ground-deep: #40312a;
+  --paper: #281d18;
+  --raised: #33261f;
+
+  --accent: #63c5b4;
+  --accent-strong: #87d9cb;
+  --on-accent: #0e211d;
+  --chosen-mark: #0b6a60;
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%230E211D' stroke-width='2'/%3E%3C/svg%3E");
+  --shadow: rgb(0 0 0 / 45%);
+  --shade: rgb(0 0 0 / 60%);
+  --warn-back: #48221b;
+  --warn-line: #f0907a;
+  --warn-text: #fbd9cf;
+
+  --cloth: #130c0a;
+  --stage: #0b0706;
 }

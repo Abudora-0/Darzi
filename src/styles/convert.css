@@ -26,7 +26,7 @@
 .kind.current {
   padding: 11px 13px;
   border: 2px solid var(--accent);
-  background: var(--white);
+  background: var(--raised);
 }
 .kind strong {
   font-size: 15px;
@@ -44,8 +44,8 @@
   flex-direction: column;
   gap: 8px;
   border-radius: 14px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--cloth);
+  color: var(--on-cloth);
   font-size: 13px;
 }
 .engines .label,
@@ -92,7 +92,7 @@
 .queue-row.selected {
   border-color: var(--accent);
   box-shadow: inset 0 0 0 1px var(--accent);
-  background: var(--white);
+  background: var(--raised);
 }
 .queue-pick {
   flex: 1;
@@ -118,6 +118,7 @@
   justify-content: center;
   border-radius: 8px;
   background: var(--tint);
+  color: var(--on-thread);
   font-weight: 500;
 }
 .tile.image {
@@ -127,8 +128,8 @@
 .tile.excel,
 .tile.powerpoint,
 .tile.pdf {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--cloth);
+  color: var(--on-cloth);
 }
 .queue-about {
   flex: 1;
@@ -249,7 +250,7 @@
 .icon-sizes button[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--paper);
+  color: var(--on-accent);
 }
 .ladder {
   height: 120px;
@@ -259,7 +260,7 @@
   justify-content: center;
   gap: 10px;
   border-radius: 12px;
-  background: var(--ink);
+  background: var(--cloth);
   color: var(--on-dark-muted);
 }
 .ladder div {
@@ -283,4 +284,101 @@
 }
 .save-bar > .hint {
   flex: none;
+}
+
+/* Stays in view while the options under it scroll. */
+.look-top {
+  position: sticky;
+  top: -18px;
+  z-index: 1;
+  margin-top: -18px;
+  padding: 18px 0 6px;
+  background: var(--paper);
+}
+.look {
+  height: 168px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--stage);
+  color: var(--on-dark-muted);
+  text-align: center;
+}
+.look img {
+  max-width: 100%;
+  max-height: 100%;
+}
+.look span {
+  padding: 12px;
+}
+
+.settings.crop {
+  width: 760px;
+}
+.crop-stage {
+  padding: 14px;
+  display: flex;
+  justify-content: center;
+  border-radius: 14px;
+  background: var(--stage);
+}
+.crop-area {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+.crop-area img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.crop-box {
+  position: absolute;
+  outline: 2px solid var(--thread);
+  outline-offset: -2px;
+  /* Darkens everything outside the box */
+  box-shadow: 0 0 0 4000px rgb(0 0 0 / 60%);
+  cursor: move;
+}
+.crop-box:focus-visible {
+  outline-width: 4px;
+  outline-offset: -4px;
+}
+.crop-box i {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 0 solid var(--thread);
+}
+.crop-box .nw {
+  left: 0;
+  top: 0;
+  border-width: 6px 0 0 6px;
+  cursor: nwse-resize;
+}
+.crop-box .ne {
+  right: 0;
+  top: 0;
+  border-width: 6px 6px 0 0;
+  cursor: nesw-resize;
+}
+.crop-box .sw {
+  left: 0;
+  bottom: 0;
+  border-width: 0 0 6px 6px;
+  cursor: nesw-resize;
+}
+.crop-box .se {
+  right: 0;
+  bottom: 0;
+  border-width: 0 6px 6px 0;
+  cursor: nwse-resize;
+}
+.settings.crop .primary {
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-size: 13px;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Chevron } from "./icons";
 
 interface Option<T> {
@@ -41,6 +41,12 @@ export function Segmented<T extends string | number>(props: { label: string; val
       ))}
     </div>
   );
+}
+
+export function Slider(props: { label: string; value: number; min: number; max: number; step: number; onChange: (value: number) => void; disabled?: boolean }) {
+  const { label, value, min, max, step, onChange, disabled } = props;
+  const style = { "--fill": `${((value - min) / (max - min)) * 100}%` } as CSSProperties;
+  return <input type="range" className="slider" aria-label={label} {...{ value, min, max, step, disabled, style }} onChange={(event) => onChange(Number(event.target.value))} />;
 }
 
 /** A themed dropdown with the keyboard behavior of a native one. */

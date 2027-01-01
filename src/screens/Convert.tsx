@@ -4,7 +4,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { CommitField, Segmented } from "../components/controls";
 import { Alert, Arrow, Cross } from "../components/icons";
 import { FailureCard } from "../components/job";
-import { AdjustFields, changesNothing, GifFields, SizeField } from "../components/options";
+import { AdjustFields, changesNothing, GifFields, NO_CHANGE, SizeField } from "../components/options";
 import { api, asFailure, startJob, type ConvertOptions, type Failure, type FileInfo, type Kind } from "../lib/api";
 import { useShared, type ScreenProps } from "../lib/shared";
 
@@ -26,7 +26,7 @@ interface Item {
 
 const ICON_SIZES = [16, 24, 32, 48, 64, 128, 256];
 const GROUPS: { name: string; types: string; text: string; kinds: Kind[]; extensions: string[] }[] = [
-  { name: "Video", types: "MKV MP4 MOV AVI WebM GIF", text: "Also shrinks, turns and changes speed", kinds: ["video"], extensions: ["mkv", "mp4", "mov", "avi", "webm", "m4v", "ts", "mts", "flv", "wmv", "mpg", "3gp", "gif"] },
+  { name: "Video", types: "MKV MP4 MOV AVI WebM GIF", text: "Also shrinks, crops, turns, adds text", kinds: ["video"], extensions: ["mkv", "mp4", "mov", "avi", "webm", "m4v", "ts", "mts", "flv", "wmv", "mpg", "3gp", "gif"] },
   { name: "Audio", types: "MP3 WAV FLAC M4A", text: "Also pulls audio out of video", kinds: ["audio"], extensions: ["mp3", "wav", "flac", "m4a", "aac", "ogg", "opus", "wma"] },
   { name: "Images", types: "PNG JPG WebP BMP TIFF ICO", text: "PNG to multi-size ICO", kinds: ["image"], extensions: ["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff", "ico"] },
   { name: "Office to PDF", types: "DOCX PPTX XLSX", text: "Uses your installed Office", kinds: ["word", "excel", "powerpoint"], extensions: ["docx", "doc", "rtf", "pptx", "ppt", "xlsx", "xls"] },
@@ -70,7 +70,7 @@ export function Convert({ incoming, setChip }: ScreenProps) {
           dpi: 150,
           gif: { width: 480, fps: 15 },
           megabytes: 10,
-          adjust: { turn: 0, speed: 1, sound: "keep" },
+          adjust: NO_CHANGE,
         };
         setItems((old) => [...old, { id, info, to: firstChoice(info), options, state: "waiting", value: 0, message: "", seconds: 0, files: [], notes: [], failure: null }]);
         setSelected((old) => old ?? id);
@@ -120,6 +120,16 @@ export function Convert({ incoming, setChip }: ScreenProps) {
   };
 
   const waiting = items.filter((i) => i.state === "waiting" || i.state === "failed");
+  const remove = (id: number) => {
+    const index = items.findIndex((i) => i.id === id);
+    if (selected === id) setSelected((items[index + 1] ?? items[index - 1])?.id ?? null);
+    setItems((old) => old.filter((i) => i.id !== id));
+  };
+  const clearDone = () => {
+    const left = items.filter((i) => i.state !== "done");
+    if (!left.some((i) => i.id === selected)) setSelected(left[0]?.id ?? null);
+    setItems((old) => old.filter((i) => i.state !== "done"));
+  };
   const count = (state: State) => items.filter((i) => i.state === state).length;
   const summary = [count("done") && `${count("done")} done`, count("running") && `${count("running")} running`, count("waiting") && `${count("waiting")} waiting`, count("failed") && `${count("failed")} failed`]
     .filter(Boolean)
@@ -127,6 +137,15 @@ export function Convert({ incoming, setChip }: ScreenProps) {
   const current = items.find((i) => i.id === selected);
   const group = current && GROUPS.find((g) => g.kinds.includes(current.info.kind));
 
+  /** Files of the same kind that could get the same settings as the chosen one. */
+  const alike = current ? items.filter((i) => i.id !== current.id && i.info.kind === current.info.kind && i.state !== "running" && i.info.choices.some((c) => c.id === current.to)) : [];
+  const useForAll = () => {
+    const { to, options } = current!;
+    const ids = new Set(alike.map((i) => i.id));
+    // A subtitle file belongs to one video, and page ranges to one document.
+    const shared = (own: ConvertOptions) => ({ ...options, pages: own.pages, adjust: { ...options.adjust, subtitles: own.adjust.subtitles } });
+    setItems((old) => old.map((i) => (ids.has(i.id) ? { ...i, to, options: shared(i.options), state: "waiting", value: 0, notes: [], failure: null } : i)));
+  };
   const combinable = useMemo(() => {
     const kind = current?.info.kind;
     if (kind !== "pdf" && kind !== "image") return [];
@@ -211,7 +230,7 @@ export function Convert({ incoming, setChip }: ScreenProps) {
         </div>
         <ul className="queue">
           {items.map((item) => (
-            <QueueRow key={item.id} item={item} selected={item.id === selected} onSelect={() => setSelected(item.id)} onRemove={() => setItems((old) => old.filter((i) => i.id !== item.id))} />
+            <QueueRow key={item.id} item={item} selected={item.id === selected} onSelect={() => setSelected(item.id)} onRemove={() => remove(item.id)} />
           ))}
         </ul>
         <div className="panel save-bar">
@@ -226,7 +245,7 @@ export function Convert({ incoming, setChip }: ScreenProps) {
           )}
           <span className="grow" />
           {count("done") > 0 && !busy && (
-            <button type="button" className="button" onClick={() => setItems((old) => old.filter((i) => i.state !== "done"))}>
+            <button type="button" className="button" onClick={clearDone}>
               Clear done
             </button>
           )}
@@ -250,6 +269,8 @@ export function Convert({ incoming, setChip }: ScreenProps) {
             combine={combinable.length > 1 ? combinable.length : 0}
             combining={combining}
             onCombine={combine}
+            alike={alike.length}
+            onUseForAll={useForAll}
             onChange={(change) => patch(current.id, { ...change, state: "waiting", value: 0, notes: [], failure: null })}
             onConvert={() => convertAll([current.id])}
             onSend={(tab) => send(tab, current.files)}
@@ -312,11 +333,13 @@ function Details(props: {
   combine: number;
   combining: number | null;
   onCombine: () => void;
+  alike: number;
+  onUseForAll: () => void;
   onChange: (change: Partial<Item>) => void;
   onConvert: () => void;
   onSend: (tab: "cut" | "join") => void;
 }) {
-  const { item, busy, combine, combining, onCombine, onChange, onConvert, onSend } = props;
+  const { item, busy, combine, combining, onCombine, alike, onUseForAll, onChange, onConvert, onSend } = props;
   const { info, to, options } = item;
   const choice = info.choices.find((c) => c.id === to)!;
   const setOption = (change: Partial<ConvertOptions>) => onChange({ options: { ...options, ...change } });
@@ -365,7 +388,7 @@ function Details(props: {
         )}
         {to === "gif" && <GifFields value={options.gif} disabled={busy} onChange={(gif) => setOption({ gif })} />}
         {to === "fit" && <SizeField value={options.megabytes} disabled={busy} onChange={(megabytes) => setOption({ megabytes })} />}
-        {to === "adjust" && <AdjustFields value={options.adjust} video={info.kind === "video"} disabled={busy} onChange={(adjust) => setOption({ adjust })} />}
+        {to === "adjust" && <AdjustFields path={info.path} value={options.adjust} disabled={busy} onChange={(adjust) => setOption({ adjust })} />}
         {to === "split" && (
           <div className="stack">
             <span className="label">Pages</span>
@@ -411,6 +434,11 @@ function Details(props: {
               </>
             )}
           </div>
+        )}
+        {alike > 0 && (
+          <button type="button" className="button" disabled={busy} onClick={onUseForAll} title="Gives the other files of this kind the same format and settings">
+            {alike === 1 ? "Same settings for the other file" : `Same settings for the other ${alike} files`}
+          </button>
         )}
         {combine > 0 && (
           <button type="button" className="button large" disabled={busy} onClick={onCombine}>

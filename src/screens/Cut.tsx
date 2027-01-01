@@ -2,15 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { CommitField, Select, Toggle } from "../components/controls";
-import { Back, Cross, Forward, NextKey, Pause, Picture, Play, PreviousKey, Redo, Undo } from "../components/icons";
+import { Back, Cross, Forward, Loud, Muted, NextKey, Pause, Picture, Play, PreviousKey, Redo, Swap, Undo } from "../components/icons";
 import { FailureCard, JobProgress, JobResult, useJob } from "../components/job";
 import { GifFields } from "../components/options";
-import { SilenceFinder } from "../components/SilenceFinder";
+import { Finders } from "../components/Finders";
 import { Timeline, type Mark } from "../components/Timeline";
 import { api, asFailure, startJob, type CutMode, type CutPlan, type Failure, type Media, type Segment } from "../lib/api";
 import { about, clock, codec, fps, mark as markText, parseTime, short } from "../lib/format";
 import { useHistory } from "../lib/history";
-import { recallCuts, rememberCuts } from "../lib/remember";
+import { forgetVideo, recallCuts, recentVideos, rememberCuts, rememberVideo } from "../lib/remember";
 import { belongsToControl, useRemembered, useShared, type ScreenProps } from "../lib/shared";
 
 const VIDEO_TYPES = ["mp4", "mkv", "mov", "avi", "webm", "m4v", "ts", "mts", "m2ts", "flv", "wmv", "mpg", "mpeg", "3gp"];
@@ -20,7 +20,13 @@ const FORMATS = [
   { value: "mkv", label: "MKV" },
   { value: "mov", label: "MOV" },
   { value: "gif", label: "GIF (no sound)" },
+  { value: "mp3", label: "Sound only, MP3" },
+  { value: "m4a", label: "Sound only, M4A" },
+  { value: "wav", label: "Sound only, WAV" },
+  { value: "flac", label: "Sound only, FLAC" },
 ];
+const SOUNDS = ["mp3", "m4a", "wav", "flac"];
+const SPEEDS = [1, 1.5, 2, 0.5];
 const GIF_LIMIT = 120;
 
 let nextId = 1;
@@ -44,7 +50,12 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
   const [tip, setTip] = useState("");
   const [snap, setSnap] = useRemembered("cut.snap", true);
   const [mode, setMode] = useRemembered<CutMode>("cut.mode", "fast");
-  const [format, setFormat] = useRemembered("cut.format", "mp4");
+  const [wantedFormat, setFormat] = useRemembered("cut.format", "mp4");
+  // A silent video cannot be saved as sound, whatever the last one was saved as.
+  const format = media && !media.audio && SOUNDS.includes(wantedFormat) ? "mp4" : wantedFormat;
+  const [muted, setMuted] = useRemembered("cut.muted", false);
+  const [speed, setSpeed] = useState(1);
+  const [recent, setRecent] = useState(recentVideos);
   const [gif, setGif] = useRemembered("cut.gif", { width: 480, fps: 15 });
   const [joined, setJoined] = useState(false);
   const [plans, setPlans] = useState<CutPlan[]>([]);
@@ -82,8 +93,12 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
         setPendingIn(null);
         setTime(0);
         setPlaying(false);
+        rememberVideo(clip.media);
       } catch (error) {
-        if (turn === opened.current) setOpenFailure(asFailure(error));
+        if (turn !== opened.current) return;
+        setOpenFailure(asFailure(error));
+        forgetVideo(path);
+        setRecent(recentVideos());
       } finally {
         if (turn === opened.current) setOpening(false);
       }
@@ -260,6 +275,21 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
     }
   }, [toKey, time, marks, duration, snap, setMarks]);
 
+  /** Keeps what was left out and drops what was kept. */
+  const swap = useCallback(() => {
+    const edges = [0, ...marks.flatMap((m) => [m.start, m.end]), duration];
+    const gaps: Segment[] = [];
+    let end = 0;
+    for (let i = 0; i < edges.length; i += 2) {
+      end = Math.max(end, edges[i]);
+      if (edges[i + 1] - end >= frame) gaps.push({ start: end, end: edges[i + 1] });
+    }
+    if (!gaps.length) return setTip("The segments cover the whole video, so nothing would be left.");
+    const next = toMarks(gaps);
+    setMarks(() => next);
+    setSelected(null);
+  }, [marks, duration, frame, setMarks]);
+
   const remove = useCallback((id: number) => setMarks((old) => (old.some((m) => m.id === id) ? old.filter((m) => m.id !== id) : old)), [setMarks]);
 
   const keepSound = (parts: Segment[], gap: number) => {
@@ -273,6 +303,21 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
     setJoined(next.length > 1);
     setOrigin({ text: `Marked ${next.length} ${next.length === 1 ? "part" : "parts"} with sound and skipped ${short(duration - kept)} of silence. Precise mode is on, so the pauses stay out.`, marks: next });
   };
+
+  const keepScenes = (parts: Segment[]) => {
+    if (parts.length < 2) return setOrigin({ text: "No scene change was found. Try the Small setting.", marks });
+    const next = toMarks(parts);
+    setMarks(() => next);
+    setSelected(null);
+    // A fast cut would start each scene with the end of the one before.
+    setMode("precise");
+    setJoined(false);
+    setOrigin({ text: `Marked ${next.length} scenes. Remove the ones you do not want. Precise mode is on, so each starts on its first frame.`, marks: next });
+  };
+
+  useEffect(() => {
+    if (video.current) video.current.playbackRate = speed;
+  }, [speed, preview]);
 
   useEffect(() => {
     if (!active || !media) return;
@@ -291,6 +336,10 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
         p: playKept,
         f: saveFrame,
         " ": togglePlay,
+        k: togglePlay,
+        j: () => seek(time - 5),
+        l: () => seek(time + 5),
+        m: () => setMuted((old) => !old),
         arrowleft: () => (event.shiftKey ? jumpKey(-1) : step(-1)),
         arrowright: () => (event.shiftKey ? jumpKey(1) : step(1)),
         home: () => seek(0),
@@ -304,7 +353,7 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [active, media, setIn, setOut, split, togglePlay, playKept, saveFrame, jumpKey, step, seek, duration, selected, remove, undo, redo]);
+  }, [active, media, setIn, setOut, split, togglePlay, playKept, saveFrame, jumpKey, step, seek, time, duration, selected, remove, undo, redo, setMuted]);
 
   // Ask the engine what each cut will really do, so the numbers match the export.
   useEffect(() => {
@@ -347,6 +396,17 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
         <button type="button" className="button" onClick={browse} disabled={opening}>
           Open a video
         </button>
+        {recent.length > 0 && !opening && (
+          <div className="recent-videos">
+            <span className="label">Opened last</span>
+            {recent.map((item) => (
+              <button key={item.path} type="button" onClick={() => load(item.path)} title={item.path}>
+                <span className="clip-text">{item.name}</span>
+                <span className="mono">{short(item.duration)}</span>
+              </button>
+            ))}
+          </div>
+        )}
         {openFailure && <FailureCard failure={openFailure} onClose={() => setOpenFailure(null)} />}
       </div>
     );
@@ -356,9 +416,11 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
   const total = marks.reduce((sum, m) => sum + m.end - m.start, 0);
   const encoded = plans.reduce((sum, p) => sum + p.encoded, 0);
   const isGif = format === "gif";
+  const isSound = SOUNDS.includes(format);
+  const formats = media.audio ? FORMATS : FORMATS.filter((f) => !SOUNDS.includes(f.value));
   const longest = joined && marks.length > 1 ? total : Math.max(0, ...marks.map((m) => m.end - m.start));
   const tooLong = isGif && longest > GIF_LIMIT;
-  const estimate = isGif ? 1 + (total * details.width * details.height * rate) / 1e8 : mode === "fast" ? 1 + (media.size * (total / duration)) / 150e6 : 2 + encoded * ((details.width * details.height * rate) / 1.2e8) + marks.length;
+  const estimate = isSound ? 1 + total / 60 : isGif ? 1 + (total * details.width * details.height * rate) / 1e8 : mode === "fast" ? 1 + (media.size * (total / duration)) / 150e6 : 2 + encoded * ((details.width * details.height * rate) / 1.2e8) + marks.length;
   const busy = job.running !== null;
 
   return (
@@ -370,6 +432,7 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
               ref={video}
               src={preview.url}
               preload="auto"
+              muted={muted}
               onPlay={() => setPlaying(true)}
               onPause={() => {
                 onlyKept.current = false;
@@ -391,6 +454,14 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
             {media.audio ? ` · ${codec(media.audio.codec)}` : " · no sound"}
           </span>
           <div className="stage-frame">
+            {media.audio && (
+              <button type="button" aria-label={muted ? "Sound on" : "Mute the preview"} title={`${muted ? "Sound on" : "Mute the preview"} (M). Exports keep their sound.`} onClick={() => setMuted(!muted)}>
+                {muted ? <Muted /> : <Loud />}
+              </button>
+            )}
+            <button type="button" className="mono" aria-label={`Preview speed ${speed}x`} title="Speed of the preview. Exports are not changed." onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}>
+              {speed}x
+            </button>
             {savedFrame && (
               <button type="button" className="clip-text" onClick={() => api.reveal(savedFrame.files[0])} title={savedFrame.files[0]}>
                 Saved. Show in folder
@@ -453,6 +524,7 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
         </div>
 
         <Timeline
+          active={active}
           path={media.path}
           duration={duration}
           fps={rate}
@@ -477,7 +549,7 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
               name="Fast"
               tag="INSTANT"
               text="Copies the stream. Each start moves back to the previous keyframe, no quality loss."
-              disabled={busy || isGif}
+              disabled={busy || isGif || isSound}
             />
             <ModeCard
               on={mode === "precise"}
@@ -485,7 +557,7 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
               name="Precise"
               tag="FRAME-EXACT"
               text="Re-encodes only the few frames at each edge. The rest is copied."
-              disabled={busy || isGif}
+              disabled={busy || isGif || isSound}
             />
           </div>
 
@@ -494,6 +566,9 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
               <span className="label">Segments</span>
               <span className="hint segments-total">
                 total {short(total)}
+                <button type="button" className="icon-button" aria-label="Keep the other parts instead" title="Swap: keep the other parts instead" disabled={!marks.length || busy} onClick={swap}>
+                  <Swap />
+                </button>
                 <button type="button" className="icon-button" aria-label="Undo" title="Undo (Ctrl + Z)" disabled={!canUndo || busy} onClick={undo}>
                   <Undo />
                 </button>
@@ -525,12 +600,12 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
             <button type="button" className="button dashed" disabled={busy} onClick={() => add(toKey(time), Math.min(duration, toKey(time) + 5))}>
               + Add segment at playhead
             </button>
-            {media.audio && <SilenceFinder path={media.path} disabled={busy} onFound={keepSound} />}
+            <Finders path={media.path} sound={media.audio !== null} disabled={busy} onSound={keepSound} onScenes={keepScenes} />
           </div>
 
           <div className="stack">
             <span className="label">Output</span>
-            <Select label="Container" value={format} options={FORMATS} onChange={setFormat} disabled={busy} />
+            <Select label="Container" value={format} options={formats} onChange={setFormat} disabled={busy} />
             <label className="check">
               <input type="checkbox" checked={joined} disabled={busy || marks.length < 2} onChange={(event) => setJoined(event.target.checked)} />
               Join kept segments into one file
@@ -538,7 +613,8 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
           </div>
           {isGif && <GifFields value={gif} onChange={setGif} disabled={busy} />}
 
-          {plans.length > 0 && !isGif && (
+          {isSound && <span className="hint">Only the sound is saved, cut exactly on your marks.</span>}
+          {plans.length > 0 && !isGif && !isSound && (
             <div className="note">
               <strong>What this does to your marks</strong>
               <ShiftNote mode={mode} plans={plans} />
@@ -558,7 +634,7 @@ export function Cut({ active, incoming, setChip }: ScreenProps) {
                 Export {marks.length || ""} {marks.length === 1 ? "segment" : "segments"}
               </button>
               <div className="row">
-                <button type="button" className="button large grow" disabled={!marks.length || isGif} onClick={sendToJoin} title="Exports the segments, then opens them in Join">
+                <button type="button" className="button large grow" disabled={!marks.length || isGif || isSound} onClick={sendToJoin} title="Exports the segments, then opens them in Join">
                   Send to Join
                 </button>
                 <button type="button" className="button large" onClick={browse}>

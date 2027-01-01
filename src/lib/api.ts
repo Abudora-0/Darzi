@@ -23,6 +23,8 @@ export interface Media {
   audio: { codec: string; sampleRate: number; channels: number } | null;
   subtitles: string[];
   chapters: number[];
+  /** A photo, which has no length of its own. */
+  still: boolean;
 }
 
 export interface Segment {
@@ -41,12 +43,22 @@ export interface CutPlan {
 
 export type CutMode = "fast" | "precise";
 export type Fit = "bars" | "blur" | "crop";
+export type Between = "cut" | "black" | "dissolve";
 
 export interface Target {
   width: number;
   height: number;
   fps: string;
   fit: Fit;
+  between: Between;
+}
+
+export interface Music {
+  path: string;
+  /** Percent of its own loudness. */
+  volume: number;
+  /** What is left of the sound of the clips, in percent. */
+  clips: number;
 }
 
 export interface Verdict {
@@ -92,11 +104,28 @@ export interface GifOptions {
   fps: number;
 }
 
+/** The part of the picture to keep, in shares of its width and height. */
+export interface Crop {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface Adjust {
+  crop: Crop | null;
   /** Degrees to the right. */
   turn: number;
   speed: number;
   sound: "keep" | "even" | "mute";
+  /** Percent, 100 being the loudness of the source. */
+  volume: number;
+  /** Seconds. */
+  fadeIn: number;
+  fadeOut: number;
+  title: { text: string; place: "top" | "middle" | "bottom"; size: "small" | "medium" | "large" };
+  /** Path of a subtitle file to draw on the picture. */
+  subtitles: string | null;
 }
 
 export interface RecordSettings {
@@ -115,7 +144,10 @@ export type Source =
   | { kind: "window"; id: number; title: string }
   | { kind: "region"; display: string; x: number; y: number; width: number; height: number };
 
+export type Theme = "system" | "light" | "dark";
+
 export interface Settings {
+  theme: Theme;
   outputDir: string | null;
   recordDir: string | null;
   recordSource: Source | null;
@@ -186,7 +218,7 @@ export interface Failure {
 
 export type Work =
   | { kind: "cut"; path: string; segments: Segment[]; mode: CutMode; format: string; gif: GifOptions; joined: boolean; outputDir: string | null }
-  | { kind: "join"; paths: string[]; target: Target; format: string; name: string; outputDir: string | null }
+  | { kind: "join"; paths: string[]; photoSeconds: number; music: Music | null; target: Target; format: string; name: string; outputDir: string | null }
   | { kind: "convert"; path: string; to: string; options: ConvertOptions; outputDir: string | null }
   | { kind: "combine"; paths: string[]; background: string; outputDir: string | null }
   | { kind: "frame"; path: string; time: number; outputDir: string | null }
@@ -201,6 +233,8 @@ export const api = {
   detect: (path: string) => invoke<FileInfo>("detect_file", { path }),
   thumbnail: (path: string, time: number) => invoke<string>("thumbnail", { path, time }).then(convertFileSrc),
   still: (path: string, time: number) => invoke<string>("still_frame", { path, time }).then(convertFileSrc),
+  /** A JPG of one picture with the changes applied. */
+  adjustLook: (path: string, adjust: Adjust, time: number) => invoke<ArrayBuffer>("adjust_look", { path, adjust, time }),
   waveform: (path: string) => invoke<{ per_second: number; peaks: number[] }>("waveform", { path }),
   cancel: (id: string) => invoke<void>("cancel_job", { id }),
   hasJobs: () => invoke<boolean>("has_jobs"),
@@ -238,8 +272,12 @@ type OnProgress = (value: number, message: string) => void;
 export const startJob = (work: Work, onProgress: OnProgress) => track(work.kind, (id) => invoke<Output>("run_job", { id, work }), onProgress);
 
 /** Finds the parts of a video that are not silent. */
-export const startListening = (path: string, below: number, gap: number, onProgress: OnProgress) =>
+export const findSound = (path: string, below: number, gap: number, onProgress: OnProgress) =>
   track("listen", (id) => invoke<Segment[]>("find_sound", { id, path, below, gap }), onProgress);
+
+/** Finds where one shot ends and the next begins. */
+export const findScenes = (path: string, change: number, onProgress: OnProgress) =>
+  track("scenes", (id) => invoke<Segment[]>("find_scenes", { id, path, change }), onProgress);
 
 function track<T>(kind: string, start: (id: string) => Promise<T>, onProgress: OnProgress) {
   const id = `${kind}-${Date.now()}-${count++}`;

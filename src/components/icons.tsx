@@ -25,6 +25,10 @@ export const Pause = () => icon(16, <path d="M4 3h3v10H4zM9 3h3v10H9z" fill="cur
 export const Undo = () => icon(16, <path d="M6 3L2.5 6.5 6 10M3 6.5h6.5a3.5 3.5 0 0 1 0 7H6" />);
 export const Redo = () => icon(16, <path d="M10 3l3.5 3.5L10 10M13 6.5H6.5a3.5 3.5 0 0 0 0 7H10" />);
 export const Picture = () => icon(16, <path d="M2 3h12v10H2zM2 11l3.5-3.5 3 3 2-2L14 11.5M10.5 5.5h.01" strokeLinejoin="round" />);
+export const Swap = () => icon(16, <path d="M2 5.5h11M10 2.5l3 3-3 3M14 10.5H3M6 7.5l-3 3 3 3" />);
+export const Loud = () => icon(16, <path d="M2 6h2.5L8 3v10L4.5 10H2zM10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.4 6.4 0 0 1 0 9" strokeLinejoin="round" />);
+export const Muted = () => icon(16, <path d="M2 6h2.5L8 3v10L4.5 10H2zM10.5 6l4 4M14.5 6l-4 4" strokeLinejoin="round" />);
+export const Note = () => icon(16, <path d="M6 12.5V3.5l7-1.5v9M6 12.5a2 1.6 0 1 1-4 0 2 1.6 0 0 1 4 0zM13 11a2 1.6 0 1 1-4 0 2 1.6 0 0 1 4 0z" />);
 export const Cross = () => icon(12, <path d="M2 2l8 8M10 2l-8 8" />);
 export const Plus = () => icon(12, <path d="M6 1v10M1 6h10" />);
 export const Minus = () => icon(12, <path d="M1 6h10" />);
