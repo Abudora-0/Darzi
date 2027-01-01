@@ -27,6 +27,8 @@ pub struct Video {
     pub pixel_format: String,
     pub hdr: bool,
     pub transfer: String,
+    /// Empty or "unknown" when the file does not say.
+    pub color_space: String,
     pub interlaced: bool,
     pub start: f64,
     /// Hash of codec parameters (SPS and PPS). Equal hashes are safe to join by copy.
@@ -212,6 +214,7 @@ fn read_video(s: &Value) -> Video {
         pixel_format: text(&s["pix_fmt"]),
         hdr: transfer == "smpte2084" || transfer == "arib-std-b67",
         transfer,
+        color_space: text(&s["color_space"]),
         interlaced: !matches!(s["field_order"].as_str(), None | Some("progressive" | "unknown")),
         start: number(&s["start_time"]),
         params: text(&s["extradata_hash"]),

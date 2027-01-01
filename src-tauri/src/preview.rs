@@ -10,7 +10,7 @@ use std::time::UNIX_EPOCH;
 
 use crate::ffmpeg::{self, Encoder};
 use crate::job::{need_space, Failure, Job, Result};
-use crate::picture;
+use crate::picture::{self, FOR_JPG};
 use crate::probe::{still_input, Media};
 
 const CACHE_LIMIT: u64 = 1 << 30;
@@ -52,7 +52,7 @@ pub fn thumbnail(job: &Job, cache: &Path, path: &Path, time: f64) -> Result<Path
         let grab = |time: f64| {
             let list = args![
                 "-v", "error", "-nostdin", "-y", "-threads", "1", "-ss", format!("{time:.3}"), "-i", path, "-map", "0:V:0",
-                "-frames:v", "1", "-vf", "scale=200:112:force_original_aspect_ratio=increase,crop=200:112,setsar=1",
+                "-frames:v", "1", "-vf", format!("scale=200:112:force_original_aspect_ratio=increase:{FOR_JPG},crop=200:112,setsar=1"),
                 "-q:v", "5", "-update", "1", "-f", "mjpeg", temp
             ];
             ffmpeg::capture(job, "ffmpeg", &list)
@@ -78,7 +78,7 @@ pub fn still(job: &Job, cache: &Path, path: &Path, time: f64) -> Result<PathBuf>
         list.extend(still_input(path));
         list.extend(args![
             "-i", path, "-map", "0:V:0", "-frames:v", "1",
-            "-vf", "scale=iw*sar:ih,scale=640:640:force_original_aspect_ratio=decrease,setsar=1", "-q:v", "4",
+            "-vf", format!("scale=iw*sar:ih,scale=640:640:force_original_aspect_ratio=decrease:{FOR_JPG},setsar=1"), "-q:v", "4",
             "-update", "1", "-f", "mjpeg", temp
         ]);
         ffmpeg::capture(job, "ffmpeg", &list).map(|_| ())

@@ -45,7 +45,7 @@ fn a_saved_frame_is_the_one_on_screen() {
         let at = f64::from(number) / rate;
         let request = FrameRequest { path: path.clone(), time: at + 0.3 / rate, output_dir: Some(dir.clone()) };
         let file: PathBuf = extract::frame(&Job::quiet(), &media, &frames, &request).unwrap().files[0].clone().into();
-        let (saved, source) = (gray_frames(&file, 0.0, 1), gray_frames(&path, at - 1.0 / rate, 3));
+        let (saved, source) = (shown_frames(&file, 0.0, 1), shown_frames(&path, at - 1.0 / rate, 3));
         let off: Vec<_> = source.iter().map(|f| difference(&saved[0], f)).collect();
         println!("{file:?}: previous {:.2}, wanted {:.2}, next {:.2}", off[0], off[1], off[2]);
         assert!(off[1] < 1.0 && off[1] < off[0] && off[1] < off[2]);

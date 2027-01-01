@@ -13,9 +13,21 @@ pub enum Fit {
     Crop,
 }
 
-/// Steps that fix the source itself: interlacing and HDR. FFmpeg applies rotation on its own.
+/// HD video that does not name its color matrix. Players read it as BT.709, FFmpeg as the older BT.601.
+fn unlabelled_hd(video: &Video) -> bool {
+    matches!(video.color_space.as_str(), "" | "unknown")
+        && (video.coded_width >= 1280 || video.coded_height > 576)
+        && video.pixel_format.starts_with("yuv")
+        // These follow the JPEG rule at any size.
+        && !matches!(video.codec.as_str(), "mjpeg" | "webp")
+}
+
+/// Steps that fix the source itself: missing color labels, interlacing and HDR. FFmpeg applies rotation on its own.
 pub fn clean(video: &Video) -> Vec<String> {
     let mut steps = Vec::new();
+    if !video.hdr && unlabelled_hd(video) {
+        steps.push("setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709".into());
+    }
     if video.interlaced {
         steps.push("bwdif=mode=send_frame".into());
     }
@@ -44,6 +56,9 @@ pub fn keep(input: &str, segments: &[Segment], from: f64, output: &str) -> Strin
     graph.push_str(&format!("concat=n={}:v=1:a=0{output}", segments.len()));
     graph
 }
+
+/// For the last `scale` before a JPG, which is always read as full range BT.601.
+pub const FOR_JPG: &str = "out_color_matrix=bt601:out_range=pc";
 
 fn even(value: f64) -> u32 {
     ((value / 2.0).round() as u32 * 2).max(2)

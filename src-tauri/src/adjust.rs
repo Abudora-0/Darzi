@@ -167,7 +167,7 @@ pub fn look(job: &Job, media: &Media, wanted: &Adjust, time: f64, work: &Workspa
     let video = media.video.as_ref().ok_or_else(|| Failure::new("This file has no video."))?;
     let time = time.clamp(0.0, (media.duration - 0.2).max(0.0));
     let mut steps = wanted.picture(video, media.duration, time, work)?;
-    steps.push("scale=720:720:force_original_aspect_ratio=decrease".into());
+    steps.push(format!("scale=720:720:force_original_aspect_ratio=decrease:{}", picture::FOR_JPG));
     let list = args![
         "-v", "error", "-nostdin", "-ss", format!("{time:.3}"), "-i", media.path.clone(), "-map", "0:V:0", "-frames:v", "1",
         "-vf", steps.join(","), "-q:v", "4", "-f", "mjpeg", "-"

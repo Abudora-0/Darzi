@@ -3,10 +3,12 @@ mod common;
 use std::path::{Path, PathBuf};
 
 use common::*;
-use darzi_lib::job::Job;
+use darzi_lib::adjust::{self, Adjust};
+use darzi_lib::extract::{self, FrameRequest};
+use darzi_lib::job::{Job, Workspace};
 use darzi_lib::join::{judge, run, Between, JoinRequest, Target};
 use darzi_lib::picture::Fit;
-use darzi_lib::probe::{probe, ratio};
+use darzi_lib::probe::{probe, ratio, Frames};
 
 fn request(names: &[&str], dir: &Path, fps: &str, fit: Fit) -> JoinRequest {
     JoinRequest {
@@ -118,4 +120,37 @@ fn colors_stay_true_beside_a_tall_clip() {
             assert!(near(8, [200, 100, 50]) && near(1, sides) && near(14, sides));
         }
     }
+}
+
+/// Players read HD video without color labels as BT.709, so that is what every result must be made from.
+#[test]
+fn unlabelled_hd_video_keeps_its_colors() {
+    let dir = out("unlabelled");
+    let source = dir.join("plain.mp4");
+    ffmpeg(&[
+        "-y", "-f", "lavfi", "-i", "color=0xC86432:s=1280x720:r=30:d=2", "-vf",
+        "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=colorspace=unknown:color_primaries=unknown:color_trc=unknown",
+        source.to_str().unwrap(),
+    ]);
+    let media = probe(&Job::quiet(), &source).unwrap();
+    assert_eq!(media.video.as_ref().unwrap().color_space, "");
+    let close = |what: &str, pixel: &[u8]| {
+        println!("{what}: {pixel:?}");
+        assert!(pixel.iter().zip([200, 100, 50]).all(|(a, b)| a.abs_diff(b) < 8), "{what} {pixel:?}");
+    };
+
+    let mut request = request(&[], &dir, "30", Fit::Blur);
+    request.paths = vec![source.clone(), source.clone()];
+    let made = run(&Job::quiet(), &request).unwrap().files.remove(0);
+    let (pixel, _) = ffmpeg(&["-v", "error", "-i", &made, "-frames:v", "1", "-vf", "scale=in_color_matrix=bt709,crop=1:1,format=rgb24", "-f", "rawvideo", "-"]);
+    close("joined", &pixel);
+
+    let frames = Frames::read(&Job::quiet(), &media).unwrap();
+    let request = FrameRequest { path: source.clone(), time: 1.0, output_dir: Some(dir.clone()) };
+    let saved = extract::frame(&Job::quiet(), &media, &frames, &request).unwrap().files.remove(0);
+    close("saved frame", &image::open(saved).unwrap().to_rgb8().get_pixel(600, 300).0);
+
+    let work = Workspace::beside(&dir).unwrap();
+    let look = adjust::look(&Job::quiet(), &media, &Adjust::default(), 1.0, &work).unwrap();
+    close("adjust picture", &image::load_from_memory(&look).unwrap().to_rgb8().get_pixel(300, 150).0);
 }

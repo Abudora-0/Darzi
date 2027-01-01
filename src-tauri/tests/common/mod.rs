@@ -31,10 +31,22 @@ pub fn ffmpeg(args: &[&str]) -> (Vec<u8>, String) {
 }
 
 /// Small gray copies of frames, to compare content without caring about re-encode noise.
+/// All are read as BT.709, as a player does with HD, whether the file names its color matrix or not.
 pub fn gray_frames(file: &Path, from: f64, count: usize) -> Vec<Vec<u8>> {
+    small_gray(file, from, count, "setparams=colorspace=bt709,")
+}
+
+/// The same for what a screen shows, which has no colors outside RGB. This also reads pictures.
+pub fn shown_frames(file: &Path, from: f64, count: usize) -> Vec<Vec<u8>> {
+    let picture = file.extension().is_some_and(|e| e == "png");
+    small_gray(file, from, count, if picture { "" } else { "setparams=colorspace=bt709,scale=iw:ih,format=rgb24," })
+}
+
+fn small_gray(file: &Path, from: f64, count: usize, first: &str) -> Vec<Vec<u8>> {
+    let filters = format!("{first}scale=160:90:out_color_matrix=bt709,format=gray");
     let (data, _) = ffmpeg(&[
         "-v", "error", "-ss", &format!("{:.6}", (from - 0.001).max(0.0)), "-i", file.to_str().unwrap(), "-map", "0:v:0",
-        "-frames:v", &count.to_string(), "-vf", "scale=160:90,format=gray", "-fps_mode", "passthrough", "-f", "rawvideo", "-",
+        "-frames:v", &count.to_string(), "-vf", &filters, "-fps_mode", "passthrough", "-f", "rawvideo", "-",
     ]);
     data.chunks(160 * 90).map(<[u8]>::to_vec).collect()
 }
