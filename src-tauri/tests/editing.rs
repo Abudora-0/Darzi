@@ -86,6 +86,11 @@ fn words_land_on_the_picture() {
     println!("title: top half {top:.1}, bottom half {bottom:.1}");
     assert!(top > bottom + 3.0);
 
+    let fast = adjusted(&source, &dir, Adjust { title: title.clone(), speed: 4.0, ..Adjust::default() }).unwrap();
+    assert!(average(&gray_frames(&fast, 1.4, 1)[0][..160 * 45]) > 3.0, "the text stays until the end at any speed");
+    let slow = adjusted(&source, &dir, Adjust { title, speed: 0.5, ..Adjust::default() }).unwrap();
+    assert!(average(&gray_frames(&slow, 11.8, 1)[0][..160 * 45]) > 3.0);
+
     let srt = dir.join("الفاظ.srt");
     fs::write(&srt, "1\n00:00:01,000 --> 00:00:02,500\nیہ ایک جملہ ہے\n\n2\n00:00:04,000 --> 00:00:05,000\nEnglish line\n").unwrap();
     let wanted = Adjust { subtitles: Some(srt.clone()), speed: 2.0, ..Adjust::default() };

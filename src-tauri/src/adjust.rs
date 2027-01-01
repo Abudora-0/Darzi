@@ -106,8 +106,9 @@ impl Adjust {
         self.sound == Sound::Keep && self.speed == 1.0 && self.volume == 100.0 && !self.fades()
     }
 
-    /// The picture steps up to the speed: crop, turn and words. `from` is the source time of the first picture.
-    fn picture(&self, video: &Video, seconds: f64, from: f64, work: &Workspace) -> Result<Vec<String>> {
+    /// The picture steps up to the speed: crop, turn and words. Times are those of the source: `length` is all of it
+    /// and `from` the first picture wanted.
+    fn picture(&self, video: &Video, length: f64, from: f64, work: &Workspace) -> Result<Vec<String>> {
         let mut steps = picture::clean(video);
         let (mut width, mut height) = (video.width, video.height);
         steps.push(format!("scale={width}:{height},setsar=1"));
@@ -142,7 +143,7 @@ impl Adjust {
         }
         if !self.title.text.trim().is_empty() {
             let file = work.file("title.ass");
-            std::fs::write(&file, words::title_file(&self.title, width, height, seconds))?;
+            std::fs::write(&file, words::title_file(&self.title, width, height, length))?;
             steps.push(words::burn(&file, width, height));
         }
         Ok(steps)
@@ -190,7 +191,7 @@ pub fn run(job: &Job, media: &Media, wanted: &Adjust, to: &str, dir: &Path, work
         notes.push("The subtitle tracks inside the source were left out.".into());
     }
     let steps = match &media.video {
-        Some(video) => wanted.picture(video, seconds, 0.0, work)?,
+        Some(video) => wanted.picture(video, media.duration, 0.0, work)?,
         None => Vec::new(),
     };
     let change = Change { wanted, seconds, steps, copy_video: same_picture && fits_mp4(media) };
