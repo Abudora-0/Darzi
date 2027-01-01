@@ -6,11 +6,25 @@ use std::thread::sleep;
 use std::time::{Duration, Instant};
 
 use common::*;
-use darzi_lib::capture::Source;
+use darzi_lib::capture::{self, Grab, Source};
 use darzi_lib::job::Job;
 use darzi_lib::probe::probe;
 use darzi_lib::record::{Event, Phase, Recorder, Saved, Setup, test_speed};
 use darzi_lib::settings::RecordSettings;
+
+#[test]
+fn recorded_colors_are_those_of_the_screen() {
+    let dir = out("record-colors");
+    let screen = Grab { filter: "color=0xC86432:s=1280x720:r=30:d=1".into(), width: 1280, height: 720 };
+    // The stand-in for the screen is not on the graphics card.
+    let filter = capture::filter(&screen, Some((1920, 1080)), "nv12").into_string().unwrap().replace("hwdownload,", "");
+    let file = dir.join("colors.mp4");
+    ffmpeg(&["-y", "-filter_complex", &filter, "-map", "[v]", "-c:v", "libx264", file.to_str().unwrap()]);
+    assert_eq!(probe(&Job::quiet(), &file).unwrap().video.unwrap().color_space, "bt709");
+    let (pixel, _) = ffmpeg(&["-v", "error", "-i", file.to_str().unwrap(), "-frames:v", "1", "-vf", "scale=in_color_matrix=bt709,crop=1:1,format=rgb24", "-f", "rawvideo", "-"]);
+    println!("recorded {pixel:?}, screen [200, 100, 50]");
+    assert!(pixel.iter().zip([200, 100, 50]).all(|(a, b)| a.abs_diff(b) < 6));
+}
 
 /// Test programs are not DPI aware by default, and would see a smaller screen than the app does.
 fn real_pixels() {
@@ -65,6 +79,7 @@ fn records_the_screen_with_sound_and_markers() {
     println!("{:.2} s, {}x{} at {} fps, sound {:?}", media.duration, video.width, video.height, video.fps, media.audio);
     assert!((media.duration - 5.0).abs() < 0.6, "{}", media.duration);
     assert_eq!((video.fps.round(), video.codec.as_str()), (30.0, "h264"));
+    assert_eq!(video.color_space, "bt709");
     assert!(media.audio.is_some());
     let (_, chapters) = ffmpeg(&["-i", file.to_str().unwrap()]);
     assert!(chapters.contains("Marker 1"), "{chapters}");

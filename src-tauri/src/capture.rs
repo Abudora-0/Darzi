@@ -292,8 +292,8 @@ pub fn exclusive_full_screen() -> bool {
     unsafe { SHQueryUserNotificationState().is_ok_and(|state| state == QUNS_RUNNING_D3D_FULL_SCREEN) }
 }
 
-/// Scales inside FFmpeg and hands over pixels the encoder can take.
+/// Scales inside FFmpeg and hands over pixels the encoder can take, in the color matrix that players expect of HD video.
 pub fn filter(grab: &Grab, size: Option<(i32, i32)>, pixels: &str) -> OsString {
     let resize = size.map(|(w, h)| format!("{w}:{h}:")).unwrap_or_default();
-    format!("{},showinfo,hwdownload,format=bgra,scale={resize}flags=fast_bilinear:threads=4,format={pixels}[v]", grab.filter).into()
+    format!("{},showinfo,hwdownload,format=bgra,scale={resize}flags=fast_bilinear:threads=4:out_color_matrix=bt709:out_range=tv,format={pixels}[v]", grab.filter).into()
 }
