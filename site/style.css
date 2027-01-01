@@ -18,29 +18,29 @@
 
 :root {
   color-scheme: light;
-  accent-color: var(--ultramarine);
-  scrollbar-color: var(--border-strong) var(--mist);
+  accent-color: var(--accent);
+  scrollbar-color: var(--border-strong) var(--ground);
 
-  --ink: #17142e;
-  --ink-soft: #37344f;
-  --muted: #56536e;
-  --ultramarine: #3730eb;
-  --ultramarine-dark: #2a24c4;
-  --lime: #d2f04a;
-  --lilac: #a5a1f2;
-  --mist: #e4e4ef;
-  --mist-dark: #d4d3e6;
-  --paper: #f7f7fc;
+  --ink: #271a15;
+  --ink-soft: #47362e;
+  --muted: #5e5048;
+  --accent: #0b6a60;
+  --accent-dark: #08524a;
+  --thread: #ffb938;
+  --tint: #9bd0c2;
+  --ground: #d9e6e0;
+  --ground-dark: #c6d7cf;
+  --paper: #f7faf7;
   --record: #d8344b;
-  --border: #c9c8db;
-  --border-strong: #b4b2cc;
-  --on-dark: #d9d7e8;
+  --border: #bbcec5;
+  --border-strong: #a1b8ae;
+  --on-dark: #e6ddd6;
 
   --sans: "Familjen Grotesk", "Segoe UI", system-ui, sans-serif;
   --mono: "Martian Mono", ui-monospace, Consolas, monospace;
   --display: "Gloock", Georgia, serif;
 
-  --focus: var(--ultramarine);
+  --focus: var(--accent);
   --gap: clamp(72px, 10vw, 144px);
 }
 
@@ -54,7 +54,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--mist);
+  background: var(--ground);
   color: var(--ink);
   font: 400 18px/1.55 var(--sans);
 }
@@ -110,7 +110,7 @@ a:hover {
 }
 
 ::selection {
-  background: var(--lime);
+  background: var(--thread);
   color: var(--ink);
 }
 
@@ -120,10 +120,10 @@ a:hover {
     width: 12px;
   }
   ::-webkit-scrollbar-track {
-    background: var(--mist);
+    background: var(--ground);
   }
   ::-webkit-scrollbar-thumb {
-    border: 3px solid var(--mist);
+    border: 3px solid var(--ground);
     border-radius: 6px;
     background: var(--border-strong);
   }
@@ -160,10 +160,10 @@ a:hover {
 /* Hero */
 
 .hero {
-  --focus: var(--lime);
+  --focus: var(--thread);
   overflow: hidden;
   padding-bottom: clamp(48px, 6vw, 88px);
-  background: var(--ultramarine);
+  background: var(--accent);
   color: var(--paper);
 }
 
@@ -190,12 +190,12 @@ nav a {
   text-decoration: none;
 }
 nav a:hover {
-  background: var(--ultramarine-dark);
+  background: var(--accent-dark);
 }
 
 .get,
 .get:hover {
-  background: var(--lime);
+  background: var(--thread);
   color: var(--ink);
 }
 .get:hover {
@@ -239,7 +239,7 @@ nav a:hover {
 }
 .right {
   clip-path: polygon(calc(var(--x) + var(--run)) 0, 4em 0, 4em 100%, calc(var(--x) - var(--run)) 100%);
-  color: var(--lime);
+  color: var(--thread);
   transform: translate(0.035em, -0.03em);
 }
 
@@ -325,10 +325,10 @@ section {
   fill: var(--paper);
 }
 .copied {
-  fill: var(--lime);
+  fill: var(--thread);
 }
 .encoded {
-  fill: var(--lilac);
+  fill: var(--tint);
 }
 .keyframe,
 .mark {
@@ -340,7 +340,7 @@ section {
   stroke-width: 1.5px;
 }
 .mark {
-  stroke: var(--ultramarine);
+  stroke: var(--accent);
   stroke-width: 5px;
 }
 
@@ -364,11 +364,11 @@ section {
   content: "";
 }
 .k-copied::before {
-  background: var(--lime);
+  background: var(--thread);
   box-shadow: inset 0 0 0 1px var(--ink);
 }
 .k-encoded::before {
-  background: var(--lilac);
+  background: var(--tint);
   box-shadow: inset 0 0 0 1px var(--ink);
 }
 .legend .k-keyframe::before {
@@ -379,7 +379,7 @@ section {
 .legend .k-mark::before {
   width: 5px;
   border-radius: 0;
-  background: var(--ultramarine);
+  background: var(--accent);
 }
 
 .extras {
@@ -414,15 +414,15 @@ section {
 .badge {
   display: inline-block;
   padding: 5px 12px;
-  border: 1.5px solid var(--lime);
+  border: 1.5px solid var(--thread);
   border-radius: 8px;
-  background: var(--lime);
+  background: var(--thread);
   font: 500 14px/1.4 var(--mono);
 }
 .badge.outline {
-  border-color: var(--ultramarine);
+  border-color: var(--accent);
   background: none;
-  color: var(--ultramarine);
+  color: var(--accent);
 }
 
 /* Convert */
@@ -442,7 +442,7 @@ section {
   font-weight: 600;
 }
 .formats .types {
-  color: var(--ultramarine);
+  color: var(--accent);
   font: 500 15px/1.8 var(--mono);
   word-spacing: 0.3em;
 }
@@ -450,7 +450,7 @@ section {
 /* Record */
 
 .record {
-  --focus: var(--lime);
+  --focus: var(--thread);
   background: var(--ink);
   color: var(--on-dark);
 }
@@ -461,7 +461,7 @@ section {
 }
 .record h3 {
   margin-top: 12px;
-  color: var(--lime);
+  color: var(--thread);
 }
 .record h3 + p {
   margin-top: -12px;
@@ -492,8 +492,8 @@ kbd {
   min-width: 76px;
   padding: 14px 12px;
   border-radius: 12px;
-  background: var(--mist);
-  box-shadow: 0 5px 0 var(--lilac);
+  background: var(--ground);
+  box-shadow: 0 5px 0 var(--tint);
   color: var(--ink);
   font: 500 20px/1.2 var(--mono);
   text-align: center;
@@ -508,7 +508,7 @@ kbd.rec {
 
 .close {
   --focus: var(--ink);
-  background: var(--lime);
+  background: var(--thread);
 }
 .close h2 {
   max-width: 12ch;
@@ -540,7 +540,7 @@ footer {
 
 .foot-name {
   margin-bottom: 10px;
-  color: var(--lime);
+  color: var(--thread);
   font: 400 44px/1 var(--display);
 }
 

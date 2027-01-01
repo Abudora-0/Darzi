@@ -5,7 +5,7 @@
   border-radius: 10px;
 }
 nav a[aria-current="page"] {
-  background: var(--ultramarine-dark);
+  background: var(--accent-dark);
 }
 .title {
   display: grid;
@@ -14,7 +14,7 @@ nav a[aria-current="page"] {
 }
 .title h1 {
   margin: 0;
-  color: var(--lime);
+  color: var(--thread);
   font: 400 clamp(72px, 11vw, 152px) / 1 var(--display);
   letter-spacing: -0.02em;
 }
@@ -90,7 +90,7 @@ nav a[aria-current="page"] {
   margin-top: 10px;
 }
 .docs li::marker {
-  color: var(--ultramarine);
+  color: var(--accent);
   font-weight: 600;
 }
 .docs b {
@@ -188,7 +188,7 @@ summary::after {
   width: 10px;
   height: 10px;
   margin-right: 6px;
-  border: solid var(--ultramarine);
+  border: solid var(--accent);
   border-width: 0 2.5px 2.5px 0;
   transform: translateY(-3px) rotate(45deg);
   content: "";
@@ -197,7 +197,7 @@ details[open] summary::after {
   transform: translateY(3px) rotate(225deg);
 }
 summary:hover {
-  color: var(--ultramarine);
+  color: var(--accent);
 }
 details p {
   padding-bottom: 20px;
