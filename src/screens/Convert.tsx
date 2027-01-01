@@ -39,6 +39,9 @@ function firstChoice(info: FileInfo) {
   return wishes.find((id) => info.choices.some((c) => c.id === id)) ?? info.choices[0]?.id ?? "";
 }
 
+const SUBTITLES = /\.(srt|vtt|ass|ssa)$/i;
+const baseName = (path: string) => path.split("\\").pop()!.replace(/\.[^.]+$/, "").toLowerCase();
+
 let nextId = 1;
 
 export function Convert({ incoming, setChip }: ScreenProps) {
@@ -53,12 +56,15 @@ export function Convert({ incoming, setChip }: ScreenProps) {
   const stopping = useRef(false);
   const latest = useRef(items);
   latest.current = items;
+  const chosen = useRef(selected);
+  chosen.current = selected;
 
   const patch = useCallback((id: number, change: Partial<Item>) => setItems((old) => old.map((i) => (i.id === id ? { ...i, ...change } : i))), []);
 
   const add = useCallback(async (paths: string[]) => {
     setFailure(null);
-    for (const path of paths) {
+    const added: Item[] = [];
+    for (const path of paths.filter((p) => !SUBTITLES.test(p))) {
       try {
         const info = await api.detect(path);
         if (!info.choices.length) throw { message: `${info.name} is not a file Darzi can convert.`, log: "", cancelled: false };
@@ -72,11 +78,25 @@ export function Convert({ incoming, setChip }: ScreenProps) {
           megabytes: 10,
           adjust: NO_CHANGE,
         };
-        setItems((old) => [...old, { id, info, to: firstChoice(info), options, state: "waiting", value: 0, message: "", seconds: 0, files: [], notes: [], failure: null }]);
+        const item: Item = { id, info, to: firstChoice(info), options, state: "waiting", value: 0, message: "", seconds: 0, files: [], notes: [], failure: null };
+        added.push(item);
+        setItems((old) => [...old, item]);
         setSelected((old) => old ?? id);
       } catch (error) {
         setFailure(asFailure(error));
       }
+    }
+    // Subtitles go onto the video with the same name, or else the chosen one.
+    for (const path of paths.filter((p) => SUBTITLES.test(p))) {
+      const known = latest.current.filter((i) => !added.some((a) => a.id === i.id));
+      const videos = [...known, ...added].filter((i) => i.info.kind === "video" && i.state !== "running");
+      const video = videos.find((i) => baseName(i.info.path) === baseName(path)) ?? videos.find((i) => i.id === chosen.current) ?? videos.at(-1);
+      if (!video) {
+        setFailure({ message: "Add the video first, then drop its subtitles here.", log: "", cancelled: false });
+        continue;
+      }
+      setItems((old) => old.map((i) => (i.id === video.id ? { ...i, to: "adjust", options: { ...i.options, adjust: { ...i.options.adjust, subtitles: path } }, state: "waiting", value: 0, notes: [], failure: null } : i)));
+      setSelected(video.id);
     }
   }, []);
 

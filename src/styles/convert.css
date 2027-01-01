@@ -291,9 +291,11 @@
   position: sticky;
   top: -18px;
   z-index: 1;
-  margin-top: -18px;
-  padding: 18px 0 6px;
+  margin: -12px -2px 0;
+  padding: 12px 2px 6px;
   background: var(--paper);
+  /* Without a radius a dark seam shows at its edges when Windows scales the screen. */
+  border-radius: 2px;
 }
 .look {
   height: 168px;
@@ -381,4 +383,10 @@
   padding: 0 18px;
   border-radius: 10px;
   font-size: 13px;
+}
+
+@media (max-height: 760px) {
+  .look {
+    height: 120px;
+  }
 }

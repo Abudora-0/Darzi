@@ -82,7 +82,10 @@ export function Join({ incoming, setChip }: ScreenProps) {
       for (const path of paths) {
         try {
           const media = await api.probe(path);
-          if (!media.video) throw { message: `${media.name} has no picture, so it cannot be a clip. Add it as music instead.`, log: "", cancelled: false };
+          if (!media.video) {
+            setMusic((old) => ({ volume: 40, clips: 100, ...old, path }));
+            continue;
+          }
           const id = nextId++;
           setClips((old) => [...old, { id, media, still: null }]);
           void api.still(path, Math.min(1, media.duration / 2)).then(
@@ -176,7 +179,7 @@ export function Join({ incoming, setChip }: ScreenProps) {
         <ClipList clips={judged} length={length} disabled={busy} focus={shown?.id} onFocus={setFocus} onMove={move} onRemove={(id) => setClips((old) => old.filter((c) => c.id !== id))} />
         <button type="button" className={clips.length ? "drop" : "drop first"} onClick={browse} disabled={busy}>
           {clips.length === 0 && <span className="display">Drop clips to join</span>}
-          <span>{reading > 0 ? `Reading ${reading} ${reading === 1 ? "clip" : "clips"}` : clips.length ? "Drop more clips or photos here" : "Videos and photos of any size, rate or format"}</span>
+          <span>{reading > 0 ? `Reading ${reading} ${reading === 1 ? "clip" : "clips"}` : clips.length ? "Drop more clips or photos here" : "Videos and photos of any size, and a song for under them"}</span>
         </button>
         {failure && <FailureCard failure={failure} onClose={() => setFailure(null)} />}
       </section>
