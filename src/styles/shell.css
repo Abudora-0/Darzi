@@ -32,7 +32,7 @@
   margin-right: 12px;
   padding: 5px 10px;
   border-radius: 8px;
-  background: var(--mist-dark);
+  background: var(--ground-dark);
   color: var(--muted);
   font-family: var(--mono);
   font-size: 12px;
@@ -43,7 +43,7 @@
   gap: 2px;
   padding: 3px;
   border-radius: 12px;
-  background: var(--mist-dark);
+  background: var(--ground-dark);
 }
 .tabs button {
   display: flex;
@@ -61,7 +61,7 @@
   color: var(--muted);
 }
 .tabs button:hover {
-  background: #c6c5dc;
+  background: var(--ground-deep);
 }
 .tabs button[aria-selected="true"] {
   background: var(--ink);
@@ -69,7 +69,7 @@
   font-weight: 600;
 }
 .tabs button[aria-selected="true"] .mono {
-  color: var(--lime);
+  color: var(--thread);
 }
 
 .titlebar .right {
@@ -92,7 +92,7 @@
   height: 8px;
   flex: none;
   border-radius: 50%;
-  background: var(--ultramarine);
+  background: var(--accent);
 }
 .engine.waiting i {
   background: var(--dash);
@@ -108,7 +108,7 @@
   background: transparent;
 }
 .window-button:hover {
-  background: #c6c5dc;
+  background: var(--ground-deep);
 }
 .window-button:focus-visible {
   outline-offset: -3px;

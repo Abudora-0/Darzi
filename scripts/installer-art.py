@@ -15,9 +15,9 @@ ROOT = Path(__file__).parent.parent
 FONTS = ROOT / "public/fonts"
 OUT = ROOT / "src-tauri/installer"
 
-ULTRAMARINE = "#3730EB"
-LIME = "#D2F04A"
-PAPER = "#F7F7FC"
+PEACOCK = "#0B6A60"
+MARIGOLD = "#FFB938"
+PAPER = "#F7FAF7"
 SMOOTH = 2
 
 
@@ -36,7 +36,7 @@ def disc(draw, x, y, radius):
     along = (math.cos(angle), math.sin(angle))
     across = (-along[1], along[0])
     slip, gap = radius * 7 / 29, radius * 3 / 29
-    for side, color in ((-1, PAPER), (1, LIME)):
+    for side, color in ((-1, PAPER), (1, MARIGOLD)):
         cx = x + side * (along[0] * slip + across[0] * gap)
         cy = y + side * (along[1] * slip + across[1] * gap)
         box = (cx - radius, cy - radius, cx + radius, cy + radius)
@@ -45,14 +45,14 @@ def disc(draw, x, y, radius):
 
 
 def wordmark(image, x, y, size):
-    """Darzi, cut at the same angle: the left half in paper, the right half in lime."""
+    """Darzi, cut at the same angle: the left half in paper, the right half in marigold."""
     font = ImageFont.truetype(str(OUT / "gloock.ttf"), size)
     left, top, right, bottom = font.getbbox("Darzi")
     middle, run = x + size * 1.17, size * 0.42
     high, low = y - size * 0.1, y + size * 1.3
     halves = (
         (PAPER, (-0.02, 0.018), [(0, high), (middle + run, high), (middle - run, low), (0, low)]),
-        (LIME, (0.02, -0.018), [(middle + run, high), (image.width, high), (image.width, low), (middle - run, low)]),
+        (MARIGOLD, (0.02, -0.018), [(middle + run, high), (image.width, high), (image.width, low), (middle - run, low)]),
     )
     for color, (dx, dy), shape in halves:
         mask = Image.new("L", image.size)
@@ -72,7 +72,7 @@ def save(image, name, small):
 
 def sidebar():
     width, height = 764 * SMOOTH, 1448 * SMOOTH
-    image = Image.new("RGB", (width, height), ULTRAMARINE)
+    image = Image.new("RGB", (width, height), PEACOCK)
     disc(ImageDraw.Draw(image), width * 0.4, height * 0.7, width * 0.62)
     wordmark(image, width * 0.105, height * 0.05, round(width * 0.315))
     save(image, "sidebar", (164, 314))
@@ -80,7 +80,7 @@ def sidebar():
 
 def header():
     width, height = 700 * SMOOTH, 264 * SMOOTH
-    image = Image.new("RGB", (width, height), ULTRAMARINE)
+    image = Image.new("RGB", (width, height), PEACOCK)
     disc(ImageDraw.Draw(image), width * 0.8, height * 0.62, height * 0.56)
     save(image, "header", (150, 57))
 

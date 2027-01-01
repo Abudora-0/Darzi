@@ -355,7 +355,7 @@ function Details(props: {
           <div className="stack">
             <span className="label">Background color</span>
             <div className="row">
-              {["#FFFFFF", "#000000", "#17142E", "#E4E4EF"].map((color) => (
+              {["#FFFFFF", "#000000", "#271A15", "#D9E6E0"].map((color) => (
                 <button key={color} type="button" className="swatch-button" style={{ background: color }} aria-label={`Background ${color}`} aria-pressed={options.background.toUpperCase() === color} disabled={busy} onClick={() => setOption({ background: color })} />
               ))}
               <CommitField label="Background color as hex" value={options.background} onCommit={(text) => (setOption({ background: text.startsWith("#") ? text : `#${text}` }), true)} disabled={busy} />

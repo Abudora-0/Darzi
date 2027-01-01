@@ -13,7 +13,7 @@
   display: flex;
 }
 .settings::backdrop {
-  background: rgba(14, 12, 32, 0.45);
+  background: var(--shade);
 }
 .settings-body {
   flex: 1;
@@ -35,7 +35,7 @@
   min-width: 0;
   padding: 8px 12px;
   border-radius: 10px;
-  background: var(--mist);
+  background: var(--ground);
   user-select: text;
 }
 .encoders {
@@ -46,10 +46,10 @@
   gap: 8px;
   list-style: none;
   border-radius: 12px;
-  background: var(--mist);
+  background: var(--ground);
 }
 .encoders .mono {
-  color: var(--ultramarine);
+  color: var(--accent);
 }
 .shortcuts {
   margin: 0;

@@ -10,7 +10,7 @@
   gap: 2px;
   padding: 3px;
   border-radius: 12px;
-  background: var(--mist-dark);
+  background: var(--ground-dark);
 }
 .kind-switch .segmented button {
   border: 0;
@@ -48,7 +48,7 @@
 }
 .source[aria-pressed="true"] {
   padding: 10px 13px;
-  border: 2px solid var(--ultramarine);
+  border: 2px solid var(--accent);
   background: var(--white);
 }
 .source:disabled:not([aria-pressed="true"]) {
@@ -75,11 +75,11 @@
   gap: 6px;
   border-radius: 14px;
   background: var(--ink);
-  color: #d9d6e8;
+  color: var(--on-dark);
   font-size: 13px;
 }
 .promise .label {
-  color: var(--lime);
+  color: var(--thread);
 }
 
 .record-main {
@@ -111,7 +111,7 @@
   max-width: calc(100% - 180px);
   padding: 5px 10px;
   border-radius: 7px;
-  background: rgba(16, 16, 24, 0.75);
+  background: var(--veil);
   color: var(--paper);
 }
 .monitor .top {
@@ -171,7 +171,7 @@
   transition: width 0.15s, height 0.15s, border-radius 0.15s;
 }
 .record-button:hover:not(:disabled) i {
-  background: #bf2a40;
+  background: var(--record-dark);
 }
 .record-button.on i {
   width: 24px;
@@ -225,7 +225,7 @@
   background: var(--border-soft);
 }
 .meter i.lit {
-  background: var(--ultramarine);
+  background: var(--accent);
 }
 .meter i.lit:nth-child(n + 22) {
   background: var(--ink);
@@ -270,14 +270,14 @@
   color: var(--on-dark-muted);
 }
 .replay-bar .button {
-  border-color: #4a4860;
+  border-color: var(--on-dark-line);
 }
 .replay-bar .button:hover:not(:disabled) {
-  background: #2c2850;
+  background: var(--on-dark-hover);
 }
 .replay-bar .key {
-  background: #2c2850;
-  color: var(--lime);
+  background: var(--on-dark-hover);
+  color: var(--thread);
 }
 
 .recent {
@@ -335,7 +335,7 @@
   border: 0;
 }
 .hotkey .key:hover {
-  background: #c6c5dc;
+  background: var(--ground-deep);
 }
 
 .clear,
@@ -350,12 +350,12 @@
   touch-action: none;
 }
 .picker:not(:has(.picker-box)) {
-  background: rgba(14, 12, 32, 0.45);
+  background: var(--shade);
 }
 .picker-box {
   position: absolute;
-  outline: 2px solid var(--lime);
-  box-shadow: 0 0 0 9999px rgba(14, 12, 32, 0.45);
+  outline: 2px solid var(--thread);
+  box-shadow: 0 0 0 9999px var(--shade);
 }
 .picker-box .mono {
   position: absolute;
@@ -364,7 +364,7 @@
   padding: 4px 8px;
   border-radius: 6px;
   background: var(--ink);
-  color: var(--lime);
+  color: var(--thread);
   white-space: nowrap;
 }
 .picker-hint {

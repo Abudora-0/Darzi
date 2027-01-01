@@ -89,7 +89,7 @@ const Wave = memo(function Wave({ path, view, width, keys }: { path: string; vie
     const perPixel = (view.to - view.from) / width;
 
     if (wave?.peaks.length) {
-      pen.fillStyle = "#8F8BEA";
+      pen.fillStyle = getComputedStyle(element).color;
       const middle = height / 2;
       for (let x = 0; x < width; x += 6) {
         const first = Math.floor((view.from + x * perPixel) * wave.per_second);

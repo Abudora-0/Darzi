@@ -6,16 +6,16 @@
 
 !define DARZI_GUIDE "https://darzi-sand.vercel.app/docs"
 
-!define DARZI_INK 17142E
-!define DARZI_MUTED 56536E
-!define DARZI_ULTRAMARINE 3730EB
-!define DARZI_MIST E4E4EF
-!define DARZI_PAPER F7F7FC
-!define DARZI_ON_BLUE E3E2FA
+!define DARZI_INK 271A15
+!define DARZI_MUTED 5E5048
+!define DARZI_PEACOCK 0B6A60
+!define DARZI_GROUND D9E6E0
+!define DARZI_PAPER F7FAF7
+!define DARZI_ON_PEACOCK D5EBE4
 ; Windows wants blue, green, red
-!define DARZI_ULTRAMARINE_BGR 0xEB3037
-!define DARZI_PAPER_BGR 0xFCF7F7
-!define DARZI_TRACK_BGR 0xDBC8C9
+!define DARZI_PEACOCK_BGR 0x606A0B
+!define DARZI_PAPER_BGR 0xF7FAF7
+!define DARZI_TRACK_BGR 0xC5CEBB
 
 SetFont "Segoe UI" 9
 
@@ -35,7 +35,7 @@ SetFont "Segoe UI" 9
 !define MUI_FINISHPAGE_RUN_TEXT "Open Darzi now"
 !define MUI_FINISHPAGE_LINK "Read the guide in the browser"
 !define MUI_FINISHPAGE_LINK_LOCATION "${DARZI_GUIDE}"
-!define MUI_FINISHPAGE_LINK_COLOR ${DARZI_ULTRAMARINE}
+!define MUI_FINISHPAGE_LINK_COLOR ${DARZI_PEACOCK}
 !define MUI_UNCONFIRMPAGE_TEXT_TOP "This removes Darzi from your PC. Your videos and recordings stay where they are."
 
 Var DarziPage
@@ -121,24 +121,24 @@ Var DarziPlain
     CreateFont $DarziTitleFont "Gloock" 16 400
 
     ; Title bar: border, background and text. Windows 10 ignores this.
-    System::Call "dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 34, *i ${DARZI_ULTRAMARINE_BGR}, i 4)"
-    System::Call "dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 35, *i ${DARZI_ULTRAMARINE_BGR}, i 4)"
+    System::Call "dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 34, *i ${DARZI_PEACOCK_BGR}, i 4)"
+    System::Call "dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 35, *i ${DARZI_PEACOCK_BGR}, i 4)"
     System::Call "dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 36, *i ${DARZI_PAPER_BGR}, i 4)"
 
-    SetCtlColors $HWNDPARENT "" ${DARZI_MIST}
+    SetCtlColors $HWNDPARENT "" ${DARZI_GROUND}
     ; Next, Cancel, Back
     !insertmacro DARZI_BUTTON 1
     !insertmacro DARZI_BUTTON 2
     !insertmacro DARZI_BUTTON 3
 
     GetDlgItem $DarziControl $HWNDPARENT 1034
-    SetCtlColors $DarziControl "" ${DARZI_ULTRAMARINE}
+    SetCtlColors $DarziControl "" ${DARZI_PEACOCK}
     GetDlgItem $DarziControl $HWNDPARENT 1037
-    SetCtlColors $DarziControl ${DARZI_PAPER} ${DARZI_ULTRAMARINE}
+    SetCtlColors $DarziControl ${DARZI_PAPER} ${DARZI_PEACOCK}
     SendMessage $DarziControl ${WM_SETFONT} $DarziTitleFont 1
     !insertmacro DARZI_PLACE $DarziControl 10 4 200 14
     GetDlgItem $DarziControl $HWNDPARENT 1038
-    SetCtlColors $DarziControl ${DARZI_ON_BLUE} ${DARZI_ULTRAMARINE}
+    SetCtlColors $DarziControl ${DARZI_ON_PEACOCK} ${DARZI_PEACOCK}
     SendMessage $DarziControl ${WM_SETFONT} $DarziBodyFont 1
     !insertmacro DARZI_PLACE $DarziControl 11 20 200 11
     GetDlgItem $DarziControl $HWNDPARENT 1046
@@ -149,7 +149,7 @@ Var DarziPlain
     SendMessage $DarziControl ${WM_SETTEXT} 0 "STR:"
     GetDlgItem $DarziControl $HWNDPARENT 1256
     EnableWindow $DarziControl 1
-    SetCtlColors $DarziControl ${DARZI_MUTED} ${DARZI_MIST}
+    SetCtlColors $DarziControl ${DARZI_MUTED} ${DARZI_GROUND}
     SendMessage $DarziControl ${WM_SETFONT} $DarziBodyFont 1
     SendMessage $DarziControl ${WM_SETTEXT} 0 "STR:Version ${VERSION}"
   FunctionEnd
@@ -182,7 +182,7 @@ Var DarziPlain
         GetDlgItem $DarziControl $DarziPage 1201
         SendMessage $DarziControl ${WM_SETFONT} $DarziTitleFont 1
       ${Else}
-        !insertmacro DARZI_PAGE ${DARZI_MIST}
+        !insertmacro DARZI_PAGE ${DARZI_GROUND}
       ${EndIf}
       Pop $0
     ${Loop}
@@ -235,7 +235,7 @@ Var DarziPlain
     ${ElseIf} $0 == "msctls_progress32"
       ; The bar takes its own color only without a visual style.
       System::Call 'uxtheme::SetWindowTheme(p $DarziControl, w " ", w " ")'
-      SendMessage $DarziControl ${PBM_SETBARCOLOR} 0 ${DARZI_ULTRAMARINE_BGR}
+      SendMessage $DarziControl ${PBM_SETBARCOLOR} 0 ${DARZI_PEACOCK_BGR}
       SendMessage $DarziControl ${PBM_SETBKCOLOR} 0 ${DARZI_TRACK_BGR}
     ${EndIf}
   ${Loop}
@@ -243,7 +243,7 @@ Var DarziPlain
 
 !macro DARZI_BUTTON ID
   GetDlgItem $DarziControl $HWNDPARENT ${ID}
-  SetCtlColors $DarziControl "" ${DARZI_MIST}
+  SetCtlColors $DarziControl "" ${DARZI_GROUND}
   SendMessage $DarziControl ${WM_SETFONT} $DarziBodyFont 1
 !macroend
 

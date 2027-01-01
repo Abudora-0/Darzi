@@ -15,7 +15,7 @@
   transition: background 0.12s;
 }
 .button:hover:not(:disabled) {
-  background: var(--mist-hover);
+  background: var(--ground-hover);
 }
 .button:disabled {
   opacity: 0.45;
@@ -24,13 +24,13 @@
   height: 46px;
   border: 0;
   border-radius: 12px;
-  background: var(--ultramarine);
+  background: var(--accent);
   color: var(--paper);
   font-size: 15px;
   font-weight: 600;
 }
 .button.primary:hover:not(:disabled) {
-  background: var(--ultramarine-dark);
+  background: var(--accent-dark);
 }
 .button.large {
   height: 42px;
@@ -58,10 +58,11 @@
   width: 46px;
   height: 46px;
   border: 0;
-  background: var(--ultramarine);
+  background: var(--accent);
+  color: var(--paper);
 }
 .button.round.main:hover {
-  background: var(--ultramarine-dark);
+  background: var(--accent-dark);
 }
 
 .icon-button {
@@ -81,14 +82,14 @@
   opacity: 0.4;
 }
 .icon-button:hover:not(:disabled) {
-  background: var(--mist-dark);
+  background: var(--ground-dark);
   color: var(--ink);
 }
 
 .key {
   padding: 2px 6px;
   border-radius: 5px;
-  background: var(--mist-dark);
+  background: var(--ground-dark);
   font-family: var(--mono);
   font-size: 11px;
 }
@@ -101,7 +102,7 @@
   position: relative;
   border: 0;
   border-radius: 10px;
-  background: #8a87a3;
+  background: var(--dash);
   transition: background 0.12s;
 }
 .toggle::after {
@@ -116,7 +117,7 @@
   transition: transform 0.12s;
 }
 .toggle[aria-checked="true"] {
-  background: var(--ultramarine);
+  background: var(--accent);
 }
 .toggle[aria-checked="true"]::after {
   transform: translateX(14px);
@@ -144,9 +145,9 @@
   cursor: pointer;
 }
 .check input:checked {
-  border-color: var(--ultramarine);
-  background: var(--ultramarine)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23F7F7FC' stroke-width='2'/%3E%3C/svg%3E")
+  border-color: var(--accent);
+  background: var(--accent)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23F7FAF7' stroke-width='2'/%3E%3C/svg%3E")
     center / 14px no-repeat;
 }
 .check:has(input:disabled) {
@@ -169,7 +170,7 @@
   white-space: nowrap;
 }
 .segmented button:hover:not(:disabled, [aria-checked="true"]) {
-  background: var(--mist-hover);
+  background: var(--ground-hover);
 }
 .segmented button[aria-checked="true"] {
   border-color: var(--ink);
@@ -217,7 +218,7 @@
   border: 1px solid var(--border-strong);
   border-radius: 12px;
   background: var(--white);
-  box-shadow: 0 10px 28px rgba(23, 20, 46, 0.18);
+  box-shadow: 0 10px 28px rgb(39 26 21 / 18%);
 }
 .select ul.up {
   bottom: 100%;
@@ -228,7 +229,7 @@
   font-size: 14px;
 }
 .select li.active {
-  background: var(--mist);
+  background: var(--ground);
 }
 .select li[aria-selected="true"] {
   font-weight: 600;
@@ -295,7 +296,7 @@
 .note {
   padding: 12px 14px;
   border-radius: 12px;
-  background: var(--mist);
+  background: var(--ground);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -331,7 +332,7 @@
   display: block;
   height: 100%;
   border-radius: 3px;
-  background: var(--ultramarine);
+  background: var(--accent);
   transition: width 0.15s linear;
 }
 
@@ -347,7 +348,7 @@
   flex-direction: column;
   gap: 8px;
   border-radius: 12px;
-  background: var(--lime);
+  background: var(--thread);
   font-size: 13px;
 }
 .result.failed {
@@ -358,7 +359,7 @@
   border-color: currentColor;
 }
 .result .button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.4);
+  background: rgb(255 255 255 / 40%);
 }
 .result p {
   margin: 0;
@@ -372,9 +373,9 @@
   justify-content: center;
   gap: 6px;
   text-align: center;
-  border: 1.5px dashed #85829f;
+  border: 1.5px dashed var(--dash);
   border-radius: 16px;
-  background: #ededf6;
+  background: var(--paper);
   color: var(--muted);
 }
 .drop .display {
@@ -382,7 +383,7 @@
   color: var(--ink);
 }
 .dropping .drop {
-  border-color: var(--ultramarine);
+  border-color: var(--accent);
   background: var(--white);
 }
 

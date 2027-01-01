@@ -13,7 +13,7 @@ body,
 
 body {
   overflow: hidden;
-  background: var(--mist);
+  background: var(--ground);
   color: var(--ink);
   font: 14px/1.35 var(--sans);
   user-select: none;
@@ -31,12 +31,12 @@ button:not(:disabled) {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ultramarine);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 .on-dark :focus-visible {
-  outline-color: var(--lime);
+  outline-color: var(--thread);
 }
 
 ::-webkit-scrollbar {
