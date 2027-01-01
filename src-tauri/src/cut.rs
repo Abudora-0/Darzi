@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::convert::{sound_codec, SOUNDS};
 use crate::extract::{self, Gif};
 use crate::ffmpeg::{self, Encoder};
 use crate::job::{need_space, publish, stem, Failure, Job, Result, Workspace};
@@ -143,12 +144,15 @@ pub fn run(job: &Job, request: &CutRequest) -> Result<Output> {
         request.segments.iter().map(|&s| on_frames(&frames, s, frame)).collect::<Result<Vec<_>>>()?;
 
     let dir = output_dir(&request.path, request.output_dir.as_deref());
-    let share = segments.iter().map(|s| s.end - s.start).sum::<f64>() / media.duration.max(0.1);
-    need_space(&dir, (media.size as f64 * share * if request.joined { 2.0 } else { 1.0 }) as u64)?;
+    let seconds = segments.iter().map(|s| s.end - s.start).sum::<f64>();
+    let share = seconds / media.duration.max(0.1);
+    let sound_only = SOUNDS.contains(&request.format.as_str());
+    let needed = if sound_only { seconds * 192_000.0 } else { media.size as f64 * share * if request.joined { 2.0 } else { 1.0 } };
+    need_space(&dir, needed as u64)?;
     let work = Workspace::beside(&dir)?;
     let mut cut = Cut { media, frames, work, output: Output::default(), format: request.format.clone() };
 
-    if request.format != "gif" {
+    if request.format != "gif" && !sound_only {
         cut.note_losses(request.mode);
     }
     let name = stem(&request.path);
@@ -164,6 +168,7 @@ pub fn run(job: &Job, request: &CutRequest) -> Result<Output> {
                 extract::gif(&step, &cut.work, &cut.media, group, &request.gif, &file)?;
                 file
             }
+            _ if sound_only => cut.sound(&step, i, group)?,
             Mode::Fast => cut.fast(&step, i, group)?,
             Mode::Precise => cut.precise(&step, i, group)?,
         };
@@ -383,6 +388,27 @@ impl Cut {
         let mut list = self.graph_file("sound.txt", &graph)?;
         list.extend(SOUND_OUTPUT.iter().map(OsString::from));
         Ok(Some((inputs, list)))
+    }
+
+    /// The sound of the segments alone, cut to the sample.
+    fn sound(&self, job: &Job, index: usize, segments: &[Segment]) -> Result<PathBuf> {
+        let Some((inputs, graph)) = self.sound_graph(0, segments) else {
+            return Err(Failure::new("This video has no sound to save."));
+        };
+        let file = self.work.file(&format!("sound-{index}.{}", self.format));
+        let mut list = args!["-y"];
+        list.extend(inputs);
+        list.extend(self.graph_file("sound.txt", &graph)?);
+        list.extend(args!["-map", "[sound]"]);
+        list.extend(sound_codec(&self.format));
+        list.push(file.clone().into());
+        let seconds: f64 = segments.iter().map(|s| s.end - s.start).sum();
+        ffmpeg::run(job, &list, seconds, "Saving the sound")?;
+        let found = probe(job, &file)?.duration;
+        if (found - seconds).abs() > 0.3 {
+            return Err(Failure::with_log("The sound came out with a wrong length.", format!("expected {seconds:.3}, found {found:.3}")));
+        }
+        Ok(file)
     }
 
     fn sound_graph(&self, first_input: usize, segments: &[Segment]) -> Option<(Vec<OsString>, String)> {

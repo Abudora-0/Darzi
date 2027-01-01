@@ -64,7 +64,7 @@ fn choice(id: &str, engine: impl Into<String>) -> Choice {
 }
 
 const IMAGES: [&str; 6] = ["png", "jpg", "webp", "bmp", "tiff", "ico"];
-const SOUNDS: [&str; 4] = ["mp3", "wav", "flac", "m4a"];
+pub const SOUNDS: [&str; 4] = ["mp3", "wav", "flac", "m4a"];
 const VIDEOS: [&str; 5] = ["mp4", "mkv", "mov", "avi", "webm"];
 
 pub fn detect(job: &Job, path: &Path) -> Result<FileInfo> {
@@ -120,6 +120,9 @@ pub fn detect(job: &Job, path: &Path) -> Result<FileInfo> {
     }
 
     let Ok(media) = probe(job, path) else { return Ok(info) };
+    if media.still {
+        return Ok(info);
+    }
     if let Some(video) = &media.video {
         info.kind = Kind::Video;
         let own = container_id(&media.container, &ext);
@@ -131,7 +134,7 @@ pub fn detect(job: &Job, path: &Path) -> Result<FileInfo> {
         }
         info.choices.push(Choice { warning: VideoPlan::new(&media, "small").warning(), ..choice("small", "FFmpeg · H.264, up to 1080p") });
         info.choices.push(choice("fit", "FFmpeg · two passes"));
-        info.choices.push(choice("adjust", "FFmpeg · turn, speed, sound"));
+        info.choices.push(choice("adjust", "FFmpeg · crop, text, speed, sound"));
         if own != "gif" && media.duration <= GIF_LIMIT {
             info.choices.push(choice("gif", "FFmpeg · no sound"));
         }
@@ -394,7 +397,7 @@ fn media(job: &Job, request: &ConvertRequest, dir: &Path, work: &Workspace, file
         "fit" => return fit::run(job, &media, request.options.megabytes, dir, work, file, notes),
         "adjust" => {
             let ext = file.extension().unwrap_or_default().to_string_lossy();
-            return adjust::run(job, &media, &request.options.adjust, &ext, dir, file, notes);
+            return adjust::run(job, &media, &request.options.adjust, &ext, dir, work, file, notes);
         }
         "gif" => return extract::gif(job, work, &media, &[Segment { start: 0.0, end: media.duration }], &request.options.gif, file),
         _ => {}

@@ -1,3 +1,4 @@
+use std::ffi::OsString;
 use std::path::Path;
 
 use serde::Serialize;
@@ -62,9 +63,19 @@ pub struct Media {
     pub sounds: Vec<String>,
     /// Codec names of every subtitle stream.
     pub subtitles: Vec<String>,
+    /// A photo or other single picture, which has no length of its own.
+    pub still: bool,
     /// Chapter starts, which is where a recording keeps its markers.
     pub chapters: Vec<f64>,
 }
+
+/// Options to open a photo by its exact name. FFmpeg would read a percent sign in it as a counter.
+pub fn still_input(path: &Path) -> Vec<OsString> {
+    let kind = path.extension().unwrap_or_default().to_string_lossy().to_lowercase();
+    if path.to_string_lossy().contains('%') && PICTURES.contains(&kind.as_str()) { args!["-f", "image2", "-pattern_type", "none"] } else { Vec::new() }
+}
+
+const PICTURES: [&str; 7] = ["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff"];
 
 fn number(value: &Value) -> f64 {
     value.as_f64().or_else(|| value.as_str()?.parse().ok()).unwrap_or(0.0)
@@ -85,16 +96,16 @@ pub fn ratio(value: &str) -> f64 {
 
 pub fn probe(job: &Job, path: &Path) -> Result<Media> {
     let size = std::fs::metadata(path).map_err(|_| Failure::new("This file is missing or cannot be read."))?.len();
-    let list = args![
-        "-v", "error", "-show_format", "-show_streams", "-show_chapters", "-show_data_hash", "md5", "-of", "json", path
-    ];
+    let mut list = args!["-v", "error", "-show_format", "-show_streams", "-show_chapters", "-show_data_hash", "md5", "-of", "json"];
+    list.extend(still_input(path));
+    list.push(path.into());
     let json: Value = serde_json::from_slice(&ffmpeg::capture(job, "ffprobe", &list)?)
         .map_err(|e| Failure::with_log("The file details could not be read.", e.to_string()))?;
     let empty = Vec::new();
     let streams = json["streams"].as_array().unwrap_or(&empty);
     let of_type = |kind: &'static str| streams.iter().filter(move |s| s["codec_type"] == kind);
 
-    let video = of_type("video").find(|s| s["disposition"]["attached_pic"] != 1).map(read_video);
+    let mut video = of_type("video").find(|s| s["disposition"]["attached_pic"] != 1).map(read_video);
     let audio = of_type("audio").next().map(|s| Audio {
         index: number(&s["index"]) as u32,
         codec: text(&s["codec_name"]),
@@ -109,13 +120,21 @@ pub fn probe(job: &Job, path: &Path) -> Result<Media> {
     if duration <= 0.0 {
         duration = streams.iter().map(|s| number(&s["duration"])).fold(0.0, f64::max);
     }
-    if duration <= 0.0 && (video.is_some() || audio.is_some()) {
+    let container = text(&json["format"]["format_name"]);
+    let still = container == "image2" || container.ends_with("_pipe");
+    if still {
+        duration = 0.0;
+        if let Some(video) = video.as_mut().filter(|v| v.codec == "mjpeg") {
+            turn_photo(job, path, video)?;
+        }
+    } else if duration <= 0.0 && (video.is_some() || audio.is_some()) {
         duration = measure(job, path)? - number(&json["format"]["start_time"]);
     }
     Ok(Media {
         path: path.to_string_lossy().into_owned(),
         name: path.file_name().unwrap_or_default().to_string_lossy().into_owned(),
-        container: text(&json["format"]["format_name"]),
+        container,
+        still,
         duration,
         start: number(&json["format"]["start_time"]),
         size,
@@ -127,6 +146,24 @@ pub fn probe(job: &Job, path: &Path) -> Result<Media> {
     })
 }
 
+/// Cameras store photos sideways with a note on how to turn them. For a photo, ffprobe gives that note with the picture itself.
+fn turn_photo(job: &Job, path: &Path, video: &mut Video) -> Result<()> {
+    let mut list = args!["-v", "error", "-select_streams", "v:0", "-show_entries", "frame_side_data=rotation", "-of", "json"];
+    list.extend(still_input(path));
+    list.push(path.into());
+    let json: Value = serde_json::from_slice(&ffmpeg::capture(job, "ffprobe", &list)?).unwrap_or_default();
+    video.rotation = rotation(&json["frames"][0]["side_data_list"]);
+    if video.rotation % 180 == 90 {
+        std::mem::swap(&mut video.width, &mut video.height);
+    }
+    Ok(())
+}
+
+fn rotation(side_data: &Value) -> i32 {
+    let found = side_data.as_array().and_then(|list| list.iter().find_map(|d| d["rotation"].as_f64()));
+    found.map_or(0, |r| (r as i32).rem_euclid(360))
+}
+
 /// Reads the whole file for its last time stamp. A recording that was cut off by a crash has no length written down.
 fn measure(job: &Job, path: &Path) -> Result<f64> {
     let list = args!["-v", "quiet", "-show_entries", "packet=pts_time", "-of", "csv=p=0", path];
@@ -136,10 +173,7 @@ fn measure(job: &Job, path: &Path) -> Result<f64> {
 
 fn read_video(s: &Value) -> Video {
     let (coded_width, coded_height) = (number(&s["width"]) as u32, number(&s["height"]) as u32);
-    let rotation = s["side_data_list"]
-        .as_array()
-        .and_then(|list| list.iter().find_map(|d| d["rotation"].as_f64()))
-        .map_or(0, |r| (r as i32).rem_euclid(360));
+    let rotation = rotation(&s["side_data_list"]);
     let sar = text(&s["sample_aspect_ratio"]);
     let mut parts = sar.split(':').filter_map(|p| p.parse::<u32>().ok());
     let sar = match (parts.next(), parts.next()) {

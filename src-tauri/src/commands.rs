@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use tauri::window::{ProgressBarState, ProgressBarStatus};
 use tauri::{AppHandle, Emitter, Manager, State};
 
+use crate::adjust::{self, Adjust};
 use crate::convert::{self, CombineRequest, ConvertRequest, FileInfo};
 use crate::cut::{self, CutRequest, Mode, Output, Plan, Segment};
 use crate::extract::{self, FrameRequest};
@@ -15,6 +16,7 @@ use crate::job::{Failure, Job, Jobs, Result, Workspace, is_preview};
 use crate::join::{self, JoinRequest, Target, Verdict};
 use crate::preview::{self, Waveform};
 use crate::probe::{probe, Frames, Media};
+use crate::scenes;
 use crate::settings::Settings;
 use crate::silence;
 use crate::studio;
@@ -108,6 +110,9 @@ fn load_clip(app: &AppHandle, path: &Path) -> Result<Arc<(Media, Frames)>> {
     }
     let job = Job::quiet();
     let media = probe(&job, path)?;
+    if media.still {
+        return Err(Failure::new(format!("{} is a picture. Join can use it as a clip, and Convert can change its format.", media.name)));
+    }
     if media.video.is_none() {
         return Err(Failure::new(format!("{} has no video.", media.name)));
     }
@@ -270,6 +275,28 @@ async fn find_sound(app: AppHandle, id: String, path: PathBuf, below: f64, gap: 
     .await
 }
 
+/// The video as one part per shot.
+#[tauri::command]
+async fn find_scenes(app: AppHandle, id: String, path: PathBuf, change: f64) -> Result<Vec<Segment>> {
+    let handle = app.clone();
+    tracked(app, id, move |job| {
+        let clip = load_clip(&handle, &path)?;
+        scenes::find(job, &clip.0, change, &Workspace::beside(&cache_dir(&handle))?)
+    })
+    .await
+}
+
+/// One picture of a video with the chosen changes, as a JPG.
+#[tauri::command]
+async fn adjust_look(app: AppHandle, path: PathBuf, adjust: Adjust, time: f64) -> Result<tauri::ipc::Response> {
+    blocking(move || {
+        let media = details(&app, &path)?;
+        let work = Workspace::beside(&cache_dir(&app))?;
+        app.state::<App>().slots.hold(|| adjust::look(&Job::quiet(), &media, &adjust, time, &work)).map(tauri::ipc::Response::new)
+    })
+    .await
+}
+
 /// Runs work that reports progress, can be cancelled and explains a failure.
 async fn tracked<T: Send + 'static>(app: AppHandle, id: String, work: impl FnOnce(&Job) -> Result<T> + Send + 'static) -> Result<T> {
     let job = tracked_job(&app, id.clone());
@@ -391,7 +418,7 @@ pub fn start() {
         })
         .invoke_handler(tauri::generate_handler![
             system_info, open_clip, probe_media, cut_plan, join_verdicts, detect_file, thumbnail, still_frame, waveform,
-            run_job, find_sound, cancel_job, has_jobs, get_settings, save_settings, reveal, open_file, free_space,
+            run_job, find_sound, find_scenes, adjust_look, cancel_job, has_jobs, get_settings, save_settings, reveal, open_file, free_space,
             studio::record_sources, studio::source_preview, studio::record_toggle, studio::set_replay, studio::save_replay,
             studio::add_marker, studio::record_status, studio::record_shelf, studio::test_capture, studio::watch_levels,
             studio::pause_hotkeys, studio::pick_region, studio::region_picked

@@ -4,14 +4,16 @@ use std::path::{Path, PathBuf};
 
 use common::*;
 use darzi_lib::job::Job;
-use darzi_lib::join::{judge, run, JoinRequest, Target};
+use darzi_lib::join::{judge, run, Between, JoinRequest, Target};
 use darzi_lib::picture::Fit;
 use darzi_lib::probe::{probe, ratio};
 
 fn request(names: &[&str], dir: &Path, fps: &str, fit: Fit) -> JoinRequest {
     JoinRequest {
         paths: names.iter().map(|n| clip(n)).collect::<Vec<PathBuf>>(),
-        target: Target { width: 1920, height: 1080, fps: fps.into(), fit },
+        photo_seconds: 4.0,
+        music: None,
+        target: Target { width: 1920, height: 1080, fps: fps.into(), fit, between: Between::Cut },
         format: "mp4".into(),
         name: "joined".into(),
         output_dir: Some(dir.into()),

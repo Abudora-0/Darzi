@@ -11,7 +11,7 @@ use std::time::UNIX_EPOCH;
 use crate::ffmpeg::{self, Encoder};
 use crate::job::{need_space, Failure, Job, Result};
 use crate::picture;
-use crate::probe::Media;
+use crate::probe::{still_input, Media};
 
 const CACHE_LIMIT: u64 = 1 << 30;
 
@@ -34,7 +34,12 @@ fn cached(file: PathBuf, make: impl FnOnce(&Path) -> Result<()>) -> Result<PathB
         return Ok(file);
     }
     let temp = file.with_extension(format!("{}.part", COUNT.fetch_add(1, Ordering::Relaxed)));
-    let made = make(&temp).and_then(|()| Ok(fs::rename(&temp, &file)?));
+    let made = make(&temp).and_then(|()| {
+        if fs::metadata(&temp)?.len() == 0 {
+            return Err(Failure::new("There is no picture at this time."));
+        }
+        Ok(fs::rename(&temp, &file)?)
+    });
     if made.is_err() {
         let _ = fs::remove_file(&temp);
     }
@@ -61,15 +66,21 @@ pub fn thumbnail(job: &Job, cache: &Path, path: &Path, time: f64) -> Result<Path
     })
 }
 
-/// A frame at its full shape, for the Join preview.
+/// A frame at its full shape, for the Join preview and for cropping.
 pub fn still(job: &Job, cache: &Path, path: &Path, time: f64) -> Result<PathBuf> {
     fs::create_dir_all(cache)?;
     cached(cache.join(format!("{}-{:.2}-still.jpg", cache_key(path), time)), |temp| {
-        let list = args![
-            "-v", "error", "-nostdin", "-y", "-ss", format!("{time:.3}"), "-i", path, "-map", "0:V:0", "-frames:v", "1",
+        let mut list = args!["-v", "error", "-nostdin", "-y"];
+        if time > 0.0 {
+            // Any seek, even to zero, makes FFmpeg skip a photo.
+            list.extend(args!["-ss", format!("{time:.3}")]);
+        }
+        list.extend(still_input(path));
+        list.extend(args![
+            "-i", path, "-map", "0:V:0", "-frames:v", "1",
             "-vf", "scale=iw*sar:ih,scale=640:640:force_original_aspect_ratio=decrease,setsar=1", "-q:v", "4",
             "-update", "1", "-f", "mjpeg", temp
-        ];
+        ]);
         ffmpeg::capture(job, "ffmpeg", &list).map(|_| ())
     })
 }
@@ -159,7 +170,12 @@ fn preview_command(media: &Media, encoder: Option<Encoder>, output: &Path) -> Ve
             if video.sar != (1, 1) {
                 chain.insert(0, "scale=iw*sar:ih".into());
             }
-            chain.extend(picture::clean(video));
+            if video.interlaced {
+                // Scaling first would melt the two halves of each picture together.
+                chain.splice(0..0, picture::clean(video));
+            } else {
+                chain.extend(picture::clean(video));
+            }
         }
         list.extend(input);
         list.extend(args!["-vf", chain.join(",")]);

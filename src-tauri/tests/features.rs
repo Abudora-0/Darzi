@@ -163,7 +163,7 @@ fn turning_and_speed_change_picture_and_sound_together() {
     let dir = out("adjust");
     let source = clip("1080p30_h264.mp4");
     let length = read(&source).duration;
-    let adjust = |turn, speed, sound| Options { adjust: Adjust { turn, speed, sound }, ..Options::default() };
+    let adjust = |turn, speed, sound| Options { adjust: Adjust { turn, speed, sound, ..Adjust::default() }, ..Options::default() };
 
     let (turned, _) = convert(&source, "adjust", &dir, adjust(90, 1.0, Sound::Keep)).unwrap();
     let video = read(&turned).video.unwrap();
@@ -188,7 +188,7 @@ fn turning_and_speed_change_picture_and_sound_together() {
 fn changing_only_the_sound_copies_the_picture() {
     let dir = out("adjust-sound");
     let source = clip("1080p30_h264.mp4");
-    let adjust = |speed, sound| Options { adjust: Adjust { turn: 0, speed, sound }, ..Options::default() };
+    let adjust = |speed, sound| Options { adjust: Adjust { speed, sound, ..Adjust::default() }, ..Options::default() };
     let before = read(&source).video.unwrap();
     for sound in [Sound::Mute, Sound::Even] {
         let (file, _) = convert(&source, "adjust", &dir, adjust(1.0, sound)).unwrap();
