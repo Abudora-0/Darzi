@@ -8,6 +8,8 @@ Version 1.3.0, 2 January 2027, on the branch `overnight`. Not released: the site
 - Cut: split at scenes, save only the sound (MP3, M4A, WAV, FLAC), swap kept and dropped parts, mute and speed for the preview, more keys, recent videos.
 - Join: photos, dissolve and fade through black, music under the video.
 - Convert, Adjust: crop, text, subtitles, volume, fades, and a picture of the result. The same settings can go to every file of a kind.
+- Fixed: joining a tall phone clip with Blur fill gave green sides when the graphics card decoded it. 1.2.2 has this fault, and earlier versions probably too.
+- Fixed: recordings, and HD videos without color labels in Join and Save frame, came out with slightly wrong colors.
 - Fixed: removing a file in Convert left nothing chosen, previews of interlaced video had combed edges, the site named the wrong license.
 
 ## New in 1.2.2
@@ -44,12 +46,16 @@ Checked with a test copy of the installer that used another name and small dummy
 | --- | --- |
 | Cut | 7 of 7 pass |
 | Crop, text, subtitles, fades, scenes, sound only, photos, transitions, music | 8 of 8 pass |
-| Join | 3 of 3 pass |
+| Join, colors of tall and unlabelled clips | 5 of 5 pass |
 | Convert, images, PDF, Office, cut-off recordings | 8 of 8 pass |
 | Odd files: false frame rates, late sound, protected PDFs, VP8, Small MP4 | 9 of 9 pass |
 | Frames, GIF, silence, many segments, Fit size, Adjust | 9 of 9 pass |
-| Record, replay and its length, still windows, speed test, missing source | 7 of 7 pass |
+| Record, replay and its length, still windows, speed test, missing source, colors | 8 of 8 pass |
 | Sound buffer, safe names, never replacing a file, silence levels, picture sizes, text files | 15 of 15 pass |
+
+## Checked in a test copy of 1.3.0
+
+Run in the real window with its own identifier, so the installed app and its settings were not touched: every tab in both themes at the normal and the smallest size, scenes, sound only, crop, text, subtitles, photos, music, transitions, recording preview, and exports from Cut, Adjust and Join. The 1.3.0 installer was opened to its first page and closed. It has not been installed.
 
 ## Checked in the installed 1.2.2
 
