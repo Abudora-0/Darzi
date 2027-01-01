@@ -1,6 +1,14 @@
 # Progress
 
-Version 1.2.2, 23 December 2026. Installer: `src-tauri/target/release/bundle/nsis/Darzi_1.2.2_x64-setup.exe` (181 MB).
+Version 1.3.0, 2 January 2027, on the branch `overnight`. Not released: the site's download link already points at 1.3.0, so publish the GitHub release before deploying the site. The last released version is 1.2.2.
+
+## New in 1.3.0
+
+- New colors in the app, logo, icons, installer and site, and a dark theme (Settings, Look).
+- Cut: split at scenes, save only the sound (MP3, M4A, WAV, FLAC), swap kept and dropped parts, mute and speed for the preview, more keys, recent videos.
+- Join: photos, dissolve and fade through black, music under the video.
+- Convert, Adjust: crop, text, subtitles, volume, fades, and a picture of the result. The same settings can go to every file of a kind.
+- Fixed: removing a file in Convert left nothing chosen, previews of interlaced video had combed edges, the site named the wrong license.
 
 ## New in 1.2.2
 
@@ -35,12 +43,13 @@ Checked with a test copy of the installer that used another name and small dummy
 | Suite | Result |
 | --- | --- |
 | Cut | 7 of 7 pass |
+| Crop, text, subtitles, fades, scenes, sound only, photos, transitions, music | 8 of 8 pass |
 | Join | 3 of 3 pass |
 | Convert, images, PDF, Office, cut-off recordings | 8 of 8 pass |
 | Odd files: false frame rates, late sound, protected PDFs, VP8, Small MP4 | 9 of 9 pass |
 | Frames, GIF, silence, many segments, Fit size, Adjust | 9 of 9 pass |
 | Record, replay and its length, still windows, speed test, missing source | 7 of 7 pass |
-| Sound buffer, safe names, never replacing a file, silence levels, picture sizes | 9 of 9 pass |
+| Sound buffer, safe names, never replacing a file, silence levels, picture sizes, text files | 15 of 15 pass |
 
 ## Checked in the installed 1.2.2
 
