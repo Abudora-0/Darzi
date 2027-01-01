@@ -68,10 +68,11 @@ pub fn fit(video: &Video, width: u32, height: u32, fit: Fit) -> String {
         Fit::Bars => steps.push(format!("scale={w}:{h},pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:black")),
         Fit::Blur => {
             // Blur a tiny copy and scale it up: looks the same as a big blur and costs far less.
+            // boxblur turns the nv12 pictures of a hardware decoder green, so they become yuv420p first.
             let (bw, bh) = (even(f64::from(width) / 8.0), even(f64::from(height) / 8.0));
             let (cw, ch) = scaled(video, bw, bh, true);
             steps.push(format!(
-                "split[a][b];[a]scale={cw}:{ch},crop={bw}:{bh},boxblur=8:2,scale={width}:{height}:flags=bilinear,\
+                "split[a][b];[a]scale={cw}:{ch},crop={bw}:{bh},format=yuv420p,boxblur=8:2,scale={width}:{height}:flags=bilinear,\
                  eq=brightness=-0.08,setsar=1[back];[b]scale={w}:{h},setsar=1[front];\
                  [back][front]overlay=(W-w)/2:(H-h)/2"
             ));

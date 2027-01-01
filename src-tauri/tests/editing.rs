@@ -110,6 +110,12 @@ fn words_land_on_the_picture() {
     };
     assert!(look(1.5) > 150 && look(3.0) < 30);
 
+    // A text at the bottom leaves room for the subtitles under it.
+    let title = Title { text: "گاؤں کی شام".into(), place: Place::Bottom, ..Title::default() };
+    let both = adjusted(&source, &dir, Adjust { title, subtitles: Some(srt.clone()), ..Adjust::default() }).unwrap();
+    let frame = gray_frames(&both, 3.0, 1).remove(0);
+    assert!(brightest(&frame[160 * 60..160 * 75]) > 150 && brightest(&frame[160 * 76..]) < 20);
+
     fs::write(&srt, "nothing useful").unwrap();
     assert!(adjusted(&source, &dir, wanted).unwrap_err().message.contains("no subtitles"));
 }

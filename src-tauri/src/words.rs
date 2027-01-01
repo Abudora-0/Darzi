@@ -34,7 +34,8 @@ pub struct Title {
 }
 
 /// An ASS file that shows one title from start to end on a picture of this size.
-pub fn title_file(title: &Title, width: u32, height: u32, seconds: f64) -> String {
+/// `raised` keeps a text at the bottom clear of two lines of subtitles.
+pub fn title_file(title: &Title, width: u32, height: u32, seconds: f64, raised: bool) -> String {
     let short = f64::from(width.min(height));
     let share = match title.size {
         Size::Small => 0.055,
@@ -42,6 +43,7 @@ pub fn title_file(title: &Title, width: u32, height: u32, seconds: f64) -> Strin
         Size::Large => 0.14,
     };
     let (size, edge, margin) = (short * share, short * share * 0.05, short * 0.05);
+    let lift = if raised && title.place == Place::Bottom { f64::from(height) * 0.04 + short * 0.15 } else { margin };
     let align = match title.place {
         Place::Bottom => 2,
         Place::Middle => 5,
@@ -54,7 +56,7 @@ pub fn title_file(title: &Title, width: u32, height: u32, seconds: f64) -> Strin
          [V4+ Styles]\n\
          Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, \
          StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n\
-         Style: Title,Segoe UI,{size:.0},&H00FFFFFF,&H00FFFFFF,&H20000000,&H80000000,-1,0,0,0,100,100,0,0,1,{edge:.1},{edge:.1},{align},{margin:.0},{margin:.0},{margin:.0},-1\n\n\
+         Style: Title,Segoe UI,{size:.0},&H00FFFFFF,&H00FFFFFF,&H20000000,&H80000000,-1,0,0,0,100,100,0,0,1,{edge:.1},{edge:.1},{align},{margin:.0},{margin:.0},{lift:.0},-1\n\n\
          [Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n\
          Dialogue: 0,0:00:00.00,{}:{:02}:{:02}.00,Title,,0,0,0,,{}\n",
         end / 3600,

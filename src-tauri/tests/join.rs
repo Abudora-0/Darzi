@@ -93,3 +93,29 @@ fn fractional_rates_and_crop_work() {
     let result = run(&Job::quiet(), &request).unwrap();
     check(&request, Path::new(&result.files[0]));
 }
+
+/// Tall clips are decoded by the graphics card, which once turned the blurred sides green.
+#[test]
+fn colors_stay_true_beside_a_tall_clip() {
+    let dir = out("join-colors");
+    let source = dir.join("tall.mp4");
+    ffmpeg(&["-y", "-f", "lavfi", "-i", "color=0xC86432:s=1080x1920:r=30:d=2", "-pix_fmt", "yuv420p", source.to_str().unwrap()]);
+    for (fit, between) in [(Fit::Blur, Between::Cut), (Fit::Blur, Between::Dissolve), (Fit::Crop, Between::Cut), (Fit::Bars, Between::Cut)] {
+        let mut request = request(&[], &dir, "30", fit);
+        request.paths = vec![source.clone(), source.clone()];
+        request.target.between = between;
+        let made = run(&Job::quiet(), &request).unwrap().files.remove(0);
+        for at in ["0.5", "1.7", "2.5"] {
+            let (frame, _) = ffmpeg(&["-v", "error", "-ss", at, "-i", &made, "-frames:v", "1", "-vf", "scale=16:9,format=rgb24", "-f", "rawvideo", "-"]);
+            let pixel = |x: usize| [0, 1, 2].map(|c| i32::from(frame[(4 * 16 + x) * 3 + c]));
+            println!("{fit:?} {between:?} at {at}: left {:?}, middle {:?}, right {:?}", pixel(1), pixel(8), pixel(14));
+            let near = |x: usize, wanted: [i32; 3]| pixel(x).iter().zip(wanted).all(|(a, b)| (a - b).abs() < 14);
+            let sides = match fit {
+                Fit::Bars => [0, 0, 0],
+                Fit::Blur => [180, 80, 30],
+                Fit::Crop => [200, 100, 50],
+            };
+            assert!(near(8, [200, 100, 50]) && near(1, sides) && near(14, sides));
+        }
+    }
+}

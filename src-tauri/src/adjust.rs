@@ -143,7 +143,7 @@ impl Adjust {
         }
         if !self.title.text.trim().is_empty() {
             let file = work.file("title.ass");
-            std::fs::write(&file, words::title_file(&self.title, width, height, length))?;
+            std::fs::write(&file, words::title_file(&self.title, width, height, length, self.subtitles.is_some()))?;
             steps.push(words::burn(&file, width, height));
         }
         Ok(steps)
