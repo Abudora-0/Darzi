@@ -28,6 +28,10 @@ With more than 8 segments the source is opened once instead of once per segment,
 
 Skip silent parts measures loudness in slices of 20 ms against the loud parts of the same video, so quiet recordings work too. Each kept part gets 0.12 s of room on both sides. It turns on Precise mode, because a fast cut starts at the keyframe before the mark and would bring the pause back.
 
+Split at scenes compares every picture with the one before it at a height of 180 pixels (the `scdet` filter of FFmpeg). Two changes less than half a second apart count as one. It turns on Precise too, or each scene would start with the end of the last one.
+
+Sound only is cut to the sample with the same filters as the sound of a Precise cut and encoded once.
+
 A GIF is made in two passes, one to choose 256 colors and one to draw. A single pass would keep every frame in memory.
 
 A file the built-in player cannot show gets a small cached preview. It is copied if the player accepts the codec and encoded if not. Exports always read the original.
@@ -36,11 +40,15 @@ A file the built-in player cannot show gets a small cached preview. It is copied
 
 A clip is copied only if codec, parameters, size, rate, pixel format and rotation match the target. All others are normalized. Sound from every clip is cut to the exact length of its picture and encoded once as one track, so it cannot drift from clip to clip.
 
+A dissolve is a short piece of its own, 0.6 s long, made from the end of one clip and the start of the next. The rest of both clips stays a plain piece, so only two files are ever open at once. The sound of the clips is crossed over for the same number of samples. A video gets shorter by 0.6 s for each dissolve. With a dissolve or a fade through black every clip is normalized, because a copied picture cannot be changed.
+
+A photo is one picture repeated at the target rate. Music is mixed under the finished sound in the last step, with a limiter so that the sum cannot crackle.
+
 ## Fit size and Adjust
 
 Fit size works out how many bits the limit leaves, picks the largest picture those bits are enough for, and encodes in two passes with x264. Hardware encoders miss a wanted size by too much. The result is measured, and encoded again with fewer bits if it is over the limit.
 
-Adjust makes all its changes in one encode. When only the sound changes, the picture is copied.
+Adjust makes all its changes in one encode, in this order: crop, turn, subtitles, text, speed, fades. The picture shown beside the options comes from the same filters. Text and subtitles are drawn by libass, which joins Urdu and Arabic letters as it should. Subtitles are first copied as UTF-8 into the temporary folder, since old files use other encodings. When only the sound changes, the picture is copied.
 
 ## Office
 

@@ -131,11 +131,18 @@
             long a pause must be, from half a second to 4 seconds. It switches to Precise so the pauses really stay out. Check
             the result with <kbd>P</kbd> before you export.
           </p>
+          <h3>Split at scenes</h3>
+          <p>
+            Darzi looks for the places where the picture changes at once and marks each scene. Remove the ones you do not want,
+            or export them all as separate files.
+          </p>
           <h3>Other things it can do</h3>
           <ul>
             <li>Join the kept parts into one file: tick <b>Join kept segments into one file</b>.</li>
             <li>Save the picture on screen as a PNG with <kbd>F</kbd>.</li>
             <li>Export a GIF of up to 2 minutes. Pick GIF as the output, then its width and motion.</li>
+            <li>Save only the sound: pick MP3, M4A, WAV or FLAC as the output.</li>
+            <li>Keep what you did not mark, with the swap button beside undo. Good for cutting one bad part out.</li>
             <li>Undo any change to your marks with <kbd>Ctrl</kbd> <kbd>Z</kbd>.</li>
             <li>Open the same file later and your segments are still there.</li>
           </ul>
@@ -158,6 +165,12 @@
             A tall phone clip in a wide video can get black bars, a blurred copy of itself at the sides, or be cropped to fill
             the frame. The preview shows the real result for the clip you pick.
           </p>
+          <h3>Photos, transitions and music</h3>
+          <ul>
+            <li>Drop photos between the clips and choose how long each one stays.</li>
+            <li>Let clips meet in a straight cut, a dissolve or a fade through black. The last two re-encode every clip.</li>
+            <li>Put a song under the whole video and set how loud it is beside the clips. It starts over when it is too short and fades out at the end.</li>
+          </ul>
           <p>Clips without sound get silence, clips filmed sideways are turned upright, and HDR becomes normal color.</p>
         </section>
 
@@ -207,8 +220,19 @@
           </p>
           <h3>Adjust</h3>
           <p>
-            Turn a video, play it from half to four times its speed, even out quiet and loud sound, or remove the sound. Voices
-            keep their pitch. If only the sound changes, the picture is copied when the format allows it.
+            Change a video without cutting it. A small picture shows the result before you start.
+          </p>
+          <ul>
+            <li>Crop it to any part or to a shape such as 9:16 or 1:1, and turn it.</li>
+            <li>Write text on it. Urdu and Arabic are joined and run from right to left as they should.</li>
+            <li>Draw subtitles from an SRT, VTT or ASS file on the picture, so they show in every player.</li>
+            <li>Play it from half to four times its speed. Voices keep their pitch.</li>
+            <li>Make the sound louder or quieter, even it out, or remove it.</li>
+            <li>Fade in from black and silence, and out again.</li>
+          </ul>
+          <p>
+            If only the sound changes, the picture is copied when the format allows it. To treat many files the same way, set up one
+            and press <b>Same settings for the other files</b>.
           </p>
           <h3>One PDF from many files</h3>
           <p>
@@ -263,13 +287,16 @@
             <table class="keylist">
               <caption>In Cut</caption>
               <tbody>
-                <tr><th scope="row"><kbd>Space</kbd></th><td>Play or pause</td></tr>
+                <tr><th scope="row"><kbd>Space</kbd> <kbd>K</kbd></th><td>Play or pause</td></tr>
                 <tr><th scope="row"><kbd>I</kbd> <kbd>O</kbd></th><td>Set the start, set the end</td></tr>
                 <tr><th scope="row"><kbd>S</kbd></th><td>Split at the playhead</td></tr>
                 <tr><th scope="row"><kbd>P</kbd></th><td>Play only the kept parts</td></tr>
                 <tr><th scope="row"><kbd>F</kbd></th><td>Save the frame on screen as a PNG</td></tr>
                 <tr><th scope="row"><kbd>Left</kbd> <kbd>Right</kbd></th><td>One frame back or forward. With <kbd>Shift</kbd>, one keyframe.</td></tr>
+                <tr><th scope="row"><kbd>J</kbd> <kbd>L</kbd></th><td>5 seconds back or forward</td></tr>
                 <tr><th scope="row"><kbd>Home</kbd> <kbd>End</kbd></th><td>First and last frame</td></tr>
+                <tr><th scope="row"><kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd></th><td>Zoom the timeline in, out, or show all of it</td></tr>
+                <tr><th scope="row"><kbd>M</kbd></th><td>Mute the preview. Exports keep their sound.</td></tr>
                 <tr><th scope="row"><kbd>Delete</kbd></th><td>Remove the chosen segment</td></tr>
                 <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>Z</kbd></th><td>Undo. <kbd>Ctrl</kbd> <kbd>Y</kbd> does it again.</td></tr>
               </tbody>
