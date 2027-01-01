@@ -13,9 +13,9 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.2-3730eb" alt="">
-  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-17142e" alt="">
-  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-3730eb" alt="">
+  <img src="https://img.shields.io/badge/version-1.3.0-0b6a60" alt="">
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-271a15" alt="">
+  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-0b6a60" alt="">
 </p>
 
 <p align="center">
@@ -33,9 +33,9 @@ Darzi significa sastre en urdu. Funciona sin conexión, no pide cuenta y nunca m
 
 ## Qué hace
 
-- Cortar: guarda las partes por separado o unidas, rápido o con precisión de fotograma. Puede saltarse los silencios.
-- Unir: clips de distintos tamaños y formatos en un solo vídeo.
-- Convertir: vídeo, audio, imágenes, PDF y archivos de Office.
+- Cortar: guarda las partes por separado o unidas, rápido o con precisión de fotograma. Puede saltarse los silencios y dividir el vídeo por escenas.
+- Unir: clips y fotos de distintos tamaños y formatos en un solo vídeo, con transiciones y música.
+- Convertir: vídeo, audio, imágenes, PDF y archivos de Office. También recorta la imagen y le pone texto o subtítulos.
 - Grabar: la pantalla, una ventana o una zona, con opción de guardar los últimos momentos.
 
 ## Cómo funciona

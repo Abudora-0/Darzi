@@ -13,9 +13,9 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.2-3730eb" alt="">
-  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-17142e" alt="">
-  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-3730eb" alt="">
+  <img src="https://img.shields.io/badge/version-1.3.0-0b6a60" alt="">
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-271a15" alt="">
+  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-0b6a60" alt="">
 </p>
 
 <p align="center">
@@ -33,9 +33,9 @@ Darzi 在乌尔都语中是“裁缝”的意思。它离线运行，不需要�
 
 ## 能做什么
 
-- 剪切：分段保存或合并保存，可以快速剪切，也可以精确到帧，还能跳过静音部分。
-- 合并：把不同尺寸和格式的片段合成一个视频。
-- 转换：视频、音频、图片、PDF 和 Office 文件。
+- 剪切：分段保存或合并保存，可以快速剪切，也可以精确到帧，还能跳过静音部分，或按场景分段。
+- 合并：把不同尺寸和格式的片段和照片合成一个视频，可加转场和背景音乐。
+- 转换：视频、音频、图片、PDF 和 Office 文件。还能裁剪画面、添加文字和字幕。
 - 录制：整个屏幕、一个窗口或一个区域，并可保存刚刚过去的片段。
 
 ## 工作原理

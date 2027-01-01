@@ -15,9 +15,9 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.2-3730eb" alt="">
-  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-17142e" alt="">
-  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-3730eb" alt="">
+  <img src="https://img.shields.io/badge/version-1.3.0-0b6a60" alt="">
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-271a15" alt="">
+  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-0b6a60" alt="">
 </p>
 
 <p align="center">
@@ -35,9 +35,9 @@
 
 ## ماذا يفعل
 
-- القص: احفظ الأجزاء منفصلة أو مدمجة، بسرعة أو بدقة الإطار. ويمكن تخطي الأجزاء الصامتة.
-- الدمج: مقاطع بأحجام وصيغ مختلفة في فيديو واحد.
-- التحويل: الفيديو والصوت والصور وPDF وملفات Office.
+- القص: احفظ الأجزاء منفصلة أو مدمجة، بسرعة أو بدقة الإطار. ويمكن تخطي الأجزاء الصامتة أو تقسيم الفيديو حسب المشاهد.
+- الدمج: مقاطع وصور بأحجام وصيغ مختلفة في فيديو واحد، مع انتقالات وموسيقى.
+- التحويل: الفيديو والصوت والصور وPDF وملفات Office. مع قص الصورة وإضافة نص أو ترجمة إليها.
 - التسجيل: الشاشة أو نافذة أو منطقة، مع إمكانية حفظ اللحظات الأخيرة.
 
 ## كيف يعمل

@@ -13,9 +13,9 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.2-3730eb" alt="">
-  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-17142e" alt="">
-  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-3730eb" alt="">
+  <img src="https://img.shields.io/badge/version-1.3.0-0b6a60" alt="">
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-271a15" alt="">
+  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-0b6a60" alt="">
 </p>
 
 <p align="center">
@@ -33,9 +33,9 @@ Darzi यानी दर्ज़ी। यह ऑफ़लाइन चलत�
 
 ## यह क्या करता है
 
-- काटना: हिस्से अलग-अलग या जोड़कर सहेजें, तेज़ी से या बिल्कुल सही फ़्रेम पर। खामोश हिस्से छोड़े जा सकते हैं।
-- जोड़ना: अलग-अलग साइज़ और फ़ॉर्मैट के क्लिप एक वीडियो में।
-- बदलना: वीडियो, ऑडियो, चित्र, PDF और Office फ़ाइलें।
+- काटना: हिस्से अलग-अलग या जोड़कर सहेजें, तेज़ी से या बिल्कुल सही फ़्रेम पर। खामोश हिस्से छोड़े जा सकते हैं, और वीडियो हर दृश्य पर बाँटा जा सकता है।
+- जोड़ना: अलग-अलग साइज़ और फ़ॉर्मैट के क्लिप और फ़ोटो एक वीडियो में, ट्रांज़िशन और संगीत के साथ।
+- बदलना: वीडियो, ऑडियो, चित्र, PDF और Office फ़ाइलें। वीडियो पर क्रॉप, टेक्स्ट और सबटाइटल भी।
 - रिकॉर्डिंग: पूरी स्क्रीन, एक विंडो या एक हिस्सा, और बीते पल सहेजने की सुविधा।
 
 ## यह कैसे काम करता है

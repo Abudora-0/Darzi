@@ -13,9 +13,9 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.2-3730eb" alt="">
-  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-17142e" alt="">
-  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-3730eb" alt="">
+  <img src="https://img.shields.io/badge/version-1.3.0-0b6a60" alt="">
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-271a15" alt="">
+  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-0b6a60" alt="">
 </p>
 
 <p align="center">
@@ -33,9 +33,9 @@ Darzi quer dizer alfaiate em urdu. Funciona sem internet, não pede conta e nunc
 
 ## O que faz
 
-- Cortar: salve as partes separadas ou juntas, rápido ou no quadro exato. Pode pular os silêncios.
-- Juntar: clipes de tamanhos e formatos diferentes em um vídeo.
-- Converter: vídeo, áudio, imagens, PDF e arquivos do Office.
+- Cortar: salve as partes separadas ou juntas, rápido ou no quadro exato. Pode pular os silêncios e dividir o vídeo por cenas.
+- Juntar: clipes e fotos de tamanhos e formatos diferentes em um vídeo, com transições e música.
+- Converter: vídeo, áudio, imagens, PDF e arquivos do Office. Também recorta a imagem e coloca texto ou legendas.
 - Gravar: a tela, uma janela ou uma região, com opção de salvar os últimos momentos.
 
 ## Como funciona

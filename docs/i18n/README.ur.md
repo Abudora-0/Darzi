@@ -15,9 +15,9 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.2-3730eb" alt="">
-  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-17142e" alt="">
-  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-3730eb" alt="">
+  <img src="https://img.shields.io/badge/version-1.3.0-0b6a60" alt="">
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-271a15" alt="">
+  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-0b6a60" alt="">
 </p>
 
 <p align="center">
@@ -35,9 +35,9 @@
 
 ## یہ کیا کرتی ہے
 
-- کاٹنا: حصے الگ الگ یا جوڑ کر محفوظ کریں، تیز طریقے سے یا بالکل درست فریم پر۔ خاموش حصے چھوڑے جا سکتے ہیں۔
-- جوڑنا: مختلف سائز اور فارمیٹ کے کلپ ایک ویڈیو میں۔
-- بدلنا: ویڈیو، آڈیو، تصویر، PDF اور Office فائلیں۔
+- کاٹنا: حصے الگ الگ یا جوڑ کر محفوظ کریں، تیز طریقے سے یا بالکل درست فریم پر۔ خاموش حصے چھوڑے جا سکتے ہیں، اور ویڈیو ہر منظر پر تقسیم ہو سکتی ہے۔
+- جوڑنا: مختلف سائز اور فارمیٹ کے کلپ اور تصویریں ایک ویڈیو میں، نرم تبدیلی اور پس منظر موسیقی کے ساتھ۔
+- بدلنا: ویڈیو، آڈیو، تصویر، PDF اور Office فائلیں۔ ویڈیو پر کراپ، تحریر اور سب ٹائٹل بھی۔
 - ریکارڈنگ: پوری اسکرین، ایک ونڈو یا ایک حصہ، اور پچھلے لمحے محفوظ کرنے کی سہولت۔
 
 ## یہ کیسے کام کرتی ہے

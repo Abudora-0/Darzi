@@ -13,9 +13,9 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.2-3730eb" alt="">
-  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-17142e" alt="">
-  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-3730eb" alt="">
+  <img src="https://img.shields.io/badge/version-1.3.0-0b6a60" alt="">
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-271a15" alt="">
+  <img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-0b6a60" alt="">
 </p>
 
 <p align="center">
@@ -33,9 +33,9 @@ Darzi veut dire tailleur en ourdou. L'application marche hors ligne, sans compte
 
 ## Ce que ça fait
 
-- Couper : gardez les parties séparées ou réunies, vite ou à l'image près. Les silences peuvent être sautés.
-- Assembler : des clips de tailles et de formats différents en une seule vidéo.
-- Convertir : vidéo, audio, images, PDF et fichiers Office.
+- Couper : gardez les parties séparées ou réunies, vite ou à l'image près. Les silences peuvent être sautés, et la vidéo divisée par scènes.
+- Assembler : des clips et des photos de tailles et de formats différents en une seule vidéo, avec transitions et musique.
+- Convertir : vidéo, audio, images, PDF et fichiers Office. Recadre aussi l'image et y ajoute du texte ou des sous-titres.
 - Enregistrer : l'écran, une fenêtre ou une zone, avec la possibilité de garder les derniers instants.
 
 ## Comment ça marche
