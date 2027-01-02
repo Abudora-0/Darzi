@@ -7,9 +7,9 @@
 <p align="center">Cut, join, convert and record video on your own PC.</p>
 
 <p align="center">
-  <a href="https://darzi-sand.vercel.app">Website</a> |
-  <a href="https://darzi-sand.vercel.app/download">Download for Windows</a> |
-  <a href="https://darzi-sand.vercel.app/docs">Docs</a> |
+  <a href="https://darzi-video.vercel.app">Website</a> |
+  <a href="https://darzi-video.vercel.app/download">Download for Windows</a> |
+  <a href="https://darzi-video.vercel.app/docs">Docs</a> |
   <a href="#build-it-yourself">Build it yourself</a>
 </p>
 
@@ -114,7 +114,7 @@ The window is drawn with React. The work is done in Rust, which starts FFmpeg an
 
 ## Install
 
-[Download the installer](https://darzi-sand.vercel.app/download) (181 MB) and run it. It installs for the current user and needs no admin rights. The installer is not signed, so Windows SmartScreen may show a warning the first time. How to use the app is in the [docs](https://darzi-sand.vercel.app/docs).
+[Download the installer](https://darzi-video.vercel.app/download) (181 MB) and run it. It installs for the current user and needs no admin rights. The installer is not signed, so Windows SmartScreen may show a warning the first time. How to use the app is in the [docs](https://darzi-video.vercel.app/docs).
 
 Needs Windows 10 version 2004 or newer, or Windows 11, with the WebView2 runtime (part of Windows 11 and of current Windows 10). Office files need Microsoft Office on the same PC.
 

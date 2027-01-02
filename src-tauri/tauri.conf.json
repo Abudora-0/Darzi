@@ -32,7 +32,7 @@
   "bundle": {
     "active": true,
     "publisher": "Darzi",
-    "homepage": "https://darzi-sand.vercel.app",
+    "homepage": "https://darzi-video.vercel.app",
     "targets": ["nsis"],
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.png", "icons/icon.ico"],
     "externalBin": ["binaries/ffmpeg", "binaries/ffprobe"],

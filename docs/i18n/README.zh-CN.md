@@ -7,9 +7,9 @@
 <p align="center">在自己的电脑上剪切、合并、转换和录制视频。</p>
 
 <p align="center">
-  <a href="https://darzi-sand.vercel.app">网站</a> |
-  <a href="https://darzi-sand.vercel.app/download">下载</a> |
-  <a href="https://darzi-sand.vercel.app/docs">使用指南</a>
+  <a href="https://darzi-video.vercel.app">网站</a> |
+  <a href="https://darzi-video.vercel.app/download">下载</a> |
+  <a href="https://darzi-video.vercel.app/docs">使用指南</a>
 </p>
 
 <p align="center">
@@ -50,7 +50,7 @@ Darzi 在乌尔都语中是“裁缝”的意思。它离线运行，不需要�
 
 ## 安装
 
-[下载安装程序并运行](https://darzi-sand.vercel.app/download)。安装程序没有代码签名，首次运行时 Windows SmartScreen 可能会提示。请选择**更多信息**，再选择**仍要运行**。
+[下载安装程序并运行](https://darzi-video.vercel.app/download)。安装程序没有代码签名，首次运行时 Windows SmartScreen 可能会提示。请选择**更多信息**，再选择**仍要运行**。
 
 ## 更多
 

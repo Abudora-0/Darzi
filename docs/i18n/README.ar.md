@@ -9,9 +9,9 @@
 <p align="center">قص الفيديو وادمجه وحوّله وسجّله على جهازك.</p>
 
 <p align="center">
-  <a href="https://darzi-sand.vercel.app">الموقع</a> |
-  <a href="https://darzi-sand.vercel.app/download">تنزيل</a> |
-  <a href="https://darzi-sand.vercel.app/docs">الدليل</a>
+  <a href="https://darzi-video.vercel.app">الموقع</a> |
+  <a href="https://darzi-video.vercel.app/download">تنزيل</a> |
+  <a href="https://darzi-video.vercel.app/docs">الدليل</a>
 </p>
 
 <p align="center">
@@ -52,7 +52,7 @@
 
 ## التثبيت
 
-‏[نزّل ملف التثبيت وشغّله](https://darzi-sand.vercel.app/download). الملف غير موقّع رقميًا، لذلك قد يحذّرك Windows SmartScreen في المرة الأولى. اختر **مزيد من المعلومات** ثم **التشغيل على أي حال**.
+‏[نزّل ملف التثبيت وشغّله](https://darzi-video.vercel.app/download). الملف غير موقّع رقميًا، لذلك قد يحذّرك Windows SmartScreen في المرة الأولى. اختر **مزيد من المعلومات** ثم **التشغيل على أي حال**.
 
 ## المزيد
 

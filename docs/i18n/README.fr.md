@@ -7,9 +7,9 @@
 <p align="center">Coupez, assemblez, convertissez et enregistrez des vidéos sur votre PC.</p>
 
 <p align="center">
-  <a href="https://darzi-sand.vercel.app">Site web</a> |
-  <a href="https://darzi-sand.vercel.app/download">Télécharger</a> |
-  <a href="https://darzi-sand.vercel.app/docs">Guide</a>
+  <a href="https://darzi-video.vercel.app">Site web</a> |
+  <a href="https://darzi-video.vercel.app/download">Télécharger</a> |
+  <a href="https://darzi-video.vercel.app/docs">Guide</a>
 </p>
 
 <p align="center">
@@ -50,7 +50,7 @@ Darzi veut dire tailleur en ourdou. L'application marche hors ligne, sans compte
 
 ## Installation
 
-[Téléchargez l'installateur et ouvrez-le](https://darzi-sand.vercel.app/download). Le fichier n'est pas signé, donc Windows SmartScreen peut vous avertir la première fois. Choisissez **Informations complémentaires**, puis **Exécuter quand même**.
+[Téléchargez l'installateur et ouvrez-le](https://darzi-video.vercel.app/download). Le fichier n'est pas signé, donc Windows SmartScreen peut vous avertir la première fois. Choisissez **Informations complémentaires**, puis **Exécuter quand même**.
 
 ## En savoir plus
 

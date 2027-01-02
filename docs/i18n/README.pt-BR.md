@@ -7,9 +7,9 @@
 <p align="center">Corte, junte, converta e grave vídeo no seu próprio PC.</p>
 
 <p align="center">
-  <a href="https://darzi-sand.vercel.app">Site</a> |
-  <a href="https://darzi-sand.vercel.app/download">Baixar</a> |
-  <a href="https://darzi-sand.vercel.app/docs">Guia</a>
+  <a href="https://darzi-video.vercel.app">Site</a> |
+  <a href="https://darzi-video.vercel.app/download">Baixar</a> |
+  <a href="https://darzi-video.vercel.app/docs">Guia</a>
 </p>
 
 <p align="center">
@@ -50,7 +50,7 @@ Darzi quer dizer alfaiate em urdu. Funciona sem internet, não pede conta e nunc
 
 ## Instalação
 
-[Baixe o instalador e abra](https://darzi-sand.vercel.app/download). O arquivo não é assinado, então o Windows SmartScreen pode avisar na primeira vez. Escolha **Mais informações** e depois **Executar assim mesmo**.
+[Baixe o instalador e abra](https://darzi-video.vercel.app/download). O arquivo não é assinado, então o Windows SmartScreen pode avisar na primeira vez. Escolha **Mais informações** e depois **Executar assim mesmo**.
 
 ## Mais
 

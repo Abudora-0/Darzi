@@ -4,7 +4,7 @@
 !include Util.nsh
 !include WinMessages.nsh
 
-!define DARZI_GUIDE "https://darzi-sand.vercel.app/docs"
+!define DARZI_GUIDE "https://darzi-video.vercel.app/docs"
 
 !define DARZI_INK 271A15
 !define DARZI_MUTED 5E5048

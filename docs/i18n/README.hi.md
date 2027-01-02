@@ -7,9 +7,9 @@
 <p align="center">अपने पीसी पर वीडियो काटें, जोड़ें, बदलें और रिकॉर्ड करें।</p>
 
 <p align="center">
-  <a href="https://darzi-sand.vercel.app">वेबसाइट</a> |
-  <a href="https://darzi-sand.vercel.app/download">डाउनलोड</a> |
-  <a href="https://darzi-sand.vercel.app/docs">गाइड</a>
+  <a href="https://darzi-video.vercel.app">वेबसाइट</a> |
+  <a href="https://darzi-video.vercel.app/download">डाउनलोड</a> |
+  <a href="https://darzi-video.vercel.app/docs">गाइड</a>
 </p>
 
 <p align="center">
@@ -50,7 +50,7 @@ Darzi यानी दर्ज़ी। यह ऑफ़लाइन चलत�
 
 ## इंस्टॉल करना
 
-[इंस्टॉलर डाउनलोड करें और चलाएँ](https://darzi-sand.vercel.app/download)। फ़ाइल पर डिजिटल हस्ताक्षर नहीं हैं, इसलिए पहली बार Windows SmartScreen चेतावनी दे सकता है। **More info** और फिर **Run anyway** चुनें।
+[इंस्टॉलर डाउनलोड करें और चलाएँ](https://darzi-video.vercel.app/download)। फ़ाइल पर डिजिटल हस्ताक्षर नहीं हैं, इसलिए पहली बार Windows SmartScreen चेतावनी दे सकता है। **More info** और फिर **Run anyway** चुनें।
 
 ## और जानकारी
 

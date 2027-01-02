@@ -9,9 +9,9 @@
 <p align="center">اپنے پی سی پر ویڈیو کاٹیں، جوڑیں، بدلیں اور ریکارڈ کریں۔</p>
 
 <p align="center">
-  <a href="https://darzi-sand.vercel.app">ویب سائٹ</a> |
-  <a href="https://darzi-sand.vercel.app/download">ڈاؤن لوڈ</a> |
-  <a href="https://darzi-sand.vercel.app/docs">رہنما</a>
+  <a href="https://darzi-video.vercel.app">ویب سائٹ</a> |
+  <a href="https://darzi-video.vercel.app/download">ڈاؤن لوڈ</a> |
+  <a href="https://darzi-video.vercel.app/docs">رہنما</a>
 </p>
 
 <p align="center">
@@ -52,7 +52,7 @@
 
 ## انسٹال کرنا
 
-‏[انسٹالر ڈاؤن لوڈ کریں اور چلائیں](https://darzi-sand.vercel.app/download)۔ فائل پر ڈیجیٹل دستخط نہیں ہیں، اس لیے پہلی بار Windows SmartScreen خبردار کر سکتا ہے۔ **More info** اور پھر **Run anyway** چنیں۔
+‏[انسٹالر ڈاؤن لوڈ کریں اور چلائیں](https://darzi-video.vercel.app/download)۔ فائل پر ڈیجیٹل دستخط نہیں ہیں، اس لیے پہلی بار Windows SmartScreen خبردار کر سکتا ہے۔ **More info** اور پھر **Run anyway** چنیں۔
 
 ## مزید
 
