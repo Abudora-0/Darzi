@@ -1,6 +1,6 @@
 # Progress
 
-Version 1.3.0, 2 January 2027, on the branch `overnight`. Not released: the site's download link already points at 1.3.0, so publish the GitHub release before deploying the site. The last released version is 1.2.2.
+Version 1.3.0, released 2 January 2027. Installer: `src-tauri/target/release/bundle/nsis/Darzi_1.3.0_x64-setup.exe` (181 MB). Publish a release on GitHub before deploying the site, because its download link points at the release file.
 
 ## New in 1.3.0
 
@@ -55,7 +55,7 @@ Checked with a test copy of the installer that used another name and small dummy
 
 ## Checked in a test copy of 1.3.0
 
-Run in the real window with its own identifier, so the installed app and its settings were not touched: every tab in both themes at the normal and the smallest size, scenes, sound only, crop, text, subtitles, photos, music, transitions, recording preview, and exports from Cut, Adjust and Join. The 1.3.0 installer was opened to its first page and closed. It has not been installed.
+Run in the real window with its own identifier, so the installed app and its settings were not touched: every tab in both themes at the normal and the smallest size, scenes, sound only, crop, text, subtitles, photos, music, transitions, recording preview, and exports from Cut, Adjust and Join. The 1.3.0 installer was then run silently over the installed 1.2.2: version, settings, the entry in Windows, and one start and close were checked.
 
 ## Checked in the installed 1.2.2
 
@@ -109,7 +109,7 @@ Killing the app during a recording and closing a recorded window were checked in
 
 - Skip silent parts on a real talk with room noise, only on generated clips.
 - Saving a replay of 2 minutes.
-- Uninstalling 1.2.2.
+- Uninstalling 1.2.2 or 1.3.0.
 - The new FFmpeg on Nvidia and AMD cards. Only its option names were compared.
 - Microphone recording. The code path is the same as for system sound, but no microphone was recorded.
 - Recording a real game, two displays, other graphics cards, and a PC without Office.
